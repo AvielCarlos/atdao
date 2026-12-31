@@ -45,6 +45,7 @@ jobs:
           python3 scripts/guard_no_public_secrets.py
           echo "changed=yes" >> "$GITHUB_OUTPUT"
       - name: Ask the owner about anything that needs a decision
+        if: ${{ !cancelled() }}
         run: |
           if [ -f "$DECISIONS" ]; then
             gh issue create --title "Site watch: something to decide ($(date -u +%F))" --body-file "$DECISIONS" --assignee "$GITHUB_REPOSITORY_OWNER"
