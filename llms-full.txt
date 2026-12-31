@@ -1,11 +1,10 @@
 # Ascension Technologies
 
-> Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all eight public projects and how they fit together.
+> Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
 
-Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for eight public projects. It is not related to Ascension Health or Ascension Technology Corporation.
+Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for seven public projects. It is not related to Ascension Health or Ascension Technology Corporation.
 
 ## Public projects
-- [Vitality Village](https://www.gofundme.com/f/fund-the-foundation-build-vitality-village-chaing-mai): Wellness village, planned for Thailand. A wellness village planned for the hills outside Chiang Mai, Thailand: one place to get well, train and live alongside other people.
 - [Find Great Service](https://service.atdao.org): Service marketplace, Canada. Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work.
 - [Event Beautification Victoria](https://eventbeautification.ca/): Event décor studio, Victoria BC. Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have.
 - [Find Great Leads](https://work.atdao.org): Job leads for service professionals. The other half of Find Great Service. If you do the work, this is where the jobs come to you.
@@ -15,11 +14,11 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [The Stewardship](https://stewardship.atdao.org/): Doctrine for AI that serves life. AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 
 ## Pages on this site
-- [Ascension Technologies: Eight Living Projects, Victoria BC](https://atdao.org/): Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all eight public projects and how they fit together.
+- [Ascension Technologies: Seven Living Projects, Victoria BC](https://atdao.org/): Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
 - [Connectome: A Personal AI Operating System for Your Life](https://atdao.org/connectome/): Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step.
 - [How to Contribute to a DAO: Ascension’s Contribution Points](https://atdao.org/contribute/): Contribute to the Ascension DAO with ideas, code, design or feedback. No tokens to buy. See how Contribution Points work, what they earn and how to start.
 - [About Ascension Technologies and Aviel Carlos Andromeda](https://atdao.org/about/): Who is behind Ascension Technologies: founder Aviel Carlos Andromeda, the Victoria, BC company that makes Aventi, and the directive that guides every project.
-- [Aviel Carlos: All Links, Music and Projects](https://atdao.org/links/): Every public link from Aviel Carlos in one place: Aventi, Musical Summaries, Rapavi and Tasoavi on Spotify, the Vitality Village guest list and more.
+- [Aviel Carlos: All Links, Music and Projects](https://atdao.org/links/): Every public link from Aviel Carlos in one place: Aventi, Connectome, Musical Summaries, Rapavi and Tasoavi on Spotify, and where to follow along.
 
 ## Community
 - [Telegram community](https://t.me/ascensiontechai)
@@ -32,23 +31,11 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Musical Summaries](https://open.spotify.com/artist/7kHDV2upBcolFSzYWFCXm1): Songs based on great books, on Spotify
 - [AVI](https://open.spotify.com/playlist/15bH7V1oQlkmheBS9gz7kx): Playlist by Aviel
 
-## Vitality Village
-- [Join the guest list](https://forms.gle/q6AKvNUXtuvNWtLM7): Updates on stays and progress
-- [Support the foundation](https://www.gofundme.com/f/fund-the-foundation-build-vitality-village-chaing-mai): GoFundMe. A gift, not an investment
-- [@vitalityvillages](https://www.instagram.com/vitalityvillages): Instagram
-
 ## Follow Aviel
 - [Linktree](https://linktr.ee/Avielcarlos): Every link, kept by Aviel
 - [Instagram](https://www.instagram.com/avielcarlos): @avielcarlos
 - [TikTok](https://www.tiktok.com/@avielcarlos): @avielcarlos
 - [X](https://x.com/CarlosAndromed8): @CarlosAndromed8
-
-## Vitality Village
-A wellness village planned for the hills outside Chiang Mai, Thailand: one place to get well, train and live alongside other people. Before the root there is the ground. This is the project that begins with land, and it is still at the very beginning.
-- Planned: domes, bungalows, a yoga shala, Muay Thai and jiu-jitsu, and a community kitchen
-- Nothing is built yet. The target opening is 2028
-- Donations are gifts toward the foundation, not investments
-- Website: https://www.gofundme.com/f/fund-the-foundation-build-vitality-village-chaing-mai
 
 ## Find Great Service
 Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work. The root is about solid ground: a roof that holds, power that works, someone you can call.
@@ -108,10 +95,7 @@ Ascension Technologies is a company based in Victoria, British Columbia, founded
 Both names are used. Ascension Technologies Inc. is the company. The Ascension Technologies DAO is the open community around it, where people contribute ideas, code and feedback and earn Contribution Points. The points are recognition, not shares, tokens or money.
 
 ### Which projects are open to the public now?
-Seven are open to use: Find Great Service, Event Beautification Victoria, Find Great Leads, Aventi, Musical Summaries, Connectome and The Stewardship. An eighth, Vitality Village, is public but not built yet. Every one is linked from this page.
-
-### What is Vitality Village, and is it open?
-It is a wellness village planned for the hills outside Chiang Mai, Thailand. It is not open and nothing is built yet. The target opening is 2028. Aviel is raising donations for the foundation on GoFundMe, under the name Carlos Andromeda. A donation is a gift and gives no equity or return.
+Seven: Find Great Service, Event Beautification Victoria, Find Great Leads, Aventi, Musical Summaries, Connectome and The Stewardship. Each one has its own site, linked from this page.
 
 ### Is this related to Ascension Health or Ascension Technology Corporation?
 No. Those are separate American organizations. This is Ascension Technologies Inc. of Victoria, BC, Canada.

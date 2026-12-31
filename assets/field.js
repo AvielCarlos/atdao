@@ -13,8 +13,8 @@ const HUE = [[1,.25,.27],[1,.5,.2],[1,.8,.25],[.2,.88,.58],[.22,.68,1],[.44,.45,
 const PETALS = [4, 6, 10, 12, 16, 2, 1000];
 
 /* ---------- geometry ---------- */
-const L = [], T = [], N_GROUPS = 25;           // line instances, triangle vertices
-const G = { lotus: i => i, inner: i => 7 + i, solid: i => 14 + i, spine: 21, floor: 22, halo: 23, dome: 24 };
+const L = [], T = [], N_GROUPS = 24;           // line instances, triangle vertices
+const G = { lotus: i => i, inner: i => 7 + i, solid: i => 14 + i, spine: 21, floor: 22, halo: 23 };
 const line = (pts, g, w = 1) => {
   const n = pts.length - 1;
   for (let i = 0; i < n; i++) L.push(...pts[i], ...pts[i + 1], i / n, (i + 1) / n, g, w);
@@ -110,19 +110,6 @@ for (let k = 0; k < 22; k++) line(Array.from({ length: 41 }, (_, i) => {     // 
   for (let q = -3; q <= 3; q++) for (let s = -3; s <= 3; s++) if (Math.abs(q + s) <= 3)
     circle(r, 0, G.floor, .75, 60, r * (q + s / 2), r * s * Math.sqrt(3) / 2);
   circle(r * 4, 0, G.floor, 1, 128); circle(r * 4.12, 0, G.floor, .6, 128); }
-{ const len = Math.hypot(1, PHI), up = ([x, y, z]) => [x, (y + z * PHI) / len, (z - y * PHI) / len];   // geodesic domes standing on it
-  const v = icosa.map(p => up(p)), at = p => norm(p), faces = [];
-  for (let i = 0; i < 12; i++) for (let j = 0; j < i; j++) for (let k = 0; k < j; k++)
-    if ([[i, j], [j, k], [i, k]].every(([a, b]) => Math.hypot(...sub(v[a], v[b])) < 2.1)) {
-      const [a, b, c] = [v[i], v[j], v[k]], m = (p, q) => at(p.map((n, x) => n + q[x])), ab = m(a, b), bc = m(b, c), ca = m(c, a);
-      faces.push([at(a), ab, ca], [at(b), bc, ab], [at(c), ca, bc], [ab, bc, ca]); }
-  const dome = (r, cx, cz, w) => { const seen = new Set(), put = p => [cx + p[0] * r, p[1] * r, cz + p[2] * r];
-    for (const f of faces) if (f.every(p => p[1] > -1e-3)) {
-      tri(...f.map(put), G.dome, .55, .55, .55);
-      f.forEach((p, i) => { const q = f[(i + 1) % 3], key = [p, q].map(n => n.map(x => Math.round(x * 99) + 0).join()).sort().join('|');
-        if (!seen.has(key)) { seen.add(key); line([put(p), put(q)], G.dome, w); } }); } };
-  dome(1.35, 0, 0, 1.1);
-  for (let k = 0; k < 6; k++) dome(.68, 2.7 * Math.cos(k / 6 * TAU), 2.7 * Math.sin(k / 6 * TAU), .8); }
 for (let k = 0; k < 3; k++) circle(5.4 + k * .16, 0, G.halo, .5, 160);
 
 /* ---------- gl ---------- */
@@ -185,18 +172,15 @@ const nLines = L.length / 10, nTris = T.length / 8;
 /* ---------- camera views ---------- */
 const mid = STEP * 3;
 const VIEWS = { hero: { y: mid - .2, d: 17.5, pitch: .34, yaw: -.5, roll: -.2, x: .4, f: -1 }, all: { y: mid, d: 30, pitch: .16, yaw: 7.4, roll: 0, x: .42, f: -1 },
-  above: { y: STEP * 6, d: 11.5, pitch: 1.55, yaw: 8.2, roll: 0, x: 0, f: -2 }, rest: { y: -1, d: 15, pitch: .62, yaw: 9.4, roll: 0, x: 0, f: -3 },
-  ground: { y: -1.5, d: 11.6, pitch: .5, yaw: -.35, roll: 0, x: -.48, f: -4 } };
+  above: { y: STEP * 6, d: 11.5, pitch: 1.55, yaw: 8.2, roll: 0, x: 0, f: -2 }, rest: { y: -1, d: 15, pitch: .62, yaw: 9.4, roll: 0, x: 0, f: -3 } };
 for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8.6, pitch: [.42,.5,.44,.52,.46,.4,.36][i], yaw: .4 + i * .85, roll: 0, x: i % 2 ? -.44 : .44, f: i };
 const sections = [...document.querySelectorAll('[data-cam]')].map(el => ({ el, v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
 const dimAll = +(document.body.dataset.dim || 1);
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 let marks = [];
 const measure = () => { marks = sections.map(s => { const r = s.el.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
-const weights = f => Array.from({ length: 7 }, (_, i) => f >= 0 ? (i === f ? 1 : .13) : f === -1 ? 1.2 : f === -2 ? [1.5,1.4,1.3,1.1,.95,.9,.36][i] : f === -4 ? [.3,.12,.05,.05,.05,.05,.05][i] : .1);
-const hueOf = f => f >= 0 ? HUE[f] : f === -1 ? [.42,.3,.72] : f === -2 ? [.52,.36,.8] : f === -4 ? [.6,.4,.18] : [.7,.22,.3];
-const floorOf = f => ({ '-4': 1.25, '-3': 1, '-2': .5, 0: .5 })[f] ?? .3, domeOf = f => ({ '-4': 1.15, '-3': .4, '-2': 0, '-1': .45, 0: .12 })[f] ?? 0;
-const spineOf = f => f === -4 ? .3 : f === -2 ? .12 : f < 0 ? .85 : .4;
+const weights = f => Array.from({ length: 7 }, (_, i) => f >= 0 ? (i === f ? 1 : .13) : f === -1 ? 1.2 : f === -2 ? [1.5,1.4,1.3,1.1,.95,.9,.36][i] : .1);
+const hueOf = f => f >= 0 ? HUE[f] : f === -1 ? [.42,.3,.72] : f === -2 ? [.52,.36,.8] : [.7,.22,.3];
 function target() {
   const y = scrollY + innerHeight / 2; let i = 0;
   if (!marks.length) return null;
@@ -206,9 +190,9 @@ function target() {
   for (const k of ['y', 'd', 'pitch', 'yaw', 'roll', 'x']) o[k] = lerp(a[k], b[k], t);
   const wa = weights(a.f), wb = weights(b.f), ha = hueOf(a.f), hb = hueOf(b.f);
   o.w = wa.map((v, k) => lerp(v, wb[k], t)); o.h = ha.map((v, k) => lerp(v, hb[k], t));
-  o.floor = lerp(floorOf(a.f), floorOf(b.f), t); o.dome = lerp(domeOf(a.f), domeOf(b.f), t); o.earth = lerp(a.f === -4 ? 1 : 0, b.f === -4 ? 1 : 0, t);
+  o.floor = lerp(a.f === -3 ? 1 : a.f === -2 ? .5 : a.f === 0 ? .5 : .3, b.f === -3 ? 1 : b.f === -2 ? .5 : b.f === 0 ? .5 : .3, t);
   o.open = lerp(a.f === -2 ? 1 : 0, b.f === -2 ? 1 : 0, t);
-  o.spine = lerp(spineOf(a.f), spineOf(b.f), t);
+  o.spine = lerp(a.f === -2 ? .12 : a.f < 0 ? .85 : .4, b.f === -2 ? .12 : b.f < 0 ? .85 : .4, t);
   return o;
 }
 
@@ -246,10 +230,8 @@ function draw() {
     M[G.solid(i)] = model(y + (i === 6 ? 1.75 : .56) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core];
   }
   M[G.spine] = model(0, clock * .05, 0, 1); C[G.spine] = [.95, .84, .7, cur.spine * dimAll];
-  const land = 1 - .24 * cur.earth;                                       // drawn in a little, so its rim clears the words
-  M[G.floor] = model(-2.1, clock * .035, 0, land); C[G.floor] = [1, lerp(.52, .7, cur.earth), lerp(.42, .4, cur.earth), cur.floor * dimAll];
-  M[G.halo] = model(-2.1, 0, 0, land + .05 * Math.sin(clock * .5)); C[G.halo] = [1, .7, .5, cur.floor * .6 * dimAll];
-  M[G.dome] = model(-2.1, clock * .035, 0, land); C[G.dome] = [1, .8, .52, cur.dome * dimAll];
+  M[G.floor] = model(-2.1, clock * .035, 0, 1); C[G.floor] = [1, .52, .42, cur.floor * dimAll];
+  M[G.halo] = model(-2.1, 0, 0, 1 + .05 * Math.sin(clock * .5)); C[G.halo] = [1, .7, .5, cur.floor * .6 * dimAll];
   const ms = new Float32Array(M.flatMap(m => [...m])), cs = new Float32Array(C.flat());
 
   gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
@@ -263,7 +245,7 @@ function draw() {
   gl.useProgram(dustP.p); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll); gl.uniform3fv(dustP.u.H, HUE.flat());
   gl.bindVertexArray(dustV); gl.drawArrays(gl.POINTS, 0, DUST);
 }
-const fitFor = c => { const a = W / H; return { fit: c.d > 12 ? Math.max(1, .62 / a) : Math.max(1, .86 / a), up: c.d > 12 && c.pitch < 1 ? 0 : c.pitch > 1.2 ? 0 : 1 }; };
+const fitFor = c => { const a = W / H; return { fit: c.d > 12 ? Math.max(1, .62 / a) : Math.max(1, .86 / a), up: c.d > 12 && c.pitch < 1 ? 0 : c.pitch > 1.2 || c.y < 0 ? 0 : 1 }; };
 
 function frame(now) {
   raf = 0;

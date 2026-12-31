@@ -31,30 +31,6 @@
    ]
   },
   {
-   "id": "vitality",
-   "name": "Vitality Village",
-   "cam": "ground",
-   "hue": "#e6c08a",
-   "intro": "Planned for the hills outside Chiang Mai. Nothing is built yet.",
-   "links": [
-    [
-     "Join the guest list",
-     "Updates on stays and progress",
-     "https://forms.gle/q6AKvNUXtuvNWtLM7"
-    ],
-    [
-     "Support the foundation",
-     "GoFundMe. A gift, not an investment",
-     "https://www.gofundme.com/f/fund-the-foundation-build-vitality-village-chaing-mai"
-    ],
-    [
-     "@vitalityvillages",
-     "Instagram",
-     "https://www.instagram.com/vitalityvillages"
-    ]
-   ]
-  },
-  {
    "id": "follow",
    "name": "Follow Aviel",
    "cam": "6",

@@ -8,8 +8,8 @@
    "ascension technologies dao",
    "ascension technologies inc"
   ],
-  "title": "Ascension Technologies: Eight Living Projects, Victoria BC",
-  "description": "Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all eight public projects and how they fit together."
+  "title": "Ascension Technologies: Seven Living Projects, Victoria BC",
+  "description": "Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together."
  },
  "connectome": {
   "path": "connectome/",
@@ -47,10 +47,9 @@
   "search": "aviel carlos links",
   "variants": [
    "rapavi tasoavi",
-   "vitality village guest list",
    "aviel carlos music"
   ],
   "title": "Aviel Carlos: All Links, Music and Projects",
-  "description": "Every public link from Aviel Carlos in one place: Aventi, Musical Summaries, Rapavi and Tasoavi on Spotify, the Vitality Village guest list and more."
+  "description": "Every public link from Aviel Carlos in one place: Aventi, Connectome, Musical Summaries, Rapavi and Tasoavi on Spotify, and where to follow along."
  }
 }
