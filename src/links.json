@@ -31,6 +31,35 @@
    ]
   },
   {
+   "id": "vitality",
+   "name": "Vitality",
+   "cam": "ground",
+   "hue": "#e6c08a",
+   "intro": "The sister site: the philosophy beneath the seven projects, and the places planned from it. None are built yet.",
+   "links": [
+    [
+     "Visit Vitality",
+     "vitality.atdao.org",
+     "https://vitality.atdao.org/"
+    ],
+    [
+     "Join the guest list",
+     "Be first to hear about stays",
+     "https://form.jotform.com/262787204088061"
+    ],
+    [
+     "Instagram",
+     "@vitalityvillages",
+     "https://www.instagram.com/vitalityvillages/"
+    ],
+    [
+     "YouTube",
+     "@VitalityVillages",
+     "https://www.youtube.com/@VitalityVillages"
+    ]
+   ]
+  },
+  {
    "id": "follow",
    "name": "Follow Aviel",
    "cam": "6",
