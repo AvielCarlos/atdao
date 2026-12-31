@@ -18,6 +18,7 @@ P = json.loads((ROOT / "src/projects.json").read_text())
 T = json.loads((ROOT / "src/targets.json").read_text())
 KEY = (ROOT / "src/indexnow.txt").read_text().strip()
 LINKS = json.loads((ROOT / "src/links.json").read_text())
+SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to date by scripts/watch_sites.py
 TODAY = date.today().isoformat()
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
 GITHUB = "https://github.com/AvielCarlos"
@@ -162,13 +163,19 @@ def page(key, body, dim=1):
     f = OUT / t["path"] / "index.html"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(doc)
 
 # ---------- home ----------
+def now(id):
+    """The site's own title, as last seen, or a note that it is offline."""
+    s = SEEN.get(id, {})
+    if s.get("offline"): return '<p class="now off">This site is offline right now. We check it four times a day.</p>'
+    return f'<p class="now">On the site now: <q>{e(s["title"])}</q></p>' if s.get("title") else ""
+
 def center(i, p):
     more = f'<a class="btn" href="{href(0, p["more"] + "/")}">How it works</a>' if p.get("more") else ""
     return f'''<section class="center{" right" if i % 2 else ""}" id="{p["id"]}" data-cam="{i}" style="--c:{p["hue"]}" aria-labelledby="h-{p["id"]}"><div class="wrap"><div class="copy">
 <p class="seat">{p["center"]} · {e(p["kind"])}</p><h2 id="h-{p["id"]}">{e(p["name"])}</h2>
 <p class="what">{e(p["what"])}</p><p class="why">{e(p["why"])}</p>
 <ul>{"".join(f"<li>{e(f)}</li>" for f in p["facts"])}</ul>
-<div class="row"><a class="btn main" href="{p["url"]}">{e(p["cta"])}</a>{more}</div></div></div></section>'''
+<div class="row"><a class="btn main" href="{p["url"]}">{e(p["cta"])}</a>{more}</div>{now(p["id"])}</div></div></section>'''
 
 rail = '<nav class="rail" aria-label="Seven projects">' + "".join(f'<a href="#{p["id"]}" style="--c:{p["hue"]}"><span>{e(p["name"])}</span></a>' for p in P) + "</nav>"
 directory = "".join(f'<li style="--c:{p["hue"]}"><a href="{p["url"]}"><b>{e(p["name"])}</b><span>{e(p["kind"])}</span><i>{"connectome web app" if p["id"] == "connectome" else e(p["label"])}</i></a></li>' for p in P)
@@ -180,10 +187,10 @@ page("home", f'''{rail}
 <p class="lead">Seven living projects, one spine. They help people find good work, celebrate, get out of the house, hear great stories and see their own path more clearly. All seven are open to you today.</p>
 <div class="row"><a class="btn main" href="#find-great-service">Start at the root</a><a class="btn" href="#projects">See all seven</a></div></div></div></section>
 {"".join(center(i, p) for i, p in enumerate(P))}
-<section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2></div></section>
+<section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2><p class="lead">The center is everything, the center is everywhere.</p></div></section>
 <section class="list" data-cam="above" aria-label="All seven projects"><div class="wrap"><ul class="pane dir">{directory}</ul></div></section>
 <section class="band join" id="vitality" data-cam="ground" data-side="0"><div class="wrap"><h2>And beneath it all, Vitality</h2><p class="lead">Every project here grew from one question: what brings you alive? True Vitality is the philosophy underneath them, and the places it could become.</p>
-<div class="row"><a class="btn main" href="{VITALITY}">Visit Vitality</a><a class="btn" href="{VITALITY}canon/">Read the canon</a></div></div></section>
+<div class="row"><a class="btn main" href="{VITALITY}">Visit Vitality</a><a class="btn" href="{VITALITY}canon/">Read the canon</a></div>{now("vitality")}</div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What you are looking at</h2>
 <p>The figure behind these pages is drawn live as you scroll. It follows the seven chakras of Indian tradition, each with its traditional number of lotus petals, rising along a central channel with two others weaving around it.</p>
 <p style="color:var(--soft)">The solids inside the lotuses come from sacred geometry. Pairing them with chakras is a modern habit, and here it is our own choice. The Flower of Life rests beneath the root, and the domes standing on it are for Vitality.</p></div>

@@ -1,0 +1,60 @@
+name: Site watch
+
+# Looks at every linked site four times a day and updates atdao.org when one changes.
+# What it may change by itself is set out at the top of scripts/watch_sites.py.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: [scripts/watch_sites.py, .github/workflows/site-watch.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_watch.py
+      - run: python3 scripts/watch_sites.py --dry-run
+
+  watch:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: site-watch
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      DECISIONS: /tmp/decisions.md
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/watch_sites.py
+      - name: Rebuild only when something changed, and check the result
+        id: build
+        run: |
+          if git diff --quiet -- src; then echo "Nothing changed."; exit 0; fi
+          python3 scripts/build.py
+          python3 tests/test_site.py
+          python3 scripts/guard_no_public_secrets.py
+          echo "changed=yes" >> "$GITHUB_OUTPUT"
+      - name: Ask the owner about anything that needs a decision
+        run: |
+          if [ -f "$DECISIONS" ]; then
+            gh issue create --title "Site watch: something to decide ($(date -u +%F))" --body-file "$DECISIONS" --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi
+      - name: Save and publish
+        if: steps.build.outputs.changed == 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update from the project sites"
+          git push
+          gh workflow run deploy.yml --ref main

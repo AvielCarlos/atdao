@@ -16,3 +16,6 @@ Every page has one main search, a canonical link, a matching visible FAQ and sch
 
 ## Vitality
 [vitality.atdao.org](https://vitality.atdao.org/) is the sister site: the philosophy beneath the seven projects. It has its own repository, `AvielCarlos/vitality`. `vital.atdao.org` (repository `AvielCarlos/vital`) is a short address that opens it. The home page section, footer, About page and `llms.txt` link to it through `VITALITY` in `scripts/build.py`. It sits beneath the spine, not on it, so there are still seven projects.
+
+## Updates from the other sites
+`.github/workflows/site-watch.yml` runs `scripts/watch_sites.py` four times a day. It keeps what it last saw in `src/sites.json`; don't edit that by hand. The top of the script lists what it may publish by itself. Anything else becomes a GitHub issue assigned to the owner.
