@@ -12,3 +12,6 @@ Don't edit `index.html`, `connectome/index.html`, `contribute/index.html`, `abou
 
 ## Search
 Every page has one main search, a canonical link, a matching visible FAQ and schema.org data. AI assistants get `llms.txt` and `llms-full.txt`. After each deploy, the workflow tells IndexNow (Bing, Yandex and others) which pages changed.
+
+## Vitality
+[vitality.atdao.org](https://vitality.atdao.org/) is the sister site: the philosophy beneath the seven projects. It has its own repository, `AvielCarlos/vitality`. `vital.atdao.org` (repository `AvielCarlos/vital`) is a short address that opens it. The home page section, footer, About page and `llms.txt` link to it through `VITALITY` in `scripts/build.py`. It sits beneath the spine, not on it, so there are still seven projects.
