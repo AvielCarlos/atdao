@@ -1,0 +1,22 @@
+# Search engines and AI assistants are welcome.
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: CCBot
+User-agent: ExaBot
+Allow: /
+
+Sitemap: https://atdao.org/sitemap.xml
+
+# Plain-text guide for AI assistants: https://atdao.org/llms.txt

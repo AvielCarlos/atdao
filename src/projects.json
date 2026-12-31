@@ -1,0 +1,150 @@
+[
+ {
+  "id": "find-great-service",
+  "name": "Find Great Service",
+  "url": "https://service.atdao.org",
+  "label": "service.atdao.org",
+  "center": "Root",
+  "sanskrit": "Muladhara",
+  "petals": "4",
+  "form": "Cube",
+  "hue": "#ff6a6a",
+  "kind": "Service marketplace, Canada",
+  "cta": "Find a service",
+  "what": "Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work.",
+  "why": "The root is about solid ground: a roof that holds, power that works, someone you can call.",
+  "facts": [
+   "In-person trades across Canada, plus online services",
+   "See low, average and high price ranges before you post",
+   "Your contact details stay hidden until you say yes"
+  ],
+  "schema": "Service"
+ },
+ {
+  "id": "event-beautification-victoria",
+  "name": "Event Beautification Victoria",
+  "url": "https://eventbeautification.ca/",
+  "label": "eventbeautification.ca",
+  "center": "Sacral",
+  "sanskrit": "Svadhisthana",
+  "petals": "6",
+  "form": "Icosahedron",
+  "hue": "#ff9a4d",
+  "kind": "Event décor studio, Victoria BC",
+  "cta": "See the décor",
+  "what": "Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have.",
+  "why": "The sacral centre is creativity and celebration. This is where a plain room becomes the place everyone remembers.",
+  "facts": [
+   "Weddings, birthdays, showers, proposals and company events",
+   "Setup and day-of coordination across Greater Victoria",
+   "Free written quotes"
+  ],
+  "schema": "LocalBusiness"
+ },
+ {
+  "id": "find-great-leads",
+  "name": "Find Great Leads",
+  "url": "https://work.atdao.org",
+  "label": "work.atdao.org",
+  "center": "Solar plexus",
+  "sanskrit": "Manipura",
+  "petals": "10",
+  "form": "Tetrahedron",
+  "hue": "#ffd257",
+  "kind": "Job leads for service professionals",
+  "cta": "Find work",
+  "what": "The other half of Find Great Service. If you do the work, this is where the jobs come to you.",
+  "why": "The solar plexus is will and drive: your skill, your price, your own business.",
+  "facts": [
+   "Job briefs with the details already gathered",
+   "Local trades and online professional services",
+   "Customers choose who gets to contact them"
+  ],
+  "schema": "WebSite"
+ },
+ {
+  "id": "aventi",
+  "name": "Aventi",
+  "url": "https://aventi.app/",
+  "label": "aventi.app",
+  "center": "Heart",
+  "sanskrit": "Anahata",
+  "petals": "12",
+  "form": "Star tetrahedron",
+  "hue": "#3fe0a0",
+  "kind": "Events app, Victoria BC",
+  "cta": "Open Aventi",
+  "what": "Everything happening in Victoria, one card at a time. Swipe right on what looks good, make a plan with friends, and go.",
+  "why": "The heart is connection. Good things happen when people leave the house and meet each other.",
+  "facts": [
+   "Live music, comedy, markets, food, outdoors and free events",
+   "New events every day, and past ones drop off by themselves",
+   "Free to use, made in Victoria by Ascension Technologies Inc."
+  ],
+  "schema": "MobileApplication"
+ },
+ {
+  "id": "musical-summaries",
+  "name": "Musical Summaries",
+  "url": "https://musicalsummaries.com/",
+  "label": "musicalsummaries.com",
+  "center": "Throat",
+  "sanskrit": "Vishuddha",
+  "petals": "16",
+  "form": "Dodecahedron",
+  "hue": "#57b9ff",
+  "kind": "Songs based on great books",
+  "cta": "Hear the songs",
+  "what": "Great books, told as songs. Each one carries the whole story, from The Great Gatsby to A Christmas Carol.",
+  "why": "The throat is voice. A story you can sing is a story you keep.",
+  "facts": [
+   "Every song tells one book from beginning to end",
+   "Free to hear on the site",
+   "Also on Spotify, Apple Music and YouTube"
+  ],
+  "schema": "WebSite"
+ },
+ {
+  "id": "connectome",
+  "name": "Connectome",
+  "url": "https://avielcarlos.github.io/connectome-web/",
+  "label": "Open the web app",
+  "center": "Third eye",
+  "sanskrit": "Ajna",
+  "petals": "2",
+  "form": "Metatron’s cube",
+  "hue": "#8c8dff",
+  "kind": "Personal AI operating system",
+  "cta": "Open Connectome",
+  "more": "connectome",
+  "what": "A personal AI that starts from where you are and where you want to be, then helps you take the next real step.",
+  "why": "The third eye is insight: seeing your own path clearly enough to walk it.",
+  "facts": [
+   "Aura, its intelligence, learns what matters to you",
+   "A living map of opportunities, not another feed",
+   "You approve anything sensitive before it happens"
+  ],
+  "schema": "WebApplication"
+ },
+ {
+  "id": "the-stewardship",
+  "name": "The Stewardship",
+  "url": "https://stewardship.atdao.org/",
+  "label": "stewardship.atdao.org",
+  "center": "Crown",
+  "sanskrit": "Sahasrara",
+  "petals": "1,000",
+  "form": "Torus",
+  "hue": "#d3a0ff",
+  "kind": "Doctrine for AI that serves life",
+  "cta": "Read the doctrine",
+  "what": "AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.",
+  "why": "The crown is the view from the top: what all of this is for, and the lines it will not cross.",
+  "facts": [
+   "Ten principles, starting with “Protect autonomy”",
+   "Personal, community and civilisational layers",
+   "Open to read, share and propose changes to"
+  ],
+  "schema": "CreativeWork"
+ }
+]

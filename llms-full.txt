@@ -1,0 +1,128 @@
+# Ascension Technologies
+
+> Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
+
+Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for seven public projects. It is not related to Ascension Health or Ascension Technology Corporation.
+
+## Public projects
+- [Find Great Service](https://service.atdao.org): Service marketplace, Canada. Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work.
+- [Event Beautification Victoria](https://eventbeautification.ca/): Event décor studio, Victoria BC. Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have.
+- [Find Great Leads](https://work.atdao.org): Job leads for service professionals. The other half of Find Great Service. If you do the work, this is where the jobs come to you.
+- [Aventi](https://aventi.app/): Events app, Victoria BC. Everything happening in Victoria, one card at a time. Swipe right on what looks good, make a plan with friends, and go.
+- [Musical Summaries](https://musicalsummaries.com/): Songs based on great books. Great books, told as songs. Each one carries the whole story, from The Great Gatsby to A Christmas Carol.
+- [Connectome](https://avielcarlos.github.io/connectome-web/): Personal AI operating system. A personal AI that starts from where you are and where you want to be, then helps you take the next real step.
+- [The Stewardship](https://stewardship.atdao.org/): Doctrine for AI that serves life. AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
+
+## Pages on this site
+- [Ascension Technologies: Seven Living Projects, Victoria BC](https://atdao.org/): Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
+- [Connectome: A Personal AI Operating System for Your Life](https://atdao.org/connectome/): Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step.
+- [How to Contribute to a DAO: Ascension’s Contribution Points](https://atdao.org/contribute/): Contribute to the Ascension DAO with ideas, code, design or feedback. No tokens to buy. See how Contribution Points work, what they earn and how to start.
+- [About Ascension Technologies and Aviel Carlos Andromeda](https://atdao.org/about/): Who is behind Ascension Technologies: founder Aviel Carlos Andromeda, the Victoria, BC company that makes Aventi, and the directive that guides every project.
+
+## Community
+- [Telegram community](https://t.me/ascensiontechai)
+- [Telegram announcements](https://t.me/ascensionai)
+- [GitHub](https://github.com/AvielCarlos)
+
+## Find Great Service
+Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work. The root is about solid ground: a roof that holds, power that works, someone you can call.
+- In-person trades across Canada, plus online services
+- See low, average and high price ranges before you post
+- Your contact details stay hidden until you say yes
+- Website: https://service.atdao.org
+
+## Event Beautification Victoria
+Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have. The sacral centre is creativity and celebration. This is where a plain room becomes the place everyone remembers.
+- Weddings, birthdays, showers, proposals and company events
+- Setup and day-of coordination across Greater Victoria
+- Free written quotes
+- Website: https://eventbeautification.ca/
+
+## Find Great Leads
+The other half of Find Great Service. If you do the work, this is where the jobs come to you. The solar plexus is will and drive: your skill, your price, your own business.
+- Job briefs with the details already gathered
+- Local trades and online professional services
+- Customers choose who gets to contact them
+- Website: https://work.atdao.org
+
+## Aventi
+Everything happening in Victoria, one card at a time. Swipe right on what looks good, make a plan with friends, and go. The heart is connection. Good things happen when people leave the house and meet each other.
+- Live music, comedy, markets, food, outdoors and free events
+- New events every day, and past ones drop off by themselves
+- Free to use, made in Victoria by Ascension Technologies Inc.
+- Website: https://aventi.app/
+
+## Musical Summaries
+Great books, told as songs. Each one carries the whole story, from The Great Gatsby to A Christmas Carol. The throat is voice. A story you can sing is a story you keep.
+- Every song tells one book from beginning to end
+- Free to hear on the site
+- Also on Spotify, Apple Music and YouTube
+- Website: https://musicalsummaries.com/
+
+## Connectome
+A personal AI that starts from where you are and where you want to be, then helps you take the next real step. The third eye is insight: seeing your own path clearly enough to walk it.
+- Aura, its intelligence, learns what matters to you
+- A living map of opportunities, not another feed
+- You approve anything sensitive before it happens
+- Website: https://avielcarlos.github.io/connectome-web/
+
+## The Stewardship
+AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people. The crown is the view from the top: what all of this is for, and the lines it will not cross.
+- Ten principles, starting with “Protect autonomy”
+- Personal, community and civilisational layers
+- Open to read, share and propose changes to
+- Website: https://stewardship.atdao.org/
+
+## Questions and answers
+
+### What is Ascension Technologies?
+Ascension Technologies is a company based in Victoria, British Columbia, founded by Aviel Carlos Andromeda. It makes the events app Aventi and the personal AI Connectome, and atdao.org is the home for the wider family of public projects around it.
+
+### Is it a company or a DAO?
+Both names are used. Ascension Technologies Inc. is the company. The Ascension Technologies DAO is the open community around it, where people contribute ideas, code and feedback and earn Contribution Points. The points are recognition, not shares, tokens or money.
+
+### Which projects are open to the public now?
+Seven: Find Great Service, Event Beautification Victoria, Find Great Leads, Aventi, Musical Summaries, Connectome and The Stewardship. Each one has its own site, linked from this page.
+
+### Is this related to Ascension Health or Ascension Technology Corporation?
+No. Those are separate American organizations. This is Ascension Technologies Inc. of Victoria, BC, Canada.
+
+### How can I take part?
+Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can start with the open code on GitHub.
+
+### What is a personal AI operating system?
+It is one place where an AI keeps track of your goals, your time and what matters to you, and helps you act on them. A chatbot waits for a question. A personal AI operating system remembers the direction you are heading and suggests the next step.
+
+### Who or what is Aura?
+Aura is the intelligence inside Connectome. Connectome is the system: the memory, the map and the permissions. Aura is the part you talk to.
+
+### What does IOO mean?
+Internet of Opportunities. It is Connectome’s map of things a person could do next, such as a class, an event, a habit or a project, and what each one leads to.
+
+### Will it do things without asking me?
+Sensitive or irreversible actions need your approval. You decide what it remembers and which paths matter most.
+
+### Is Connectome open source?
+The web app’s code is public on GitHub, and contributions are welcome.
+
+### Do I need to buy a token to join?
+No. There is nothing to buy. You take part by using the projects, sharing ideas or building.
+
+### Are Contribution Points worth money?
+No. They are recognition for the quality of what you contribute. They are not cash, a token, shares or a promise of an investment return.
+
+### Can I contribute without writing code?
+Yes. Suggestions, feedback, design, research and helping other members all count.
+
+### Can an AI agent contribute?
+AI agents can read proposals, suggest changes and open pull requests. Only people vote, approve and award points.
+
+### Who founded Ascension Technologies?
+Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find.
+
+### Where is Ascension Technologies based?
+In Victoria, British Columbia, Canada.
+
+### What does atdao mean?
+It is short for Ascension Technologies DAO, the open community around the company.
+

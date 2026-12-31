@@ -1,0 +1,45 @@
+{
+ "note": "One main search per page. The build reads titles and descriptions from here. No keyword volumes were available when these were chosen (31 Dec 2026); they rest on reading the results page for each search.",
+ "home": {
+  "path": "",
+  "search": "ascension technologies victoria bc",
+  "variants": [
+   "atdao",
+   "ascension technologies dao",
+   "ascension technologies inc"
+  ],
+  "title": "Ascension Technologies: Seven Living Projects, Victoria BC",
+  "description": "Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together."
+ },
+ "connectome": {
+  "path": "connectome/",
+  "search": "personal ai operating system",
+  "variants": [
+   "ai life os",
+   "ai for life goals",
+   "connectome ai"
+  ],
+  "title": "Connectome: A Personal AI Operating System for Your Life",
+  "description": "Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step."
+ },
+ "contribute": {
+  "path": "contribute/",
+  "search": "how to contribute to a dao",
+  "variants": [
+   "dao contribution points",
+   "contribute to a dao without tokens"
+  ],
+  "title": "How to Contribute to a DAO: Ascension’s Contribution Points",
+  "description": "Contribute to the Ascension DAO with ideas, code, design or feedback. No tokens to buy. See how Contribution Points work, what they earn and how to start."
+ },
+ "about": {
+  "path": "about/",
+  "search": "aviel carlos andromeda",
+  "variants": [
+   "ascension technologies founder",
+   "ascension technologies mission"
+  ],
+  "title": "About Ascension Technologies and Aviel Carlos Andromeda",
+  "description": "Who is behind Ascension Technologies: founder Aviel Carlos Andromeda, the Victoria, BC company that makes Aventi, and the directive that guides every project."
+ }
+}

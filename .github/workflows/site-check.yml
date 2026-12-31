@@ -1,0 +1,15 @@
+name: Site check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pages, links and search data are complete and consistent
+        run: python3 tests/test_site.py

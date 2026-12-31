@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Checks the built pages: search data is present, unique and matches what people see, and local links work."""
+import html, json, re, sys
+from pathlib import Path
+
+R = Path(__file__).resolve().parent.parent
+T = {k: v for k, v in json.loads((R / "src/targets.json").read_text()).items() if k != "note"}
+P = json.loads((R / "src/projects.json").read_text())
+bad = []
+def ok(cond, msg):
+    if not cond: bad.append(msg)
+
+for field in ("search", "title", "description", "path"):
+    ok(len({t[field] for t in T.values()}) == len(T), f"two pages share the same {field}")
+sitemap = (R / "sitemap.xml").read_text()
+for key, t in T.items():
+    f = R / t["path"] / "index.html"; s = f.read_text(); url = "https://atdao.org/" + t["path"]
+    ok(len(t["title"]) <= 60, f"{key}: title is {len(t['title'])} characters")
+    ok(len(t["description"]) <= 160, f"{key}: description is {len(t['description'])} characters")
+    ok(f"<title>{html.escape(t['title'])}</title>" in s, f"{key}: page is out of date, run scripts/build.py")
+    ok(f'<link rel="canonical" href="{url}">' in s, f"{key}: canonical")
+    ok(f"<loc>{url}</loc>" in sitemap, f"{key}: missing from sitemap")
+    ok(len(re.findall(r"<h1[ >]", s)) == 1, f"{key}: needs exactly one h1")
+    g = json.loads(re.search(r'ld\+json">(.*?)</script>', s, re.S).group(1))["@graph"]
+    seen = html.unescape(re.sub(r"<script.*?</script>", "", s, flags=re.S))
+    for q in next(x for x in g if x["@type"] == "FAQPage")["mainEntity"]:
+        ok(q["name"] in seen and q["acceptedAnswer"]["text"] in seen, f"{key}: question data not visible: {q['name']}")
+    ids = set(re.findall(r'\bid="([^"]+)"', s))
+    for h in re.findall(r'(?:href|src)="([^"]+)"', s):
+        if re.match(r"https?:|mailto:", h): continue
+        path, _, anchor = h.partition("#")
+        target = (f.parent / path) if path else f
+        if target.is_dir(): target = target / "index.html"
+        ok(target.exists(), f"{key}: broken link {h}")
+        if anchor and target.exists(): ok(f'id="{anchor}"' in target.read_text(), f"{key}: no anchor for {h}")
+home, llms = (R / "index.html").read_text(), (R / "llms.txt").read_text()
+for p in P:
+    ok(home.count(f'href="{p["url"]}"') >= 2 and p["url"] in llms, f"{p['name']}: link missing")
+ok((R / "CNAME").read_text().strip() == "atdao.org", "CNAME changed")
+key = (R / "src/indexnow.txt").read_text().strip()
+ok((R / f"{key}.txt").read_text().strip() == key, "IndexNow key file")
+print("\n".join(bad) or f"ok: {len(T)} pages, {len(P)} projects"); sys.exit(bool(bad))
