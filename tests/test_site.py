@@ -6,6 +6,9 @@ from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 T = {k: v for k, v in json.loads((R / "src/targets.json").read_text()).items() if k != "note"}
 P = json.loads((R / "src/projects.json").read_text())
+sys.path.insert(0, str(R / "scripts"))
+import reach
+reach.apply(P, T)
 bad = []
 def ok(cond, msg):
     if not cond: bad.append(msg)
@@ -36,7 +39,12 @@ for key, t in T.items():
 home, llms = (R / "index.html").read_text(), (R / "llms.txt").read_text()
 for p in P:
     ok(home.count(f'href="{p["url"]}"') >= 2 and p["url"] in llms, f"{p['name']}: link missing")
+ok(home.count("https://vitality.atdao.org/") >= 2 and "https://vitality.atdao.org/" in llms, "Vitality: link missing")
 ok((R / "CNAME").read_text().strip() == "atdao.org", "CNAME changed")
+fam = json.loads((R / "connectome/sites.json").read_text())["sites"]
+ok([s["id"] for s in fam] == ["atdao"] + [p["id"] for p in P] + ["vitality"], "connectome/sites.json: wrong sites")
+ok(all(s["url"].startswith("https://") and s["name"] for s in fam), "connectome/sites.json: bad entry")
+ok((R / "connectome/link.js").read_text() == (R / "src/link.js").read_text(), "connectome/link.js: run scripts/build.py")
 key = (R / "src/indexnow.txt").read_text().strip()
 ok((R / f"{key}.txt").read_text().strip() == key, "IndexNow key file")
 print("\n".join(bad) or f"ok: {len(T)} pages, {len(P)} projects"); sys.exit(bool(bad))

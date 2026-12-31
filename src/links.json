@@ -1,0 +1,92 @@
+{
+ "linktree": "https://linktr.ee/Avielcarlos",
+ "groups": [
+  {
+   "id": "music",
+   "name": "Music",
+   "cam": "4",
+   "hue": "#5bbcff",
+   "intro": "Aviel’s artist pages and playlist on Spotify.",
+   "links": [
+    [
+     "Rapavi",
+     "Artist on Spotify",
+     "https://open.spotify.com/artist/3BMU8p32slTlZ428etVYfg"
+    ],
+    [
+     "Tasoavi",
+     "Artist on Spotify",
+     "https://open.spotify.com/artist/7qJqS1SogpYvQdukN5nSl7"
+    ],
+    [
+     "Musical Summaries",
+     "Songs based on great books, on Spotify",
+     "https://open.spotify.com/artist/7kHDV2upBcolFSzYWFCXm1"
+    ],
+    [
+     "AVI",
+     "Playlist by Aviel",
+     "https://open.spotify.com/playlist/15bH7V1oQlkmheBS9gz7kx"
+    ]
+   ]
+  },
+  {
+   "id": "vitality",
+   "name": "Vitality",
+   "cam": "ground",
+   "hue": "#e6c08a",
+   "intro": "The sister site: the philosophy beneath the seven projects, and the places planned from it. None are built yet.",
+   "links": [
+    [
+     "Visit Vitality",
+     "vitality.atdao.org",
+     "https://vitality.atdao.org/"
+    ],
+    [
+     "Join the guest list",
+     "Be first to hear about stays",
+     "https://form.jotform.com/262787204088061"
+    ],
+    [
+     "Instagram",
+     "@vitalityvillages",
+     "https://www.instagram.com/vitalityvillages/"
+    ],
+    [
+     "YouTube",
+     "@VitalityVillages",
+     "https://www.youtube.com/@VitalityVillages"
+    ]
+   ]
+  },
+  {
+   "id": "follow",
+   "name": "Follow Aviel",
+   "cam": "6",
+   "hue": "#d3a0ff",
+   "intro": "Where new work shows up first.",
+   "links": [
+    [
+     "Linktree",
+     "Every link, kept by Aviel",
+     "https://linktr.ee/Avielcarlos"
+    ],
+    [
+     "Instagram",
+     "@avielcarlos",
+     "https://www.instagram.com/avielcarlos"
+    ],
+    [
+     "TikTok",
+     "@avielcarlos",
+     "https://www.tiktok.com/@avielcarlos"
+    ],
+    [
+     "X",
+     "@CarlosAndromed8",
+     "https://x.com/CarlosAndromed8"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "alive": "2026-12-31T00:00:00+00:00",
+ "repos": [
+  "ascension-links",
+  "ascension-relics",
+  "ascension-site",
+  "atdao",
+  "connectome-web",
+  "musical-summaries",
+  "the-stewardship",
+  "vital",
+  "vitality"
+ ],
+ "sites": {
+  "find-great-service": {
+   "title": "FindGreatService.ca — AI Service Concierge Across Canada",
+   "description": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to verified pros with a 4-business-hour SLA."
+  },
+  "event-beautification-victoria": {
+   "title": "Event Décor & Planning in Victoria, BC | Event Beautification",
+   "description": "Event décor, styling, planning and day-of coordination for weddings, birthdays, showers and corporate events in Greater Victoria, BC."
+  },
+  "find-great-leads": {
+   "title": "Work · FindGreatLeads.ca — Priority Service Jobs"
+  },
+  "aventi": {
+   "title": "AVENTI · Things to do in Victoria tonight",
+   "description": "Discover and swipe on events from all your favorite apps in one place. Aventi is the new way to get out and do something, without the endless swiping on videos."
+  },
+  "musical-summaries": {
+   "title": "Musical Summaries: Songs Based on Books",
+   "description": "Songs that tell a story, each based on a great book. Hear all 51 from Musical Summaries, from The Great Gatsby to A Christmas Carol."
+  },
+  "connectome": {
+   "title": "Connectome · Aura",
+   "description": "Connectome — begin your path with Aura and the IOO graph."
+  },
+  "the-stewardship": {
+   "title": "The Stewardship — AI as steward of life",
+   "description": "A doctrine and operating model for AI systems that protect autonomy, reduce suffering, distribute abundance, and increase vitality across personal, community, civilisational, and planetary layers."
+  }
+ }
+}

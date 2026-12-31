@@ -1,0 +1,43 @@
+{
+ "note": "How far each project reaches. Stages: now, national, global. To widen one, change its stage here, run scripts/build.py and publish. Widen a project only once its own site really serves those places, because atdao.org will say so. 'words' holds only what changes at each stage; anything not listed stays as it is. Where the company was founded is a fact, not a limit, so it stays.",
+ "site": "now",
+ "projects": {
+  "find-great-service": "now",
+  "event-beautification-victoria": "now",
+  "find-great-leads": "now",
+  "aventi": "now",
+  "musical-summaries": "now",
+  "connectome": "now",
+  "the-stewardship": "now"
+ },
+ "words": {
+  "site": {
+   "national": {
+    "search": "ascension technologies canada",
+    "title": "Ascension Technologies: Seven Living Projects, Canada",
+    "description": "Ascension Technologies is the Canadian home of Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together."
+   },
+   "global": {
+    "search": "ascension technologies projects",
+    "title": "Ascension Technologies: Seven Living Projects, One Spine",
+    "description": "Ascension Technologies is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects, open to you wherever you live."
+   }
+  },
+  "find-great-service": {
+   "global": {
+    "kind": "Service marketplace",
+    "facts": ["In-person trades near you, plus online services", "See low, average and high price ranges before you post", "Your contact details stay hidden until you say yes"]
+   }
+  },
+  "aventi": {
+   "national": {
+    "kind": "Events app, Canada",
+    "what": "Everything happening in your city, one card at a time. Swipe right on what looks good, make a plan with friends, and go."
+   },
+   "global": {
+    "kind": "Events app",
+    "what": "Everything happening in your city, one card at a time. Swipe right on what looks good, make a plan with friends, and go."
+   }
+  }
+ }
+}

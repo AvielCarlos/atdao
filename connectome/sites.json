@@ -1,0 +1,78 @@
+{
+ "name": "Connectome: the Ascension Technologies sites",
+ "home": "https://atdao.org/",
+ "sites": [
+  {
+   "id": "atdao",
+   "name": "Ascension Technologies",
+   "kind": "Home of the seven projects",
+   "url": "https://atdao.org/",
+   "now": "Ascension Technologies: Seven Living Projects, Victoria BC",
+   "offline": false
+  },
+  {
+   "id": "find-great-service",
+   "name": "Find Great Service",
+   "kind": "Service marketplace, Canada",
+   "url": "https://service.atdao.org",
+   "now": "FindGreatService.ca — AI Service Concierge Across Canada",
+   "offline": false
+  },
+  {
+   "id": "event-beautification-victoria",
+   "name": "Event Beautification Victoria",
+   "kind": "Event décor studio, Victoria BC",
+   "url": "https://eventbeautification.ca/",
+   "now": "Event Décor & Planning in Victoria, BC | Event Beautification",
+   "offline": false
+  },
+  {
+   "id": "find-great-leads",
+   "name": "Find Great Leads",
+   "kind": "Job leads for service professionals",
+   "url": "https://work.atdao.org",
+   "now": "Work · FindGreatLeads.ca — Priority Service Jobs",
+   "offline": false
+  },
+  {
+   "id": "aventi",
+   "name": "Aventi",
+   "kind": "Events app, Victoria BC",
+   "url": "https://aventi.app/",
+   "now": "AVENTI · Things to do in Victoria tonight",
+   "offline": false
+  },
+  {
+   "id": "musical-summaries",
+   "name": "Musical Summaries",
+   "kind": "Songs based on great books",
+   "url": "https://musicalsummaries.com/",
+   "now": "Musical Summaries: Songs Based on Books",
+   "offline": false
+  },
+  {
+   "id": "connectome",
+   "name": "Connectome",
+   "kind": "Personal AI operating system",
+   "url": "https://avielcarlos.github.io/connectome-web/",
+   "now": "Connectome · Aura",
+   "offline": false
+  },
+  {
+   "id": "the-stewardship",
+   "name": "The Stewardship",
+   "kind": "Doctrine for AI that serves life",
+   "url": "https://stewardship.atdao.org/",
+   "now": "The Stewardship — AI as steward of life",
+   "offline": false
+  },
+  {
+   "id": "vitality",
+   "name": "Vitality",
+   "kind": "Sister site: the philosophy beneath the projects",
+   "url": "https://vitality.atdao.org/",
+   "now": "",
+   "offline": false
+  }
+ ]
+}
