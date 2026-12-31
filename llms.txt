@@ -19,6 +19,9 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [How to Contribute to a DAO: Ascension’s Contribution Points](https://atdao.org/contribute/): Contribute to the Ascension DAO with ideas, code, design or feedback. No tokens to buy. See how Contribution Points work, what they earn and how to start.
 - [About Ascension Technologies and Aviel Carlos Andromeda](https://atdao.org/about/): Who is behind Ascension Technologies: founder Aviel Carlos Andromeda, the Victoria, BC company that makes Aventi, and the directive that guides every project.
 
+## Sister site
+- [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy beneath these projects, and the hostels and villages planned from it.
+
 ## Community
 - [Telegram community](https://t.me/ascensiontechai)
 - [Telegram announcements](https://t.me/ascensionai)

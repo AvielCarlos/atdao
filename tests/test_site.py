@@ -36,6 +36,7 @@ for key, t in T.items():
 home, llms = (R / "index.html").read_text(), (R / "llms.txt").read_text()
 for p in P:
     ok(home.count(f'href="{p["url"]}"') >= 2 and p["url"] in llms, f"{p['name']}: link missing")
+ok(home.count("https://vitality.atdao.org/") >= 2 and "https://vitality.atdao.org/" in llms, "Vitality: link missing")
 ok((R / "CNAME").read_text().strip() == "atdao.org", "CNAME changed")
 key = (R / "src/indexnow.txt").read_text().strip()
 ok((R / f"{key}.txt").read_text().strip() == key, "IndexNow key file")
