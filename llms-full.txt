@@ -19,11 +19,29 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Connectome: A Personal AI Operating System for Your Life](https://atdao.org/connectome/): Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step.
 - [How to Contribute to a DAO: Ascension’s Contribution Points](https://atdao.org/contribute/): Contribute to the Ascension DAO with ideas, code, design or feedback. No tokens to buy. See how Contribution Points work, what they earn and how to start.
 - [About Ascension Technologies and Aviel Carlos Andromeda](https://atdao.org/about/): Who is behind Ascension Technologies: founder Aviel Carlos Andromeda, the Victoria, BC company that makes Aventi, and the directive that guides every project.
+- [Aviel Carlos: All Links, Music and Projects](https://atdao.org/links/): Every public link from Aviel Carlos in one place: Aventi, Musical Summaries, Rapavi and Tasoavi on Spotify, the Vitality Village guest list and more.
 
 ## Community
 - [Telegram community](https://t.me/ascensiontechai)
 - [Telegram announcements](https://t.me/ascensionai)
 - [GitHub](https://github.com/AvielCarlos)
+
+## Music
+- [Rapavi](https://open.spotify.com/artist/3BMU8p32slTlZ428etVYfg): Artist on Spotify
+- [Tasoavi](https://open.spotify.com/artist/7qJqS1SogpYvQdukN5nSl7): Artist on Spotify
+- [Musical Summaries](https://open.spotify.com/artist/7kHDV2upBcolFSzYWFCXm1): Songs based on great books, on Spotify
+- [AVI](https://open.spotify.com/playlist/15bH7V1oQlkmheBS9gz7kx): Playlist by Aviel
+
+## Vitality Village
+- [Join the guest list](https://forms.gle/q6AKvNUXtuvNWtLM7): Updates on stays and progress
+- [Support the foundation](https://www.gofundme.com/f/fund-the-foundation-build-vitality-village-chaing-mai): GoFundMe. A gift, not an investment
+- [@vitalityvillages](https://www.instagram.com/vitalityvillages): Instagram
+
+## Follow Aviel
+- [Linktree](https://linktr.ee/Avielcarlos): Every link, kept by Aviel
+- [Instagram](https://www.instagram.com/avielcarlos): @avielcarlos
+- [TikTok](https://www.tiktok.com/@avielcarlos): @avielcarlos
+- [X](https://x.com/CarlosAndromed8): @CarlosAndromed8
 
 ## Vitality Village
 A wellness village planned for the hills outside Chiang Mai, Thailand: one place to get well, train and live alongside other people. Before the root there is the ground. This is the project that begins with land, and it is still at the very beginning.
@@ -127,6 +145,12 @@ Yes. Suggestions, feedback, design, research and helping other members all count
 
 ### Can an AI agent contribute?
 AI agents can read proposals, suggest changes and open pull requests. Only people vote, approve and award points.
+
+### Who is Aviel Carlos?
+Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries.
+
+### Is this the same as the Linktree?
+It covers the main public links from Aviel’s Linktree, grouped with the rest of the Ascension Technologies projects. The Linktree itself is linked under Follow Aviel.
 
 ### Who founded Ascension Technologies?
 Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find.

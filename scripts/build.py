@@ -18,6 +18,7 @@ P = json.loads((ROOT / "src/projects.json").read_text())
 T = json.loads((ROOT / "src/targets.json").read_text())
 CHAKRAS = [p for p in P if p.get("view") != "ground"]   # the seven on the spine; the ground lies beneath them
 KEY = (ROOT / "src/indexnow.txt").read_text().strip()
+LINKS = json.loads((ROOT / "src/links.json").read_text())
 TODAY = date.today().isoformat()
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
 GITHUB = "https://github.com/AvielCarlos"
@@ -47,6 +48,10 @@ FAQ = {
  ("Can I contribute without writing code?", "Yes. Suggestions, feedback, design, research and helping other members all count."),
  ("Can an AI agent contribute?", "AI agents can read proposals, suggest changes and open pull requests. Only people vote, approve and award points."),
 ],
+"links": [
+ ("Who is Aviel Carlos?", "Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries."),
+ ("Is this the same as the Linktree?", "It covers the main public links from Aviel’s Linktree, grouped with the rest of the Ascension Technologies projects. The Linktree itself is linked under Follow Aviel."),
+],
 "about": [
  ("Who founded Ascension Technologies?", "Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find."),
  ("Where is Ascension Technologies based?", "In Victoria, British Columbia, Canada."),
@@ -72,8 +77,8 @@ def footer(depth):
     return f'''<footer data-cam="rest"><div class="wrap"><div class="cols">
 <div><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a><p style="color:var(--soft);max-width:22em;margin-top:8px">From intention into fulfilled, conscious, real-world action. Made in Victoria, British Columbia.</p></div>
 <div><h3>Projects</h3><ul>{proj}</ul></div>
-<div><h3>Ascension</h3><ul><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li></ul></div>
-<div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li></ul></div>
+<div><h3>Ascension</h3><ul><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li></ul></div>
+<div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{LINKS["linktree"]}">Linktree</a></li></ul></div>
 </div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
 
 def faq_html(key):
@@ -83,7 +88,8 @@ ORG = {"@type": "Organization", "@id": SITE + "#org", "name": "Ascension Technol
        "url": SITE, "logo": SITE + "assets/icon-512.png", "description": T["home"]["description"], "slogan": "From intention into fulfilled, conscious, real-world action.",
        "address": {"@type": "PostalAddress", "addressLocality": "Victoria", "addressRegion": "BC", "addressCountry": "CA"},
        "founder": {"@id": SITE + "about/#founder"}, "sameAs": [GITHUB, TELEGRAM, CHANNEL]}
-PERSON = {"@type": "Person", "@id": SITE + "about/#founder", "name": "Aviel Carlos Andromeda", "jobTitle": "Founder", "worksFor": {"@id": SITE + "#org"}, "url": SITE + "about/"}
+PERSON = {"@type": "Person", "@id": SITE + "about/#founder", "name": "Aviel Carlos Andromeda", "jobTitle": "Founder", "worksFor": {"@id": SITE + "#org"}, "url": SITE + "about/",
+          "sameAs": [u for g in LINKS["groups"] if g["id"] == "follow" for _, _, u in g["links"]]}
 
 def item(p):
     d = {"@type": p["schema"], "@id": SITE + "#" + p["id"], "name": p["name"], "url": p["url"], "description": p["what"]}
@@ -241,13 +247,24 @@ page("about", f'''<section class="sub hero" data-cam="6" data-side=".45"><div cl
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Quick answers</h2><div>{faq_html("about")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>See what is open today</h2><div class="row"><a class="btn main" href="{href(1, "", "#projects")}">See all eight projects</a></div></div></section>''')
 
+# ---------- links ----------
+def rows(links): return "".join(f'<li><a href="{u}"><b>{e(n)}</b><span>{e(d)}</span></a></li>' for n, d, u in links)
+def group(i, name, cam, hue, intro, links):
+    return f'''<section class="band tight" id="{i}" data-cam="{cam}" data-side="0" style="--c:{hue}"><div class="wrap two pane"><div class="stack"><h2>{e(name)}</h2><p>{e(intro)}</p></div><ul class="dir flat">{rows(links)}</ul></div></section>'''
+page("links", f'''<section class="sub hero" data-cam="all" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>Every link in one place</h1>
+<p class="lead">Projects, music, Vitality Village and where to follow Aviel Carlos.</p>
+<div class="row"><a class="btn main" href="#projects">Projects</a>{"".join(f'<a class="btn" href="#{g["id"]}">{e(g["name"])}</a>' for g in LINKS["groups"])}</div></div></div></section>
+{group("projects", "Projects", "above", "#d9b8ff", "Everything public in the Ascension Technologies family.", [(p["name"], p["kind"], p["url"]) for p in P])}
+{"".join(group(g["id"], g["name"], g["cam"], g["hue"], g["intro"], g["links"]) for g in LINKS["groups"])}
+<section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Quick answers</h2><div>{faq_html("links")}</div></div></section>''')
+
 # ---------- files for machines ----------
 if PREVIEW:
     shutil.copytree(ROOT / "assets", OUT / "assets", dirs_exist_ok=True)
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f'<url><loc>{SITE}{t["path"]}</loc><lastmod>{TODAY}</lastmod></url>\n' for k, t in T.items() if k != "note") + "</urlset>\n")
 bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Google-Extended", "Applebot-Extended", "Amazonbot", "meta-externalagent", "CCBot", "ExaBot"]
 (OUT / "robots.txt").write_text("# Search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\n" for b in bots) + f"Allow: /\n\nSitemap: {SITE}sitemap.xml\n\n# Plain-text guide for AI assistants: {SITE}llms.txt\n")
-llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for eight public projects. It is not related to Ascension Health or Ascension Technology Corporation.\n\n## Public projects\n" + "".join(f"- [{p['name']}]({p['url']}): {p['kind']}. {p['what']}\n" for p in P) + "\n## Pages on this site\n" + "".join(f"- [{t['title']}]({SITE}{t['path']}): {t['description']}\n" for k, t in T.items() if k != "note") + f"\n## Community\n- [Telegram community]({TELEGRAM})\n- [Telegram announcements]({CHANNEL})\n- [GitHub]({GITHUB})\n"
+llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for eight public projects. It is not related to Ascension Health or Ascension Technology Corporation.\n\n## Public projects\n" + "".join(f"- [{p['name']}]({p['url']}): {p['kind']}. {p['what']}\n" for p in P) + "\n## Pages on this site\n" + "".join(f"- [{t['title']}]({SITE}{t['path']}): {t['description']}\n" for k, t in T.items() if k != "note") + f"\n## Community\n- [Telegram community]({TELEGRAM})\n- [Telegram announcements]({CHANNEL})\n- [GitHub]({GITHUB})\n" + "".join(f"\n## {g['name']}\n" + "".join(f"- [{n}]({u}): {d}\n" for n, d, u in g["links"]) for g in LINKS["groups"])
 (OUT / "llms.txt").write_text(llms + f"\n## More detail\n- [Projects and questions in full]({SITE}llms-full.txt)\n")
 (OUT / "llms-full.txt").write_text(llms + "\n" + "".join(f"## {p['name']}\n{p['what']} {p['why']}\n" + "".join(f"- {f}\n" for f in p["facts"]) + f"- Website: {p['url']}\n\n" for p in P) + "## Questions and answers\n\n" + "".join(f"### {q}\n{a}\n\n" for k in FAQ for q, a in FAQ[k]))
 (OUT / f"{KEY}.txt").write_text(KEY)
