@@ -63,7 +63,8 @@ def look(url):
                 continue
             # A refusal says nothing about whether visitors can open the page.
             return ("down" if err.code in (404, 410) or err.code >= 500 and err.code != 503 else "unknown"), None, "", ""
-        except (urllib.error.URLError, socket.timeout, ssl.SSLError, ConnectionError, OSError):
+        except (urllib.error.URLError, socket.timeout, ssl.SSLError, ConnectionError, OSError) as err:
+            print("  could not open", at, "-", getattr(err, "reason", err))
             return "down", None, "", ""
     return "unknown", None, "", ""
 
