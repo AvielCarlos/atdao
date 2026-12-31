@@ -9,7 +9,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Event Beautification Victoria](https://eventbeautification.ca/): Event décor studio, Victoria BC. Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have.
 - [Find Great Leads](https://work.atdao.org): Job leads for service professionals. The other half of Find Great Service. If you do the work, this is where the jobs come to you.
 - [Aventi](https://aventi.app/): Events app, Victoria BC. Everything happening in Victoria, one card at a time. Swipe right on what looks good, make a plan with friends, and go.
-- [Musical Summaries](https://musicalsummaries.com/): Songs based on great books. Great books, told as songs. Each one carries the whole story, from The Great Gatsby to A Christmas Carol.
+- [Musical Summaries](https://musicalsummaries.com/): Songs based on great books and beyond. Great books, told as songs. Each one carries the whole story, from The Great Gatsby to A Christmas Carol.
 - [Connectome](https://avielcarlos.github.io/connectome-web/): Personal AI operating system. A personal AI that starts from where you are and where you want to be, then helps you take the next real step.
 - [The Stewardship](https://stewardship.atdao.org/): Doctrine for AI that serves life. AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 
@@ -32,7 +32,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 ## Music
 - [Rapavi](https://open.spotify.com/artist/3BMU8p32slTlZ428etVYfg): Artist on Spotify
 - [Tasoavi](https://open.spotify.com/artist/7qJqS1SogpYvQdukN5nSl7): Artist on Spotify
-- [Musical Summaries](https://open.spotify.com/artist/7kHDV2upBcolFSzYWFCXm1): Songs based on great books, on Spotify
+- [Musical Summaries](https://open.spotify.com/artist/7kHDV2upBcolFSzYWFCXm1): Songs based on great books and beyond, on Spotify
 - [AVI](https://open.spotify.com/playlist/15bH7V1oQlkmheBS9gz7kx): Playlist by Aviel
 
 ## Vitality
