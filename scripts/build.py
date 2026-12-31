@@ -210,8 +210,9 @@ page("home", f'''{rail}
 <p class="lead">Seven living projects, one spine. They help people find good work, celebrate, get out of the house, hear great stories and see their own path more clearly. All seven are open to you today.</p>
 <div class="row"><a class="btn main" href="#find-great-service">Start at the root</a><a class="btn" href="#projects">See all seven</a></div></div></div></section>
 {"".join(center(i, p) for i, p in enumerate(P))}
-<section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2><p class="lead">The center is everything, the center is everywhere.</p></div></section>
-<section class="list" data-cam="above" aria-label="All seven projects"><div class="wrap"><ul class="pane dir">{directory}</ul></div></section>
+<section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2><p class="lead">The center is everything, the center is everywhere.<br>The whole thing is Connectome.</p></div></section>
+<section class="list" data-cam="above" aria-label="All seven projects"><div class="wrap"><ul class="pane dir">{directory}</ul>
+<p class="pane mid">Connectome is our personal AI, and it is also our name for how all of this connects. This page looks in on every site four times a day and changes when they do. <a href="{href(0, "connectome/", "#sites")}">See how the sites connect</a></p></div></section>
 <section class="band join" id="vitality" data-cam="ground" data-side="0"><div class="wrap"><h2>And beneath it all, Vitality</h2><p class="lead">Every project here grew from one question: what brings you alive? True Vitality is the philosophy underneath them, and the places it could become.</p>
 <div class="row"><a class="btn main" href="{VITALITY}">Visit Vitality</a><a class="btn" href="{VITALITY}canon/">Read the canon</a></div>{now("vitality")}</div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What you are looking at</h2>
@@ -238,6 +239,9 @@ page("connectome", f'''<section class="sub hero" data-cam="5" data-side=".45"><d
 <div class="scroll"><table><thead><tr><th scope="col">Lens</th><th scope="col">What it cares about</th></tr></thead><tbody>
 <tr><th scope="row">iVive</th><td>Vitality: health, skill, learning and recovery</td></tr><tr><th scope="row">Eviva</th><td>Contribution: service, mentoring and meaningful work</td></tr>
 <tr><th scope="row">Aventi</th><td>Experience: events, travel, play and connection. It is also <a href="https://aventi.app/">its own app in Victoria</a></td></tr><tr><th scope="row">Rest</th><td>The recovery that keeps the other three going</td></tr></tbody></table></div></div></section>
+<section class="band" id="sites" data-cam="above" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The whole thing is Connectome</h2><p>A connectome is a map of connections. Aura keeps one for a person. Our sites keep one for the family of projects.</p></div>
+<div class="stack"><p>atdao.org looks in on every project site four times a day. When a site changes its headline, moves or goes offline, this one follows.</p>
+<p>It then shares what it saw as <a href="sites.json">one open list</a>. Any site in the family can read that list, so news can travel from each site to all the others.</p></div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Questions about Connectome</h2><div>{faq_html("connectome")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>Take the next real step</h2><div class="row"><a class="btn main" href="{APP}">Open Connectome</a><a class="btn" href="{href(1, "contribute/")}">Help build it</a></div></div></section>''')
 
@@ -341,8 +345,14 @@ if PREVIEW:
 bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Google-Extended", "Applebot-Extended", "Amazonbot", "meta-externalagent", "CCBot", "ExaBot"]
 (OUT / "robots.txt").write_text("# Search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\n" for b in bots) + f"Allow: /\n\nSitemap: {SITE}sitemap.xml\n\n# Plain-text guide for AI assistants: {SITE}llms.txt\n")
 llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for seven public projects. It is not related to Ascension Health or Ascension Technology Corporation.\n\n## Public projects\n" + "".join(f"- [{p['name']}]({p['url']}): {p['kind']}. {p['what']}\n" for p in P) + "\n## Pages on this site\n" + "".join(f"- [{t['title']}]({SITE}{t['path']}): {t['description']}\n" for k, t in T.items() if k != "note") + f"\n## Sister site\n- [Vitality]({VITALITY}): True Vitality, the philosophy beneath these projects, and the hostels and villages planned from it.\n\n## Community\n- [Telegram community]({TELEGRAM})\n- [Telegram announcements]({CHANNEL})\n- [GitHub]({GITHUB})\n" + "".join(f"\n## {g['name']}\n" + "".join(f"- [{n}]({u}): {d}\n" for n, d, u in g["links"]) for g in LINKS["groups"])
-(OUT / "llms.txt").write_text(llms + f"\n## More detail\n- [Projects and questions in full]({SITE}llms-full.txt)\n")
+(OUT / "llms.txt").write_text(llms + f"\n## More detail\n- [Every site and its current headline, as JSON]({SITE}connectome/sites.json)\n- [Projects and questions in full]({SITE}llms-full.txt)\n")
 (OUT / "llms-full.txt").write_text(llms + "\n" + "".join(f"## {p['name']}\n{p['what']} {p['why']}\n" + "".join(f"- {f}\n" for f in p["facts"]) + f"- Website: {p['url']}\n\n" for p in P) + "## The seven chakras: petals, shapes and geometry\n\n" + "".join(f"- {c['name']} ({c['sanskrit']}): {c['petals']:,} petals; shape: {c['shape'].lower()}; element: {c['element'].lower()}; seed sound: {c['seed']}; lotus colour in the 1577 text: {c['old'].lower()}; solid in our figure (a modern pairing): {c['solid']}\n" for c in CH) + "\n## Questions and answers\n\n" + "".join(f"### {q}\n{a}\n\n" for k in FAQ for q, a in FAQ[k]))
+def seen(id, name, kind, url):
+    s = SEEN.get(id, {})
+    return {"id": id, "name": name, "kind": kind, "url": url, "now": s.get("title", ""), "offline": bool(s.get("offline"))}
+family = [{"id": "atdao", "name": "Ascension Technologies", "kind": "Home of the seven projects", "url": SITE, "now": T["home"]["title"], "offline": False}] + [seen(p["id"], p["name"], p["kind"], p["url"]) for p in P] + [seen("vitality", "Vitality", "Sister site: the philosophy beneath the projects", VITALITY)]
+(OUT / "connectome/sites.json").write_text(json.dumps({"name": "Connectome: the Ascension Technologies sites", "home": SITE, "sites": family}, ensure_ascii=False, indent=1) + "\n")
+shutil.copy(ROOT / "src/link.js", OUT / "connectome/link.js")
 (OUT / f"{KEY}.txt").write_text(KEY)
 (OUT / "site.webmanifest").write_text(json.dumps({"name": "Ascension Technologies", "short_name": "Ascension", "start_url": "/", "display": "browser", "background_color": "#0c0812", "theme_color": "#0c0812", "icons": [{"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
 if not PREVIEW:

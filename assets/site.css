@@ -143,3 +143,5 @@ footer .cols{grid-template-columns:1fr 1fr}
 .src{margin:0;padding-left:1.1em;color:var(--soft)}.src li{padding:3px 0}
 .wide{width:100%;height:auto;border-radius:14px;display:block}
 @media (max-width:700px){.chakra dl{grid-template-columns:repeat(2,1fr)}.crest img{width:84px;height:84px}.crest{gap:14px}}
+
+.mid{margin-top:18px;color:#e6dde4}

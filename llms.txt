@@ -48,4 +48,5 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [X](https://x.com/CarlosAndromed8): @CarlosAndromed8
 
 ## More detail
+- [Every site and its current headline, as JSON](https://atdao.org/connectome/sites.json)
 - [Projects and questions in full](https://atdao.org/llms-full.txt)
