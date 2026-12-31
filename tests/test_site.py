@@ -6,6 +6,9 @@ from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 T = {k: v for k, v in json.loads((R / "src/targets.json").read_text()).items() if k != "note"}
 P = json.loads((R / "src/projects.json").read_text())
+sys.path.insert(0, str(R / "scripts"))
+import reach
+reach.apply(P, T)
 bad = []
 def ok(cond, msg):
     if not cond: bad.append(msg)

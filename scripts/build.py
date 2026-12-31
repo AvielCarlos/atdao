@@ -16,6 +16,10 @@ OUT = Path(sys.argv[2]) if PREVIEW else ROOT
 SITE = "https://atdao.org/"
 P = json.loads((ROOT / "src/projects.json").read_text())
 T = json.loads((ROOT / "src/targets.json").read_text())
+sys.path.insert(0, str(ROOT / "scripts"))
+import reach
+REACH = reach.apply(P, T)                    # how far each project reaches, from src/reach.json
+LANG, LOCALE = ("en", "en_US") if REACH == "global" else ("en-CA", "en_CA")
 KEY = (ROOT / "src/indexnow.txt").read_text().strip()
 LINKS = json.loads((ROOT / "src/links.json").read_text())
 SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to date by scripts/watch_sites.py
@@ -118,8 +122,8 @@ def item(p):
 def ld(key):
     t = T[key]; url = SITE + t["path"]
     kind = {"home": "CollectionPage", "about": "AboutPage"}.get(key, "WebPage")
-    page = {"@type": kind, "@id": url + "#page", "url": url, "name": t["title"], "description": t["description"], "inLanguage": "en-CA", "isPartOf": {"@id": SITE + "#site"}, "about": {"@id": SITE + ("#connectome" if key == "connectome" else "#org")}, "primaryImageOfPage": SITE + "assets/og.jpg", "dateModified": TODAY}
-    g = [ORG, PERSON, {"@type": "WebSite", "@id": SITE + "#site", "url": SITE, "name": "Ascension Technologies", "publisher": {"@id": SITE + "#org"}, "inLanguage": "en-CA"}, page,
+    page = {"@type": kind, "@id": url + "#page", "url": url, "name": t["title"], "description": t["description"], "inLanguage": LANG, "isPartOf": {"@id": SITE + "#site"}, "about": {"@id": SITE + ("#connectome" if key == "connectome" else "#org")}, "primaryImageOfPage": SITE + "assets/og.jpg", "dateModified": TODAY}
+    g = [ORG, PERSON, {"@type": "WebSite", "@id": SITE + "#site", "url": SITE, "name": "Ascension Technologies", "publisher": {"@id": SITE + "#org"}, "inLanguage": LANG}, page,
          {"@type": "FAQPage", "@id": url + "#faq", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ[key]]}]
     if key == "home":
         g.append({"@type": "ItemList", "@id": SITE + "#projects", "name": "Public projects", "numberOfItems": len(P), "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": item(p)} for i, p in enumerate(P)]})
@@ -139,7 +143,7 @@ def page(key, body, dim=1):
     t = T[key]; depth = 1 if t["path"] else 0; up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors scroll up the spine to meet seven public projects, then see them from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
     doc = f'''<!DOCTYPE html>
-<html lang="en-CA">
+<html lang="{LANG}">
 <head>
 <meta charset="utf-8">
 <title>{e(t["title"])}</title>{search}
@@ -150,7 +154,7 @@ def page(key, body, dim=1):
 <meta name="theme-color" content="#0c0812">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ascension Technologies">
-<meta property="og:locale" content="en_CA">
+<meta property="og:locale" content="{LOCALE}">
 <meta property="og:title" content="{e(t["title"])}">
 <meta property="og:description" content="{e(t["description"])}">
 <meta property="og:url" content="{url}">
@@ -238,7 +242,7 @@ page("connectome", f'''<section class="sub hero" data-cam="5" data-side=".45"><d
 <section class="band" data-cam="4" data-side="0"><div class="wrap two pane"><div class="stack"><h2>A whole life, in balance</h2><p>Connectome looks at your life through four lenses, so one part never crowds out the rest.</p></div>
 <div class="scroll"><table><thead><tr><th scope="col">Lens</th><th scope="col">What it cares about</th></tr></thead><tbody>
 <tr><th scope="row">iVive</th><td>Vitality: health, skill, learning and recovery</td></tr><tr><th scope="row">Eviva</th><td>Contribution: service, mentoring and meaningful work</td></tr>
-<tr><th scope="row">Aventi</th><td>Experience: events, travel, play and connection. It is also <a href="https://aventi.app/">its own app in Victoria</a></td></tr><tr><th scope="row">Rest</th><td>The recovery that keeps the other three going</td></tr></tbody></table></div></div></section>
+<tr><th scope="row">Aventi</th><td>Experience: events, travel, play and connection. It is also <a href="https://aventi.app/">its own app</a></td></tr><tr><th scope="row">Rest</th><td>The recovery that keeps the other three going</td></tr></tbody></table></div></div></section>
 <section class="band" id="sites" data-cam="above" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The whole thing is Connectome</h2><p>A connectome is a map of connections. Aura keeps one for a person. Our sites keep one for the family of projects.</p></div>
 <div class="stack"><p>atdao.org looks in on every project site four times a day. When a site changes its headline, moves or goes offline, this one follows.</p>
 <p>It then shares what it saw as <a href="sites.json">one open list</a>. Any site in the family can read that list, so news can travel from each site to all the others.</p></div></div></section>
@@ -356,5 +360,5 @@ shutil.copy(ROOT / "src/link.js", OUT / "connectome/link.js")
 (OUT / f"{KEY}.txt").write_text(KEY)
 (OUT / "site.webmanifest").write_text(json.dumps({"name": "Ascension Technologies", "short_name": "Ascension", "start_url": "/", "display": "browser", "background_color": "#0c0812", "theme_color": "#0c0812", "icons": [{"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
 if not PREVIEW:
-    (OUT / "404.html").write_text(f'<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><title>Page not found | Ascension Technologies</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/site.css"></head><body data-page="404"><canvas id="field" aria-hidden="true"></canvas><main class="hero" data-cam="all"><div class="wrap"><div class="copy"><h1>This path isn’t here</h1><p class="lead">The page may have moved. Everything public starts from the home page.</p><div class="row"><a class="btn main" href="/">Go to the home page</a></div></div></div></main><script src="/assets/field.js" defer></script></body></html>\n')
+    (OUT / "404.html").write_text(f'<!DOCTYPE html><html lang="{LANG}"><head><meta charset="utf-8"><title>Page not found | Ascension Technologies</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/site.css"></head><body data-page="404"><canvas id="field" aria-hidden="true"></canvas><main class="hero" data-cam="all"><div class="wrap"><div class="copy"><h1>This path isn’t here</h1><p class="lead">The page may have moved. Everything public starts from the home page.</p><div class="row"><a class="btn main" href="/">Go to the home page</a></div></div></div></main><script src="/assets/field.js" defer></script></body></html>\n')
 print("built", OUT)
