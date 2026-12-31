@@ -16,9 +16,10 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 ## Pages on this site
 - [Ascension Technologies: Seven Living Projects, Victoria BC](https://atdao.org/): Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
 - [Connectome: A Personal AI Operating System for Your Life](https://atdao.org/connectome/): Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step.
-- [How to Contribute to a DAO: Ascension’s Contribution Points](https://atdao.org/contribute/): Contribute to the Ascension DAO with ideas, code, design or feedback. No tokens to buy. See how Contribution Points work, what they earn and how to start.
-- [About Ascension Technologies and Aviel Carlos Andromeda](https://atdao.org/about/): Who is behind Ascension Technologies: founder Aviel Carlos Andromeda, the Victoria, BC company that makes Aventi, and the directive that guides every project.
+- [How to Contribute to a DAO: 5 Steps, No Tokens Needed](https://atdao.org/contribute/): How to join and contribute to a DAO in five steps, with nothing to buy. See what contributors do, how points work and what AI agents may and may not do.
+- [Aviel Carlos Andromeda, Founder of Ascension Technologies](https://atdao.org/about/): Aviel Carlos Andromeda founded Ascension Technologies in Victoria, BC, and makes Aventi, Connectome and Musical Summaries. Read the mission and the story.
 - [Aviel Carlos: All Links, Music and Projects](https://atdao.org/links/): Every public link from Aviel Carlos in one place: Aventi, Connectome, Musical Summaries, Rapavi and Tasoavi on Spotify, and where to follow along.
+- [7 Chakra Shapes, Petals and Geometry: Interactive 3D Chart](https://atdao.org/chakras/): See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern.
 
 ## Sister site
 - [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy beneath these projects, and the hostels and villages planned from it.

@@ -19,6 +19,7 @@ T = json.loads((ROOT / "src/targets.json").read_text())
 KEY = (ROOT / "src/indexnow.txt").read_text().strip()
 LINKS = json.loads((ROOT / "src/links.json").read_text())
 SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to date by scripts/watch_sites.py
+CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
 TODAY = date.today().isoformat()
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
 GITHUB = "https://github.com/AvielCarlos"
@@ -37,16 +38,27 @@ FAQ = {
 ],
 "connectome": [
  ("What is a personal AI operating system?", "It is one place where an AI keeps track of your goals, your time and what matters to you, and helps you act on them. A chatbot waits for a question. A personal AI operating system remembers the direction you are heading and suggests the next step."),
+ ("Is an AI life OS the same thing?", "People use both names. A personal AI operating system often means a work setup of notes, agents and automations. An AI life OS covers the rest of life too: health, people, rest and joy. Connectome is the second kind."),
+ ("How is it different from a chatbot?", "A chatbot answers what you ask. Connectome starts from your goals, energy and time, keeps a map of what is possible from there, and offers one next step. What you finish or skip shapes the next suggestion."),
  ("Who or what is Aura?", "Aura is the intelligence inside Connectome. Connectome is the system: the memory, the map and the permissions. Aura is the part you talk to."),
  ("What does IOO mean?", "Internet of Opportunities. It is Connectome’s map of things a person could do next, such as a class, an event, a habit or a project, and what each one leads to."),
  ("Will it do things without asking me?", "Sensitive or irreversible actions need your approval. You decide what it remembers and which paths matter most."),
  ("Is Connectome open source?", "The web app’s code is public on GitHub, and contributions are welcome."),
 ],
 "contribute": [
+ ("What does a DAO contributor do?", "Whatever helps the community reach its goal: writing code, testing, design, research, writing, translating, moderating or voting on proposals. Most people start with one small, useful thing."),
+ ("Can AI agents vote in a DAO?", "It depends on each DAO’s own rules. Some have tried agents that vote on a member’s behalf. In the Ascension DAO they cannot: agents may read, draft and suggest, and only people vote, approve and award points."),
  ("Do I need to buy a token to join?", "No. There is nothing to buy. You take part by using the projects, sharing ideas or building."),
  ("Are Contribution Points worth money?", "No. They are recognition for the quality of what you contribute. They are not cash, a token, shares or a promise of an investment return."),
  ("Can I contribute without writing code?", "Yes. Suggestions, feedback, design, research and helping other members all count."),
- ("Can an AI agent contribute?", "AI agents can read proposals, suggest changes and open pull requests. Only people vote, approve and award points."),
+],
+"chakras": [
+ ("How many petals does each chakra have?", "Root 4, sacral 6, solar plexus 10, heart 12, throat 16, third eye 2 and crown 1,000. The first six add up to 50, one petal for each letter of the Sanskrit alphabet as the tradition counts it."),
+ ("What shape is each chakra?", "Inside its petals each lotus holds the shape of an element: a square for the root, a crescent for the sacral, a triangle for the solar plexus, a six-pointed star for the heart and a circle for the throat. The third eye is usually drawn with a downward triangle, and the crown holds a full moon."),
+ ("Which Platonic solid belongs to each chakra?", "The usual pairing goes by element: cube for the root (earth), icosahedron for the sacral (water), tetrahedron for the solar plexus (fire), octahedron for the heart (air) and dodecahedron for the throat (ether). There are only five Platonic solids, so the third eye and crown have none. The pairing is modern. It joins Greek geometry to Indian lotuses."),
+ ("Are the rainbow colours of the chakras traditional?", "No. The rainbow order became popular in the 20th century. The 1577 text describes other colours: a heart lotus that is red, a throat of smoky purple, and a navel lotus dark as a rain cloud."),
+ ("Were there always seven chakras?", "No. Traditions differ, and older texts and Tibetan Buddhist sources list other numbers. The familiar set is six chakras plus the crown above them."),
+ ("Are chakras scientifically proven?", "Chakras come from yoga and tantra, where they are a map for meditation. They are not organs that medicine can measure, and nothing on this page is medical advice."),
 ],
 "links": [
  ("Who is Aviel Carlos?", "Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries."),
@@ -55,7 +67,7 @@ FAQ = {
 "about": [
  ("Who founded Ascension Technologies?", "Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find."),
  ("Where is Ascension Technologies based?", "In Victoria, British Columbia, Canada."),
- ("What does atdao mean?", "It is short for Ascension Technologies DAO, the open community around the company."),
+ ("What does atdao mean?", "It is short for Ascension Technologies DAO, the open community around the company. By happy accident, atdao (also written åtdao) is the word for sun in CHamoru, the language of Guam and the Mariana Islands. We are not connected to the groups there who carry that name."),
 ]}
 
 def href(depth, path, anchor=""):
@@ -77,7 +89,7 @@ def footer(depth):
     return f'''<footer data-cam="rest"><div class="wrap"><div class="cols">
 <div><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a><p style="color:var(--soft);max-width:22em;margin-top:8px">From intention into fulfilled, conscious, real-world action. Made in Victoria, British Columbia.</p></div>
 <div><h3>Projects</h3><ul>{proj}</ul></div>
-<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li></ul></div>
+<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li></ul></div>
 <div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{LINKS["linktree"]}">Linktree</a></li></ul></div>
 </div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
 
@@ -90,6 +102,10 @@ ORG = {"@type": "Organization", "@id": SITE + "#org", "name": "Ascension Technol
        "founder": {"@id": SITE + "about/#founder"}, "sameAs": [GITHUB, TELEGRAM, CHANNEL]}
 PERSON = {"@type": "Person", "@id": SITE + "about/#founder", "name": "Aviel Carlos Andromeda", "jobTitle": "Founder", "worksFor": {"@id": SITE + "#org"}, "url": SITE + "about/",
           "sameAs": [u for g in LINKS["groups"] if g["id"] == "follow" for _, _, u in g["links"]]}
+
+AV = "https://www.wisdomlib.org/hinduism/book/shat-cakra-nirupana-english/d/doc"
+SOURCES = [("Shat-chakra-nirupana (1577), translated by Arthur Avalon: the root", AV + "1144826.html"), ("The sacral lotus, verses 14 to 18", AV + "1144834.html"), ("The navel lotus", AV + "1144836.html"), ("The heart lotus, verses 22 to 27", "https://de.wisdomlib.org/hinduism/book/shat-cakra-nirupana-english/d/doc1144847.html"), ("The throat lotus, verses 28 to 31", AV + "1144852.html"), ("The third eye, from verse 32", AV + "1144855.html"), ("The crown, verse 41", AV + "1144868.html"),
+           ("Plato’s solids and the elements (PBS NOVA)", "https://www.pbs.org/wgbh/nova/article/beautiful-losers-platos-geometry-of-elements"), ("Chakra: history and variations (Wikipedia)", "https://en.wikipedia.org/wiki/Chakra")]
 
 def item(p):
     d = {"@type": p["schema"], "@id": SITE + "#" + p["id"], "name": p["name"], "url": p["url"], "description": p["what"]}
@@ -108,11 +124,18 @@ def ld(key):
     if key == "home":
         g.append({"@type": "ItemList", "@id": SITE + "#projects", "name": "Public projects", "numberOfItems": len(P), "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": item(p)} for i, p in enumerate(P)]})
     else:
+        if key == "chakras":
+            pic = {"@type": "ImageObject", "contentUrl": SITE + CHART, "width": 1600, "height": 1000, "caption": IMG[key][3], "creditText": "Ascension Technologies", "creator": {"@id": SITE + "#org"}}
+            page.update(primaryImageOfPage=pic, about={"@type": "Thing", "name": "Chakra", "sameAs": "https://en.wikipedia.org/wiki/Chakra"})
+            g.append({"@type": "Article", "@id": url + "#article", "headline": t["title"], "description": t["description"], "image": pic, "author": {"@id": SITE + "#org"}, "publisher": {"@id": SITE + "#org"}, "datePublished": "2026-12-31", "dateModified": TODAY, "mainEntityOfPage": {"@id": url + "#page"}, "citation": [u for _, u in SOURCES]})
         if key == "connectome": g.append(item(next(p for p in P if p["id"] == "connectome")))
         g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ascension Technologies", "item": SITE}, {"@type": "ListItem", "position": 2, "name": key.capitalize(), "item": url}]})
     return json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/")
 
+CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
+IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
 def page(key, body, dim=1):
+    img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
     t = T[key]; depth = 1 if t["path"] else 0; up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors scroll up the spine to meet seven public projects, then see them from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
     doc = f'''<!DOCTYPE html>
@@ -131,14 +154,14 @@ def page(key, body, dim=1):
 <meta property="og:title" content="{e(t["title"])}">
 <meta property="og:description" content="{e(t["description"])}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}assets/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Seven glowing lotus forms rising along one spine of light">
+<meta property="og:image" content="{SITE}{img}">
+<meta property="og:image:width" content="{iw}">
+<meta property="og:image:height" content="{ih}">
+<meta property="og:image:alt" content="{ialt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(t["title"])}">
 <meta name="twitter:description" content="{e(t["description"])}">
-<meta name="twitter:image" content="{SITE}assets/og.jpg">
+<meta name="twitter:image" content="{SITE}{img}">
 <link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{up}assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
@@ -193,7 +216,8 @@ page("home", f'''{rail}
 <div class="row"><a class="btn main" href="{VITALITY}">Visit Vitality</a><a class="btn" href="{VITALITY}canon/">Read the canon</a></div>{now("vitality")}</div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What you are looking at</h2>
 <p>The figure behind these pages is drawn live as you scroll. It follows the seven chakras of Indian tradition, each with its traditional number of lotus petals, rising along a central channel with two others weaving around it.</p>
-<p style="color:var(--soft)">The solids inside the lotuses come from sacred geometry. Pairing them with chakras is a modern habit, and here it is our own choice. The Flower of Life rests beneath the root, and the domes standing on it are for Vitality.</p></div>
+<p style="color:var(--soft)">The solids inside the lotuses come from sacred geometry. Pairing them with chakras is a modern habit, and here it is our own choice. The Flower of Life rests beneath the root, and the domes standing on it are for Vitality.</p>
+<p><a href="{href(0, "chakras/")}">See the shape and petals of each chakra up close</a></p></div>
 <div class="scroll"><table><thead><tr><th scope="col">Centre</th><th scope="col">Petals</th><th scope="col">Form inside</th></tr></thead><tbody>{forms}</tbody></table></div></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div><h2>Good questions</h2></div><div>{faq_html("home")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>Come build it with us</h2><p class="lead">Bring an idea, a skill or just an honest opinion. There is nothing to buy, and every real contribution is recognized.</p>
@@ -223,7 +247,9 @@ tiers = [("Observer", "0", "Read proposals and join the community"), ("Contribut
 page("contribute", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>How to contribute to a DAO, with nothing to buy</h1>
 <p class="lead">The Ascension Technologies DAO is the open community around our projects. You take part by using them, improving them or building them, and real contributions earn Contribution Points.</p>
 <div class="row"><a class="btn main" href="{TELEGRAM}">Join on Telegram</a><a class="btn" href="{GITHUB}/connectome-web/issues">Browse open issues</a></div></div></div></section>
-<section class="band" data-cam="3" data-side="0"><div class="wrap pane"><h2>Two ways in</h2><div class="grid">
+<section class="band" data-cam="3" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Five steps that work in any DAO</h2><p>A DAO is a group that decides together under open rules. The way in is nearly always the same.</p></div>
+<ol class="steps"><li><b>Pick a purpose you care about.</b> You will be giving it your evenings.</li><li><b>Read before you write.</b> The rules, the last few proposals, and the chat.</li><li><b>Check what it asks of you.</b> Some DAOs need a token to vote. Ours has none to buy.</li><li><b>Do one small, finished thing.</b> Fix a typo, test a page, answer a newcomer.</li><li><b>Say what you did and ask what is next.</b> Trust grows from there.</li></ol></div></section>
+<section class="band" data-cam="3" data-side="0"><div class="wrap pane"><h2>Two ways in to ours</h2><div class="grid">
 <div><h3>As someone who uses it</h3><p>Open <a href="{APP}">Connectome</a>, try it for real, and send a suggestion when something could be better. You don’t need to write any code.</p></div>
 <div><h3>As someone who builds</h3><p>Say hello on Telegram and tell us what you make. Pick an open issue or propose your own, then open a pull request with a clear description.</p></div></div></div></section>
 <section class="band" data-cam="2" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What contributions earn</h2><p>Contribution Points (CP) recognize the quality of your work. Contributions that keep helping people can earn more over time.</p>
@@ -253,6 +279,50 @@ page("about", f'''<section class="sub hero" data-cam="6" data-side=".45"><div cl
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Quick answers</h2><div>{faq_html("about")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>See what is open today</h2><div class="row"><a class="btn main" href="{href(1, "", "#projects")}">See all seven projects</a></div></div></section>''')
 
+# ---------- chakras ----------
+def lotus(c):
+    """The traditional diagram: petals around the shape of the element."""
+    n, h, o = c["petals"], c["hue"], []
+    def ring(n, r0, r1, w, off=0, op=1):
+        for k in range(n):
+            a = 360 * k / n + off
+            o.append(f'<path transform="rotate({a:.2f})" d="M0-{r0}C{w}-{r0 + (r1 - r0) * .35:.1f} {w * .7:.1f}-{r0 + (r1 - r0) * .75:.1f} 0-{r1}C-{w * .7:.1f}-{r0 + (r1 - r0) * .75:.1f} -{w}-{r0 + (r1 - r0) * .35:.1f} 0-{r0}Z" fill="{h}" fill-opacity="{.16 * op:.2f}" stroke="{h}" stroke-opacity="{op}"/>')
+    if n == 1000:
+        for t in range(20): ring(50, 74 + t * 5, 92 + t * 5.6, 5 + t * .28, 3.6 * (t % 2), .34 + .02 * t)
+    elif n == 2: ring(2, 78, 186, 62, 90)
+    else: ring(n, 78, 172, min(56, 340 / n), 45 if n == 4 else 0)
+    o.append(f'<circle r="76" fill="#120b1a" stroke="{h}"/>')
+    tri = lambda s: f'<path d="M0 {58 * s}L{50.2} {-29 * s}H-{50.2}Z"/>'
+    o.append(f'<g fill="{h}" fill-opacity=".22" stroke="#fff6ea" stroke-width="2.4" stroke-linejoin="round">' + {"root": '<path d="M-44-44H44V44H-44Z"/>', "sacral": '<path d="M-52-14A54 54 0 1 0 52-14A60 60 0 0 1-52-14Z"/>', "solar-plexus": tri(1), "heart": tri(1) + tri(-1), "throat": '<circle r="50"/>', "third-eye": tri(1), "crown": '<circle r="50" fill-opacity=".5"/>'}[c["id"]] + "</g>")
+    alt = f'{c["name"]} chakra ({c["sanskrit"]}): {n:,} petals around a {c["shape"].lower()}'
+    return alt, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" width="800" height="800" role="img"><title>{alt}</title><rect x="-200" y="-200" width="400" height="400" fill="#120b1a"/><g fill="none" stroke-width="1.5">{"".join(o)}</g></svg>'
+pics = ROOT / "assets/chakras"; pics.mkdir(exist_ok=True)
+def cname(c): return f'{c["id"]}-chakra-{c["sanskrit"].lower()}-{c["petals"]}-petals.svg'
+for c in CH: (pics / cname(c)).write_text(lotus(c)[1])
+chart = "".join(f'<tr style="--c:{c["hue"]}"><th scope="row" class="dot"><a href="#{c["id"]}">{c["name"]}</a> <span>{c["sanskrit"]}</span></th><td>{c["petals"]:,}</td><td>{c["shape"]}</td><td>{c["element"]}</td><td>{e(c["solid"])}</td><td>{c["old"]}</td></tr>' for c in reversed(CH))
+def lotus_section(i, c):
+    p = P[i]
+    return f'''<section class="center chakra{" right" if i % 2 else ""}" id="{c["id"]}" data-cam="{i}" style="--c:{c["hue"]}" aria-labelledby="h-{c["id"]}"><div class="wrap"><div class="copy">
+<div class="crest"><img src="../assets/chakras/{cname(c)}" alt="{lotus(c)[0]}" width="132" height="132" loading="lazy"><div><p class="seat">{c["sanskrit"]} · {c["seat"]}</p><h2 id="h-{c["id"]}">{c["name"]} chakra</h2></div></div>
+<p class="what">{e(c["text"])}</p><p class="why">{e(c["form"])}</p>
+<dl><div><dt>Petals</dt><dd>{c["petals"]:,}</dd></div><div><dt>Shape</dt><dd>{c["shape"]}</dd></div><div><dt>Element</dt><dd>{c["element"]}</dd></div><div><dt>Seed sound</dt><dd>{c["seed"]}</dd></div><div><dt>Colour in 1577</dt><dd>{c["old"]}</dd></div><div><dt>Colour today</dt><dd>{c["now"]}</dd></div></dl>
+<p class="now">On our own spine, this centre carries <a href="{p["url"]}">{e(p["name"])}</a>.</p></div></div></section>'''
+page("chakras", f'''<nav class="rail" aria-label="Seven chakras">{"".join(f'<a href="#{c["id"]}" style="--c:{c["hue"]}"><span>{c["name"]}</span></a>' for c in CH)}</nav>
+<section class="sub hero" data-cam="all" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>The seven chakra shapes, in living geometry</h1>
+<p class="lead">Each chakra is a lotus with its own number of petals and its own shape inside: square, crescent, triangle, star, circle, a downward triangle and the full moon. Scroll, and each one turns in front of you.</p>
+<div class="row"><a class="btn main" href="#root">Start at the root</a><a class="btn" href="#chart">See the whole chart</a></div></div></div></section>
+<section class="band" id="chart" data-cam="above" data-side="0"><div class="wrap pane"><h2>Chart of the seven chakras</h2>
+<div class="scroll"><table class="chart"><thead><tr><th scope="col">Chakra</th><th scope="col">Petals</th><th scope="col">Shape inside</th><th scope="col">Element</th><th scope="col">Solid in our figure</th><th scope="col">Lotus colour in 1577</th></tr></thead><tbody>{chart}</tbody></table></div>
+<p class="note">Petals and the five element shapes are traditional. The solids are modern. The lotus colours come from the Shat-chakra-nirupana, the Sanskrit text of 1577 behind many modern charts.</p></div></section>
+{"".join(lotus_section(i, c) for i, c in enumerate(CH))}
+<section class="band" data-cam="above" data-side="0"><div class="wrap pane"><h2>Two geometries, one figure</h2><div class="grid">
+<div><h3>The Indian one is flat</h3><p>Squares, crescents and triangles are yantras: shapes to hold in the mind while you breathe and sound a seed syllable. Each stands for an element, from earth up to space.</p></div>
+<div><h3>The Greek one is solid</h3><p>Plato matched the regular solids to the same kind of list: earth, water, fire, air and the cosmos. We know of no old source in either tradition that joins the two. The pairing came much later.</p></div>
+<div><h3>Why we joined them</h3><p>Because they rhyme. A triangle becomes a tetrahedron, a square becomes a cube, and a flat star becomes a solid one. We think it is beautiful, and we would rather say it is ours than call it ancient.</p></div></div></div></section>
+<section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The chart as a picture</h2><p>Free to save, print or share for teaching and personal practice. A link back to this page is kind.</p></div><a href="../{CHART}"><img class="wide" src="../{CHART}" alt="{IMG["chakras"][3]}" width="1600" height="1000" loading="lazy"></a></div></section>
+<section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Questions people ask</h2><h3>Where this comes from</h3><ul class="src">{"".join(f'<li><a href="{u}">{e(n)}</a></li>' for n, u in SOURCES)}</ul></div><div>{faq_html("chakras")}</div></div></section>
+<section class="band join" data-cam="ground" data-side="0"><div class="wrap"><h2>From the map to the walk</h2><p class="lead">Vitality is where we ask what brings you alive. Connectome helps you take the next step toward it.</p><div class="row"><a class="btn main" href="{VITALITY}">Visit Vitality</a><a class="btn" href="{href(1, "connectome/")}">Meet Connectome</a></div></div></section>''')
+
 # ---------- links ----------
 def rows(links): return "".join(f'<li><a href="{u}"><b>{e(n)}</b><span>{e(d)}</span></a></li>' for n, d, u in links)
 def group(i, name, cam, hue, intro, links):
@@ -272,7 +342,7 @@ bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBo
 (OUT / "robots.txt").write_text("# Search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\n" for b in bots) + f"Allow: /\n\nSitemap: {SITE}sitemap.xml\n\n# Plain-text guide for AI assistants: {SITE}llms.txt\n")
 llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for seven public projects. It is not related to Ascension Health or Ascension Technology Corporation.\n\n## Public projects\n" + "".join(f"- [{p['name']}]({p['url']}): {p['kind']}. {p['what']}\n" for p in P) + "\n## Pages on this site\n" + "".join(f"- [{t['title']}]({SITE}{t['path']}): {t['description']}\n" for k, t in T.items() if k != "note") + f"\n## Sister site\n- [Vitality]({VITALITY}): True Vitality, the philosophy beneath these projects, and the hostels and villages planned from it.\n\n## Community\n- [Telegram community]({TELEGRAM})\n- [Telegram announcements]({CHANNEL})\n- [GitHub]({GITHUB})\n" + "".join(f"\n## {g['name']}\n" + "".join(f"- [{n}]({u}): {d}\n" for n, d, u in g["links"]) for g in LINKS["groups"])
 (OUT / "llms.txt").write_text(llms + f"\n## More detail\n- [Projects and questions in full]({SITE}llms-full.txt)\n")
-(OUT / "llms-full.txt").write_text(llms + "\n" + "".join(f"## {p['name']}\n{p['what']} {p['why']}\n" + "".join(f"- {f}\n" for f in p["facts"]) + f"- Website: {p['url']}\n\n" for p in P) + "## Questions and answers\n\n" + "".join(f"### {q}\n{a}\n\n" for k in FAQ for q, a in FAQ[k]))
+(OUT / "llms-full.txt").write_text(llms + "\n" + "".join(f"## {p['name']}\n{p['what']} {p['why']}\n" + "".join(f"- {f}\n" for f in p["facts"]) + f"- Website: {p['url']}\n\n" for p in P) + "## The seven chakras: petals, shapes and geometry\n\n" + "".join(f"- {c['name']} ({c['sanskrit']}): {c['petals']:,} petals; shape: {c['shape'].lower()}; element: {c['element'].lower()}; seed sound: {c['seed']}; lotus colour in the 1577 text: {c['old'].lower()}; solid in our figure (a modern pairing): {c['solid']}\n" for c in CH) + "\n## Questions and answers\n\n" + "".join(f"### {q}\n{a}\n\n" for k in FAQ for q, a in FAQ[k]))
 (OUT / f"{KEY}.txt").write_text(KEY)
 (OUT / "site.webmanifest").write_text(json.dumps({"name": "Ascension Technologies", "short_name": "Ascension", "start_url": "/", "display": "browser", "background_color": "#0c0812", "theme_color": "#0c0812", "icons": [{"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
 if not PREVIEW:
