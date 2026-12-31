@@ -31,6 +31,20 @@
    ]
   },
   {
+   "id": "art",
+   "name": "Art",
+   "cam": "2",
+   "hue": "#e8c37e",
+   "intro": "Digital artworks by Aviel, on their own site.",
+   "links": [
+    [
+     "Ascension Relics",
+     "Four one-of-one digital artworks",
+     "https://relics.atdao.org/"
+    ]
+   ]
+  },
+  {
    "id": "vitality",
    "name": "Vitality",
    "cam": "ground",
