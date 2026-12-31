@@ -17,12 +17,17 @@ SITE = "https://atdao.org/"
 P = json.loads((ROOT / "src/projects.json").read_text())
 T = json.loads((ROOT / "src/targets.json").read_text())
 sys.path.insert(0, str(ROOT / "scripts"))
+from watch_sites import PLAIN_URL
+for p in P:                                  # an address can come from another site's redirect, so nothing odd gets in
+    if not PLAIN_URL.fullmatch(p["url"]): sys.exit(f"{p['name']}: unsafe address {p['url']!r}")
 import reach
 REACH = reach.apply(P, T)                    # how far each project reaches, from src/reach.json
 LANG, LOCALE = ("en", "en_US") if REACH == "global" else ("en-CA", "en_CA")
 KEY = (ROOT / "src/indexnow.txt").read_text().strip()
 LINKS = json.loads((ROOT / "src/links.json").read_text())
 SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to date by scripts/watch_sites.py
+HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load while their server is down
+ALL_OPEN = "" if any(SEEN.get(p["id"], {}).get("offline") for p in P) else " All seven are open to you today."
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
 TODAY = date.today().isoformat()
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
@@ -89,7 +94,7 @@ def nav(depth, key):
 <details class="menu"><summary>Menu</summary><div>{links}{tg}</div></details></div></header>'''
 
 def footer(depth):
-    proj = "".join(f'<li><a href="{p["url"]}">{e(p["name"])}</a></li>' for p in P)
+    proj = "".join(f'<li><a href="{e(p["url"])}">{e(p["name"])}</a></li>' for p in P)
     return f'''<footer data-cam="rest"><div class="wrap"><div class="cols">
 <div><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a><p style="color:var(--soft);max-width:22em;margin-top:8px">From intention into fulfilled, conscious, real-world action. Made in Victoria, British Columbia.</p></div>
 <div><h3>Projects</h3><ul>{proj}</ul></div>
@@ -193,6 +198,7 @@ def page(key, body, dim=1):
 def now(id):
     """The site's own title, as last seen, or a note that it is offline."""
     s = SEEN.get(id, {})
+    if s.get("offline") and id in HEALTH: return '<p class="now off">Paused right now: its server is offline, so signing in may not work. We check it four times a day.</p>'
     if s.get("offline"): return '<p class="now off">This site is offline right now. We check it four times a day.</p>'
     return f'<p class="now">On the site now: <q>{e(s["title"])}</q></p>' if s.get("title") else ""
 
@@ -202,16 +208,16 @@ def center(i, p):
 <p class="seat">{p["center"]} · {e(p["kind"])}</p><h2 id="h-{p["id"]}">{e(p["name"])}</h2>
 <p class="what">{e(p["what"])}</p><p class="why">{e(p["why"])}</p>
 <ul>{"".join(f"<li>{e(f)}</li>" for f in p["facts"])}</ul>
-<div class="row"><a class="btn main" href="{p["url"]}">{e(p["cta"])}</a>{more}</div>{now(p["id"])}</div></div></section>'''
+<div class="row"><a class="btn main" href="{e(p["url"])}">{e(p["cta"])}</a>{more}</div>{now(p["id"])}</div></div></section>'''
 
 rail = '<nav class="rail" aria-label="Seven projects">' + "".join(f'<a href="#{p["id"]}" style="--c:{p["hue"]}"><span>{e(p["name"])}</span></a>' for p in P) + "</nav>"
-directory = "".join(f'<li style="--c:{p["hue"]}"><a href="{p["url"]}"><b>{e(p["name"])}</b><span>{e(p["kind"])}</span><i>{"connectome web app" if p["id"] == "connectome" else e(p["label"])}</i></a></li>' for p in P)
+directory = "".join(f'<li style="--c:{p["hue"]}"><a href="{e(p["url"])}"><b>{e(p["name"])}</b><span>{e(p["kind"])}</span><i>{"connectome web app" if p["id"] == "connectome" else e(p["label"])}</i></a></li>' for p in P)
 forms = "".join(f'<tr style="--c:{p["hue"]}"><td class="dot">{p["center"]} <span style="color:var(--soft)">({p["sanskrit"]})</span></td><td>{p["petals"]}</td><td>{e(p["form"])}</td></tr>' for p in reversed(P))
 
 page("home", f'''{rail}
 <section class="hero" data-cam="hero"><div class="wrap"><div class="copy">
 <h1>Ascension Technologies turns intention into real life</h1>
-<p class="lead">Seven living projects, one spine. They help people find good work, celebrate, get out of the house, hear great stories and see their own path more clearly. All seven are open to you today.</p>
+<p class="lead">Seven living projects, one spine. They help people find good work, celebrate, get out of the house, hear great stories and see their own path more clearly.{ALL_OPEN}</p>
 <div class="row"><a class="btn main" href="#find-great-service">Start at the root</a><a class="btn" href="#projects">See all seven</a></div></div></div></section>
 {"".join(center(i, p) for i, p in enumerate(P))}
 <section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2><p class="lead">The center is everything, the center is everywhere.<br>The whole thing is Connectome.</p></div></section>
@@ -233,7 +239,7 @@ crumb = f'<p class="crumb"><a href="{href(1, "")}">Ascension Technologies</a></p
 APP = next(p for p in P if p["id"] == "connectome")["url"]
 page("connectome", f'''<section class="sub hero" data-cam="5" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>A personal AI operating system for your life</h1>
 <p class="lead">Connectome helps you move from where you are to where you want to be. Its intelligence, Aura, learns what matters to you, maps what is possible and helps you take the next real step.</p>
-<div class="row"><a class="btn main" href="{APP}">Open Connectome</a><a class="btn" href="{GITHUB}/connectome-web">View the code</a></div></div></div></section>
+<div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a><a class="btn" href="{GITHUB}/connectome-web">View the code</a></div>{now("connectome") if SEEN.get("connectome", {}).get("offline") else ""}</div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap pane"><h2>How it works</h2><div class="grid four">
 <div><h3>It starts with you</h3><p>You share your goals, your time, your energy and what you care about. You can see and change what it keeps.</p></div>
 <div><h3>It maps what is possible</h3><p>The Internet of Opportunities graph links big wishes, like health or freedom, to goals, practices and single steps you can take.</p></div>
@@ -247,7 +253,7 @@ page("connectome", f'''<section class="sub hero" data-cam="5" data-side=".45"><d
 <div class="stack"><p>atdao.org looks in on every project site four times a day. When a site changes its headline, moves or goes offline, this one follows.</p>
 <p>It then shares what it saw as <a href="sites.json">one open list</a>. Any site in the family can read that list, so news can travel from each site to all the others.</p></div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Questions about Connectome</h2><div>{faq_html("connectome")}</div></div></section>
-<section class="band join" data-cam="above"><div class="wrap"><h2>Take the next real step</h2><div class="row"><a class="btn main" href="{APP}">Open Connectome</a><a class="btn" href="{href(1, "contribute/")}">Help build it</a></div></div></section>''')
+<section class="band join" data-cam="above"><div class="wrap"><h2>Take the next real step</h2><div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a><a class="btn" href="{href(1, "contribute/")}">Help build it</a></div></div></section>''')
 
 # ---------- contribute ----------
 earn = [("Share quick feedback", "2"), ("Submit a suggestion", "5"), ("Your suggestion is accepted", "25"), ("Your suggestion ships", "50"), ("Fix a bug", "50 to 150"), ("Ship a small feature", "200 to 400"), ("Build a major system", "500 to 1,000")]
@@ -258,7 +264,7 @@ page("contribute", f'''<section class="sub hero" data-cam="3" data-side=".45"><d
 <section class="band" data-cam="3" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Five steps that work in any DAO</h2><p>A DAO is a group that decides together under open rules. The way in is nearly always the same.</p></div>
 <ol class="steps"><li><b>Pick a purpose you care about.</b> You will be giving it your evenings.</li><li><b>Read before you write.</b> The rules, the last few proposals, and the chat.</li><li><b>Check what it asks of you.</b> Some DAOs need a token to vote. Ours has none to buy.</li><li><b>Do one small, finished thing.</b> Fix a typo, test a page, answer a newcomer.</li><li><b>Say what you did and ask what is next.</b> Trust grows from there.</li></ol></div></section>
 <section class="band" data-cam="3" data-side="0"><div class="wrap pane"><h2>Two ways in to ours</h2><div class="grid">
-<div><h3>As someone who uses it</h3><p>Open <a href="{APP}">Connectome</a>, try it for real, and send a suggestion when something could be better. You don’t need to write any code.</p></div>
+<div><h3>As someone who uses it</h3><p>Open <a href="{e(APP)}">Connectome</a>, try it for real, and send a suggestion when something could be better. You don’t need to write any code.</p></div>
 <div><h3>As someone who builds</h3><p>Say hello on Telegram and tell us what you make. Pick an open issue or propose your own, then open a pull request with a clear description.</p></div></div></div></section>
 <section class="band" data-cam="2" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What contributions earn</h2><p>Contribution Points (CP) recognize the quality of your work. Contributions that keep helping people can earn more over time.</p>
 <p style="color:var(--soft)">CP is recognition. It is not cash, a token, shares or a promise of an investment return.</p></div>
@@ -314,7 +320,7 @@ def lotus_section(i, c):
 <div class="crest"><img src="../assets/chakras/{cname(c)}" alt="{lotus(c)[0]}" width="132" height="132" loading="lazy"><div><p class="seat">{c["sanskrit"]} · {c["seat"]}</p><h2 id="h-{c["id"]}">{c["name"]} chakra</h2></div></div>
 <p class="what">{e(c["text"])}</p><p class="why">{e(c["form"])}</p>
 <dl><div><dt>Petals</dt><dd>{c["petals"]:,}</dd></div><div><dt>Shape</dt><dd>{c["shape"]}</dd></div><div><dt>Element</dt><dd>{c["element"]}</dd></div><div><dt>Seed sound</dt><dd>{c["seed"]}</dd></div><div><dt>Colour in 1577</dt><dd>{c["old"]}</dd></div><div><dt>Colour today</dt><dd>{c["now"]}</dd></div></dl>
-<p class="now">On our own spine, this centre carries <a href="{p["url"]}">{e(p["name"])}</a>.</p></div></div></section>'''
+<p class="now">On our own spine, this centre carries <a href="{e(p["url"])}">{e(p["name"])}</a>.</p></div></div></section>'''
 page("chakras", f'''<nav class="rail" aria-label="Seven chakras">{"".join(f'<a href="#{c["id"]}" style="--c:{c["hue"]}"><span>{c["name"]}</span></a>' for c in CH)}</nav>
 <section class="sub hero" data-cam="all" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>The seven chakra shapes, in living geometry</h1>
 <p class="lead">Each chakra is a lotus with its own number of petals and its own shape inside: square, crescent, triangle, star, circle, a downward triangle and the full moon. Scroll, and each one turns in front of you.</p>
@@ -332,7 +338,7 @@ page("chakras", f'''<nav class="rail" aria-label="Seven chakras">{"".join(f'<a h
 <section class="band join" data-cam="ground" data-side="0"><div class="wrap"><h2>From the map to the walk</h2><p class="lead">Vitality is where we ask what brings you alive. Connectome helps you take the next step toward it.</p><div class="row"><a class="btn main" href="{VITALITY}">Visit Vitality</a><a class="btn" href="{href(1, "connectome/")}">Meet Connectome</a></div></div></section>''')
 
 # ---------- links ----------
-def rows(links): return "".join(f'<li><a href="{u}"><b>{e(n)}</b><span>{e(d)}</span></a></li>' for n, d, u in links)
+def rows(links): return "".join(f'<li><a href="{e(u)}"><b>{e(n)}</b><span>{e(d)}</span></a></li>' for n, d, u in links)
 def group(i, name, cam, hue, intro, links):
     return f'''<section class="band tight" id="{i}" data-cam="{cam}" data-side="0" style="--c:{hue}"><div class="wrap two pane"><div class="stack"><h2>{e(name)}</h2><p>{e(intro)}</p></div><ul class="dir flat">{rows(links)}</ul></div></section>'''
 page("links", f'''<section class="sub hero" data-cam="all" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>Every link in one place</h1>
