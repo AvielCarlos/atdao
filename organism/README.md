@@ -5,6 +5,7 @@ Pages, and single parts of pages, can be linked, copied, moved and tested across
 - `mind.js` decides. It counts visits, never people, and scores each page Freedom × Peace × Pleasure. The limits are in `RULES` at the top.
 - `body.mjs` changes files. It rehearses unless told `--write`, and every change can be undone. The commands are at the top of the file.
 - `ask.js` puts one-tap feedback at the end of every part of a page. It shows nothing until it has somewhere to send answers.
+- `songs.json` lists the songs a visitor may choose from as a thank-you, any one they like. None is offered until it has a `file` to download.
 - `dream.js` is a pretend world of made-up visitors, for the demo and the tests.
 
 Run `node tests/test_organism.mjs` after a change.

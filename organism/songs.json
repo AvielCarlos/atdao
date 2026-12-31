@@ -1,0 +1,260 @@
+{
+ "note": "The songs a visitor may choose from as a thank-you. A song is offered only once it has a 'file', the https address of its download.",
+ "songs": [
+  {
+   "title": "1984",
+   "by": "George Orwell",
+   "page": "https://musicalsummaries.com/songs/nineteen-eighty-four/"
+  },
+  {
+   "title": "The 48 Laws of Power",
+   "by": "Robert Greene",
+   "page": "https://musicalsummaries.com/songs/48-laws-of-power/"
+  },
+  {
+   "title": "The Adventure of the Blue Carbuncle",
+   "by": "Sir Arthur Conan Doyle",
+   "page": "https://musicalsummaries.com/songs/blue-carbuncle/"
+  },
+  {
+   "title": "All the King's Men",
+   "by": "Robert Penn Warren",
+   "page": "https://musicalsummaries.com/songs/all-the-kings-men/"
+  },
+  {
+   "title": "Animal Farm",
+   "by": "George Orwell",
+   "page": "https://musicalsummaries.com/songs/animal-farm/"
+  },
+  {
+   "title": "The Bible",
+   "by": "Many authors",
+   "page": "https://musicalsummaries.com/songs/the-bible/"
+  },
+  {
+   "title": "Charlotte's Web",
+   "by": "E. B. White",
+   "page": "https://musicalsummaries.com/songs/charlottes-web/"
+  },
+  {
+   "title": "A Christmas Carol",
+   "by": "Charles Dickens",
+   "page": "https://musicalsummaries.com/songs/christmas-carol/"
+  },
+  {
+   "title": "Dead Souls",
+   "by": "Nikolai Gogol",
+   "page": "https://musicalsummaries.com/songs/dead-souls/"
+  },
+  {
+   "title": "Diary of a Wimpy Kid",
+   "by": "Jeff Kinney",
+   "page": "https://musicalsummaries.com/songs/diary-of-a-wimpy-kid/"
+  },
+  {
+   "title": "The Education of Henry Adams",
+   "by": "Henry Adams",
+   "page": "https://musicalsummaries.com/songs/education-of-henry-adams/"
+  },
+  {
+   "title": "Faust",
+   "by": "Johann Wolfgang von Goethe",
+   "page": "https://musicalsummaries.com/songs/faust/"
+  },
+  {
+   "title": "Ficciones",
+   "by": "Jorge Luis Borges",
+   "page": "https://musicalsummaries.com/songs/ficciones/"
+  },
+  {
+   "title": "Frankenstein",
+   "by": "Mary Shelley",
+   "page": "https://musicalsummaries.com/songs/frankenstein/"
+  },
+  {
+   "title": "A Game of Thrones",
+   "by": "George R. R. Martin",
+   "page": "https://musicalsummaries.com/songs/game-of-thrones/"
+  },
+  {
+   "title": "The Gift of the Magi",
+   "by": "O. Henry",
+   "page": "https://musicalsummaries.com/songs/gift-of-the-magi/"
+  },
+  {
+   "title": "Gone with the Wind",
+   "by": "Margaret Mitchell",
+   "page": "https://musicalsummaries.com/songs/gone-with-the-wind/"
+  },
+  {
+   "title": "The Great Gatsby",
+   "by": "F. Scott Fitzgerald",
+   "page": "https://musicalsummaries.com/songs/great-gatsby/"
+  },
+  {
+   "title": "Gulliver's Travels",
+   "by": "Jonathan Swift",
+   "page": "https://musicalsummaries.com/songs/gullivers-travels/"
+  },
+  {
+   "title": "The Handmaid's Tale",
+   "by": "Margaret Atwood",
+   "page": "https://musicalsummaries.com/songs/handmaids-tale/"
+  },
+  {
+   "title": "Harry Potter and the Sorcerer's Stone",
+   "by": "J. K. Rowling",
+   "page": "https://musicalsummaries.com/songs/harry-potter-sorcerers-stone/"
+  },
+  {
+   "title": "Hercule Poirot's Christmas",
+   "by": "Agatha Christie",
+   "page": "https://musicalsummaries.com/songs/hercule-poirots-christmas/"
+  },
+  {
+   "title": "The Hobbit",
+   "by": "J. R. R. Tolkien",
+   "page": "https://musicalsummaries.com/songs/the-hobbit/"
+  },
+  {
+   "title": "How My Neighbor Stole Christmas",
+   "by": "Meghan Quinn",
+   "page": "https://musicalsummaries.com/songs/how-my-neighbor-stole-christmas/"
+  },
+  {
+   "title": "How the Grinch Stole Christmas!",
+   "by": "Dr. Seuss",
+   "page": "https://musicalsummaries.com/songs/how-the-grinch-stole-christmas/"
+  },
+  {
+   "title": "The Kite Runner",
+   "by": "Khaled Hosseini",
+   "page": "https://musicalsummaries.com/songs/kite-runner/"
+  },
+  {
+   "title": "Letters from Father Christmas",
+   "by": "J. R. R. Tolkien",
+   "page": "https://musicalsummaries.com/songs/letters-from-father-christmas/"
+  },
+  {
+   "title": "The Lion, the Witch and the Wardrobe",
+   "by": "C. S. Lewis",
+   "page": "https://musicalsummaries.com/songs/lion-witch-wardrobe/"
+  },
+  {
+   "title": "The Lord of the Rings",
+   "by": "J. R. R. Tolkien",
+   "page": "https://musicalsummaries.com/songs/lord-of-the-rings/"
+  },
+  {
+   "title": "Medea",
+   "by": "Euripides",
+   "page": "https://musicalsummaries.com/songs/medea/"
+  },
+  {
+   "title": "Midnight's Children",
+   "by": "Salman Rushdie",
+   "page": "https://musicalsummaries.com/songs/midnights-children/"
+  },
+  {
+   "title": "Miracle on 34th Street",
+   "by": "Valentine Davies",
+   "page": "https://musicalsummaries.com/songs/miracle-on-34th-street/"
+  },
+  {
+   "title": "Murder Under the Mistletoe",
+   "by": "C. J. Archer",
+   "page": "https://musicalsummaries.com/songs/murder-under-the-mistletoe/"
+  },
+  {
+   "title": "My Ántonia",
+   "by": "Willa Cather",
+   "page": "https://musicalsummaries.com/songs/my-antonia/"
+  },
+  {
+   "title": "The Night Before Christmas",
+   "by": "Clement Clarke Moore",
+   "page": "https://musicalsummaries.com/songs/night-before-christmas/"
+  },
+  {
+   "title": "The Nutcracker and the Mouse King",
+   "by": "E. T. A. Hoffmann",
+   "page": "https://musicalsummaries.com/songs/nutcracker-and-mouse-king/"
+  },
+  {
+   "title": "Oedipus Rex",
+   "by": "Sophocles",
+   "page": "https://musicalsummaries.com/songs/oedipus-rex/"
+  },
+  {
+   "title": "Oliver Twist",
+   "by": "Charles Dickens",
+   "page": "https://musicalsummaries.com/songs/oliver-twist/"
+  },
+  {
+   "title": "One Flew Over the Cuckoo's Nest",
+   "by": "Ken Kesey",
+   "page": "https://musicalsummaries.com/songs/cuckoos-nest/"
+  },
+  {
+   "title": "One Thousand and One Nights",
+   "by": "Various authors",
+   "page": "https://musicalsummaries.com/songs/one-thousand-and-one-nights/"
+  },
+  {
+   "title": "Outlander",
+   "by": "Diana Gabaldon",
+   "page": "https://musicalsummaries.com/songs/outlander/"
+  },
+  {
+   "title": "The Polar Express",
+   "by": "Chris Van Allsburg",
+   "page": "https://musicalsummaries.com/songs/polar-express/"
+  },
+  {
+   "title": "Pride and Prejudice",
+   "by": "Jane Austen",
+   "page": "https://musicalsummaries.com/songs/pride-and-prejudice/"
+  },
+  {
+   "title": "Rebecca",
+   "by": "Daphne du Maurier",
+   "page": "https://musicalsummaries.com/songs/rebecca/"
+  },
+  {
+   "title": "The Red and the Black",
+   "by": "Stendhal",
+   "page": "https://musicalsummaries.com/songs/red-and-the-black/"
+  },
+  {
+   "title": "Skipping Christmas",
+   "by": "John Grisham",
+   "page": "https://musicalsummaries.com/songs/skipping-christmas/"
+  },
+  {
+   "title": "To Kill a Mockingbird",
+   "by": "Harper Lee",
+   "page": "https://musicalsummaries.com/songs/to-kill-a-mockingbird/"
+  },
+  {
+   "title": "A Town Called Solace",
+   "by": "Mary Lawson",
+   "page": "https://musicalsummaries.com/songs/solace/"
+  },
+  {
+   "title": "Tristram Shandy",
+   "by": "Laurence Sterne",
+   "page": "https://musicalsummaries.com/songs/tristram-shandy/"
+  },
+  {
+   "title": "Watership Down",
+   "by": "Richard Adams",
+   "page": "https://musicalsummaries.com/songs/watership-down/"
+  },
+  {
+   "title": "The Wind in the Willows",
+   "by": "Kenneth Grahame",
+   "page": "https://musicalsummaries.com/songs/wind-in-the-willows/"
+  }
+ ]
+}
