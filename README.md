@@ -6,7 +6,7 @@ The home of Ascension Technologies and its public projects. GitHub Pages serves 
 - `src/projects.json`: the public projects. Adding one updates the home page, structured data, `llms.txt` and footers.
 - `src/targets.json`: the one search each page aims for, with its title and description.
 - `scripts/build.py`: page wording and layout. Run `python3 scripts/build.py`, then `python3 tests/test_site.py`, and commit the result.
-- `assets/field.js`: the moving 3D figure. It has room for seven projects, one per chakra, so an eighth needs a design choice first.
+- `assets/field.js`: the moving 3D figure. Seven projects sit on the seven chakras, in order. Vitality Village has `"view": "ground"` and stands on the Flower of Life beneath them, so a ninth needs a design choice first.
 
 Don't edit `index.html`, `connectome/index.html`, `contribute/index.html`, `about/index.html`, `llms.txt`, `llms-full.txt`, `robots.txt` or `sitemap.xml` by hand. The next build replaces them.
 

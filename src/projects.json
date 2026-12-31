@@ -1,5 +1,26 @@
 [
  {
+  "id": "vitality-village",
+  "name": "Vitality Village",
+  "url": "https://www.gofundme.com/f/fund-the-foundation-build-vitality-village-chaing-mai",
+  "label": "gofundme.com",
+  "center": "Ground",
+  "view": "ground",
+  "petals": "None",
+  "form": "Flower of Life, with domes",
+  "hue": "#e6c08a",
+  "kind": "Wellness village, planned for Thailand",
+  "cta": "See the campaign",
+  "what": "A wellness village planned for the hills outside Chiang Mai, Thailand: one place to get well, train and live alongside other people.",
+  "why": "Before the root there is the ground. This is the project that begins with land, and it is still at the very beginning.",
+  "facts": [
+   "Planned: domes, bungalows, a yoga shala, Muay Thai and jiu-jitsu, and a community kitchen",
+   "Nothing is built yet. The target opening is 2028",
+   "Donations are gifts toward the foundation, not investments"
+  ],
+  "schema": "Project"
+ },
+ {
   "id": "find-great-service",
   "name": "Find Great Service",
   "url": "https://service.atdao.org",

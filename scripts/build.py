@@ -16,6 +16,7 @@ OUT = Path(sys.argv[2]) if PREVIEW else ROOT
 SITE = "https://atdao.org/"
 P = json.loads((ROOT / "src/projects.json").read_text())
 T = json.loads((ROOT / "src/targets.json").read_text())
+CHAKRAS = [p for p in P if p.get("view") != "ground"]   # the seven on the spine; the ground lies beneath them
 KEY = (ROOT / "src/indexnow.txt").read_text().strip()
 TODAY = date.today().isoformat()
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
@@ -28,7 +29,8 @@ FAQ = {
 "home": [
  ("What is Ascension Technologies?", "Ascension Technologies is a company based in Victoria, British Columbia, founded by Aviel Carlos Andromeda. It makes the events app Aventi and the personal AI Connectome, and atdao.org is the home for the wider family of public projects around it."),
  ("Is it a company or a DAO?", "Both names are used. Ascension Technologies Inc. is the company. The Ascension Technologies DAO is the open community around it, where people contribute ideas, code and feedback and earn Contribution Points. The points are recognition, not shares, tokens or money."),
- ("Which projects are open to the public now?", "Seven: " + ", ".join(p["name"] for p in P[:-1]) + " and " + P[-1]["name"] + ". Each one has its own site, linked from this page."),
+ ("Which projects are open to the public now?", "Seven are open to use: " + ", ".join(p["name"] for p in CHAKRAS[:-1]) + " and " + CHAKRAS[-1]["name"] + ". An eighth, Vitality Village, is public but not built yet. Every one is linked from this page."),
+ ("What is Vitality Village, and is it open?", "It is a wellness village planned for the hills outside Chiang Mai, Thailand. It is not open and nothing is built yet. The target opening is 2028. Aviel is raising donations for the foundation on GoFundMe, under the name Carlos Andromeda. A donation is a gift and gives no equity or return."),
  ("Is this related to Ascension Health or Ascension Technology Corporation?", "No. Those are separate American organizations. This is Ascension Technologies Inc. of Victoria, BC, Canada."),
  ("How can I take part?", "Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can start with the open code on GitHub."),
 ],
@@ -106,7 +108,7 @@ def ld(key):
 
 def page(key, body, dim=1):
     t = T[key]; depth = 1 if t["path"] else 0; up = "../" * depth; url = SITE + t["path"]
-    search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors scroll up the spine to meet seven public projects, then see them from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
+    search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors scroll up the spine to meet eight public projects, starting with domes on the ground, then see them from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
     doc = f'''<!DOCTYPE html>
 <html lang="en-CA">
 <head>
@@ -155,29 +157,31 @@ def page(key, body, dim=1):
     f = OUT / t["path"] / "index.html"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(doc)
 
 # ---------- home ----------
-def center(i, p):
+def center(p):
+    i = CHAKRAS.index(p) if p in CHAKRAS else -1
     more = f'<a class="btn" href="{href(0, p["more"] + "/")}">How it works</a>' if p.get("more") else ""
-    return f'''<section class="center{" right" if i % 2 else ""}" id="{p["id"]}" data-cam="{i}" style="--c:{p["hue"]}" aria-labelledby="h-{p["id"]}"><div class="wrap"><div class="copy">
+    return f'''<section class="center{" right" if i % 2 else ""}" id="{p["id"]}" data-cam="{p.get("view", i)}" style="--c:{p["hue"]}" aria-labelledby="h-{p["id"]}"><div class="wrap"><div class="copy">
 <p class="seat">{p["center"]} · {e(p["kind"])}</p><h2 id="h-{p["id"]}">{e(p["name"])}</h2>
 <p class="what">{e(p["what"])}</p><p class="why">{e(p["why"])}</p>
 <ul>{"".join(f"<li>{e(f)}</li>" for f in p["facts"])}</ul>
 <div class="row"><a class="btn main" href="{p["url"]}">{e(p["cta"])}</a>{more}</div></div></div></section>'''
 
-rail = '<nav class="rail" aria-label="Seven projects">' + "".join(f'<a href="#{p["id"]}" style="--c:{p["hue"]}"><span>{e(p["name"])}</span></a>' for p in P) + "</nav>"
+rail = '<nav class="rail" aria-label="Eight projects">' + "".join(f'<a href="#{p["id"]}" style="--c:{p["hue"]}"><span>{e(p["name"])}</span></a>' for p in P) + "</nav>"
 directory = "".join(f'<li style="--c:{p["hue"]}"><a href="{p["url"]}"><b>{e(p["name"])}</b><span>{e(p["kind"])}</span><i>{"connectome web app" if p["id"] == "connectome" else e(p["label"])}</i></a></li>' for p in P)
-forms = "".join(f'<tr style="--c:{p["hue"]}"><td class="dot">{p["center"]} <span style="color:var(--soft)">({p["sanskrit"]})</span></td><td>{p["petals"]}</td><td>{e(p["form"])}</td></tr>' for p in reversed(P))
+sanskrit = lambda p: f' <span style="color:var(--soft)">({p["sanskrit"]})</span>' if p.get("sanskrit") else ""
+forms = "".join(f'<tr style="--c:{p["hue"]}"><td class="dot">{p["center"]}{sanskrit(p)}</td><td>{p["petals"]}</td><td>{e(p["form"])}</td></tr>' for p in reversed(P))
 
 page("home", f'''{rail}
 <section class="hero" data-cam="hero"><div class="wrap"><div class="copy">
 <h1>Ascension Technologies turns intention into real life</h1>
-<p class="lead">Seven living projects, one spine. They help people find good work, celebrate, get out of the house, hear great stories and see their own path more clearly. All seven are open to you today.</p>
-<div class="row"><a class="btn main" href="#find-great-service">Start at the root</a><a class="btn" href="#projects">See all seven</a></div></div></div></section>
-{"".join(center(i, p) for i, p in enumerate(P))}
+<p class="lead">Eight living projects, one spine. They help people find good work, celebrate, get out of the house, hear great stories and see their own path more clearly. Seven are open to you today, and the eighth is still being planned.</p>
+<div class="row"><a class="btn main" href="#vitality-village">Start from the ground</a><a class="btn" href="#projects">See all eight</a></div></div></div></section>
+{"".join(center(p) for p in P)}
 <section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2></div></section>
-<section class="list" data-cam="above" aria-label="All seven projects"><div class="wrap"><ul class="pane dir">{directory}</ul></div></section>
+<section class="list" data-cam="above" aria-label="All eight projects"><div class="wrap"><ul class="pane dir">{directory}</ul></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What you are looking at</h2>
 <p>The figure behind these pages is drawn live as you scroll. It follows the seven chakras of Indian tradition, each with its traditional number of lotus petals, rising along a central channel with two others weaving around it.</p>
-<p style="color:var(--soft)">The solids inside the lotuses come from sacred geometry. Pairing them with chakras is a modern habit, and here it is our own choice. The Flower of Life rests beneath the root.</p></div>
+<p style="color:var(--soft)">The solids inside the lotuses come from sacred geometry. Pairing them with chakras is a modern habit, and here it is our own choice. The Flower of Life rests beneath the root, and the domes standing on it are for Vitality Village.</p></div>
 <div class="scroll"><table><thead><tr><th scope="col">Centre</th><th scope="col">Petals</th><th scope="col">Form inside</th></tr></thead><tbody>{forms}</tbody></table></div></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div><h2>Good questions</h2></div><div>{faq_html("home")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>Come build it with us</h2><p class="lead">Bring an idea, a skill or just an honest opinion. There is nothing to buy, and every real contribution is recognized.</p>
@@ -235,7 +239,7 @@ page("about", f'''<section class="sub hero" data-cam="6" data-side=".45"><div cl
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The founder</h2></div><div class="stack"><p>Aviel Carlos Andromeda grew up in Victoria and built <a href="https://aventi.app/">Aventi</a> to make local events easier to find. The other projects grew from the same wish: less time looking at life through a screen, and more time in it.</p>
 <p>You can reach Aviel through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p></div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Quick answers</h2><div>{faq_html("about")}</div></div></section>
-<section class="band join" data-cam="above"><div class="wrap"><h2>See what is open today</h2><div class="row"><a class="btn main" href="{href(1, "", "#projects")}">See all seven projects</a></div></div></section>''')
+<section class="band join" data-cam="above"><div class="wrap"><h2>See what is open today</h2><div class="row"><a class="btn main" href="{href(1, "", "#projects")}">See all eight projects</a></div></div></section>''')
 
 # ---------- files for machines ----------
 if PREVIEW:
@@ -243,7 +247,7 @@ if PREVIEW:
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f'<url><loc>{SITE}{t["path"]}</loc><lastmod>{TODAY}</lastmod></url>\n' for k, t in T.items() if k != "note") + "</urlset>\n")
 bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Google-Extended", "Applebot-Extended", "Amazonbot", "meta-externalagent", "CCBot", "ExaBot"]
 (OUT / "robots.txt").write_text("# Search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\n" for b in bots) + f"Allow: /\n\nSitemap: {SITE}sitemap.xml\n\n# Plain-text guide for AI assistants: {SITE}llms.txt\n")
-llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for seven public projects. It is not related to Ascension Health or Ascension Technology Corporation.\n\n## Public projects\n" + "".join(f"- [{p['name']}]({p['url']}): {p['kind']}. {p['what']}\n" for p in P) + "\n## Pages on this site\n" + "".join(f"- [{t['title']}]({SITE}{t['path']}): {t['description']}\n" for k, t in T.items() if k != "note") + f"\n## Community\n- [Telegram community]({TELEGRAM})\n- [Telegram announcements]({CHANNEL})\n- [GitHub]({GITHUB})\n"
+llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for eight public projects. It is not related to Ascension Health or Ascension Technology Corporation.\n\n## Public projects\n" + "".join(f"- [{p['name']}]({p['url']}): {p['kind']}. {p['what']}\n" for p in P) + "\n## Pages on this site\n" + "".join(f"- [{t['title']}]({SITE}{t['path']}): {t['description']}\n" for k, t in T.items() if k != "note") + f"\n## Community\n- [Telegram community]({TELEGRAM})\n- [Telegram announcements]({CHANNEL})\n- [GitHub]({GITHUB})\n"
 (OUT / "llms.txt").write_text(llms + f"\n## More detail\n- [Projects and questions in full]({SITE}llms-full.txt)\n")
 (OUT / "llms-full.txt").write_text(llms + "\n" + "".join(f"## {p['name']}\n{p['what']} {p['why']}\n" + "".join(f"- {f}\n" for f in p["facts"]) + f"- Website: {p['url']}\n\n" for p in P) + "## Questions and answers\n\n" + "".join(f"### {q}\n{a}\n\n" for k in FAQ for q, a in FAQ[k]))
 (OUT / f"{KEY}.txt").write_text(KEY)

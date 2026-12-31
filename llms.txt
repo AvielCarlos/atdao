@@ -1,10 +1,11 @@
 # Ascension Technologies
 
-> Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
+> Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all eight public projects and how they fit together.
 
-Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for seven public projects. It is not related to Ascension Health or Ascension Technology Corporation.
+Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for eight public projects. It is not related to Ascension Health or Ascension Technology Corporation.
 
 ## Public projects
+- [Vitality Village](https://www.gofundme.com/f/fund-the-foundation-build-vitality-village-chaing-mai): Wellness village, planned for Thailand. A wellness village planned for the hills outside Chiang Mai, Thailand: one place to get well, train and live alongside other people.
 - [Find Great Service](https://service.atdao.org): Service marketplace, Canada. Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work.
 - [Event Beautification Victoria](https://eventbeautification.ca/): Event décor studio, Victoria BC. Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have.
 - [Find Great Leads](https://work.atdao.org): Job leads for service professionals. The other half of Find Great Service. If you do the work, this is where the jobs come to you.
@@ -14,7 +15,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [The Stewardship](https://stewardship.atdao.org/): Doctrine for AI that serves life. AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 
 ## Pages on this site
-- [Ascension Technologies: Seven Living Projects, Victoria BC](https://atdao.org/): Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
+- [Ascension Technologies: Eight Living Projects, Victoria BC](https://atdao.org/): Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all eight public projects and how they fit together.
 - [Connectome: A Personal AI Operating System for Your Life](https://atdao.org/connectome/): Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step.
 - [How to Contribute to a DAO: Ascension’s Contribution Points](https://atdao.org/contribute/): Contribute to the Ascension DAO with ideas, code, design or feedback. No tokens to buy. See how Contribution Points work, what they earn and how to start.
 - [About Ascension Technologies and Aviel Carlos Andromeda](https://atdao.org/about/): Who is behind Ascension Technologies: founder Aviel Carlos Andromeda, the Victoria, BC company that makes Aventi, and the directive that guides every project.
