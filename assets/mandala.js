@@ -49,7 +49,7 @@ function paint(now) {
 }
 let onscreen = true; const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
 new IntersectionObserver(e => { onscreen = e[0].isIntersecting; if (onscreen) { last = performance.now(); kick(); } }).observe(stage); document.addEventListener('visibilitychange', kick);
-function fit() { const s = stage.clientWidth; if (!s) return; dpr = Math.min(s > 560 ? 1.5 : 2, devicePixelRatio || 1); size = s; cv.width = cv.height = Math.round(s * dpr); if (!show) bake(); kick(); } new ResizeObserver(fit).observe(stage);
+function fit() { const s = stage.clientWidth; if (!s) return; dpr = Math.min(s > 560 ? 1.5 : 2, devicePixelRatio || 1); size = s; cv.width = cv.height = Math.round(s * dpr); if (!show) bake(); if (raf) cancelAnimationFrame(raf); raf = 0; paint(performance.now()); } new ResizeObserver(fit).observe(stage);
 
 /* ---------- it draws itself ---------- */
 function unfold(done) { if (!lines.length) return; breath = 0; show = { i: 0, from: performance.now(), each: still() ? 1 : Math.max(260, Math.min(1100, 9000 / lines.length)), k: 0, s: lines[0], done }; bake(0); kick(); }

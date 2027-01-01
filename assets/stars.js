@@ -69,7 +69,7 @@ let id, S, phase, at0, W = 0, H = 0, last = 0, raf = 0, pts = [], chain = [], lo
 const later = (ms, f) => timers.push(setTimeout(f, ms)), go = p => { phase = p; at0 = performance.now(); box.dataset.phase = p; };
 /* dust for the flight. Each element moves it its own way */
 const dust = Array.from({ length: 620 }, () => [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random(), Math.random()]);
-const MOVE = { Earth: (d, t) => [0, (t * .035 * (.4 + d[3])) % 2], Water: (d, t) => [.05 * Math.sin(t * .8 + d[1] * 5), .07 * Math.sin(t * 1.1 + d[0] * 6)], Fire: (d, t) => [.03 * Math.sin(t * 5 + d[3] * 40), -(t * .12 * (.3 + d[3])) % 2], Air: (d, t) => { const a = t * .16 * (.5 + d[3]), c = Math.cos(a), s = Math.sin(a); return [d[0] * (c - 1) - d[1] * s, d[0] * s + d[1] * (c - 1)]; }, Space: (d, t) => { const k = .12 * Math.sin(t * .5); return [d[0] * k, d[1] * k]; }, Light: () => [0, 0], Awareness: (d, t) => { const a = t * .1, k = 1 - .18 * (1 + Math.sin(t * .4)) / 2, c = Math.cos(a) * k, s = Math.sin(a) * k; return [d[0] * (c - 1) - d[1] * s, d[0] * s + d[1] * (c - 1)]; } };
+const MOVE = { Earth: (d, t) => [0, (t * .035 * (.4 + d[3])) % 2], Water: (d, t) => [.05 * Math.sin(t * .8 + d[1] * 5), .07 * Math.sin(t * 1.1 + d[0] * 6)], Fire: (d, t) => [.03 * Math.sin(t * 1.7 + d[3] * 40), -(t * .12 * (.3 + d[3])) % 2], Air: (d, t) => { const a = t * .16 * (.5 + d[3]), c = Math.cos(a), s = Math.sin(a); return [d[0] * (c - 1) - d[1] * s, d[0] * s + d[1] * (c - 1)]; }, Space: (d, t) => { const k = .12 * Math.sin(t * .5); return [d[0] * k, d[1] * k]; }, Light: () => [0, 0], Awareness: (d, t) => { const a = t * .1, k = 1 - .18 * (1 + Math.sin(t * .4)) / 2, c = Math.cos(a) * k, s = Math.sin(a) * k; return [d[0] * (c - 1) - d[1] * s, d[0] * s + d[1] * (c - 1)]; } };
 const fit = () => { W = box.clientWidth; H = box.clientHeight; const d = Math.min(devicePixelRatio || 1, 1.5); cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); };
 const glows = {}; function glow(c, mist) { const key = c + !!mist; if (glows[key]) return glows[key]; const n = el('canvas'); n.width = n.height = 128; const q = n.getContext('2d'), r = q.createRadialGradient(64, 64, 0, 64, 64, 64); if (mist) { r.addColorStop(0, c); r.addColorStop(.45, `color-mix(in srgb,${c} 35%,transparent)`); } else { r.addColorStop(0, '#fff'); r.addColorStop(.08, '#fff'); r.addColorStop(.2, c); } r.addColorStop(1, 'transparent'); q.globalAlpha = 1; q.fillStyle = r; q.fillRect(0, 0, 128, 128); return glows[key] = n; }
 const star = (x, y, r, c, a = 1, rays = .6, tall = 1) => { g.globalAlpha = a; g.drawImage(glow(c), x - r, y - r * tall, r * 2, r * 2 * tall); if (rays) { g.globalAlpha = a * rays; g.strokeStyle = '#fff6e6'; g.lineWidth = .9; g.beginPath(); g.moveTo(x - r * 1.5, y); g.lineTo(x + r * 1.5, y); g.moveTo(x, y - r * 1.9 * tall); g.lineTo(x, y + r * 1.9 * tall); g.stroke(); } };
@@ -138,11 +138,11 @@ function sky(cx, cy, t, e, calm) {
     if (!S.major) switch (id) {
       case 'giving-back': a = .2 + .8 * p.k / (n - 1); r = 12 + 15 * p.k / (n - 1); break;
       case 'vitality': { const s = .5 + .5 * Math.sin(t * (.9 + p.k * 1.15) + p.ph); a = .35 + .65 * s; r = 13 + 13 * s; break; }
-      case 'creative-works': tall = 1 + .22 * p.k + (calm ? 0 : .12 * Math.sin(t * 9 + p.ph)); y += (calm ? 0 : 1.5 * Math.sin(t * 7 + p.ph)); break;
+      case 'creative-works': tall = 1 + .22 * p.k + (calm ? 0 : .1 * Math.sin(t * 2.6 + p.ph)); y += (calm ? 0 : 1.5 * Math.sin(t * 2.1 + p.ph)); break;
       case 'eviva': { const m = 8 + 58 * depth; x += -px * m + sway * Math.sin(t * .7) * m * .55; y += -py * m * .6; r = 17 + 5 * depth; break; }
       case 'ivive': { const d = turnOf - p.k, f = d > 0 && d < 1.2 ? Math.sin(d / 1.2 * Math.PI) : 0; a = .16 + .84 * f; r = 15 + 13 * f; break; }
       case 'aventi': orb = p.k + 1; } else { a = p.lit === false ? .1 : .9; r = p.lit === false ? 12 : 24; }
-    if (chain.includes(p)) { a = 1; r = Math.max(r, 24); } if (hint === p.k) { a = 1; r = 30 + 5 * Math.sin(t * 6); } if (p.hot) r += 4;
+    if (chain.includes(p)) { a = 1; r = Math.max(r, 24); } if (hint === p.k) { a = 1; r = 30 + 4 * Math.sin(t * 2.4); } if (p.hot) r += 4;
     p.X = cx + x; p.Y = cy + y; p.b && (p.b.style.transform = `translate(${p.X}px,${p.Y}px) translate(-50%,-50%)`);
     star(p.X, p.Y, r * (1 - k * .6), p.c, a * come * (1 - k), rays, tall);
     if (p.lit === false) { g.globalAlpha = .35; g.strokeStyle = p.c; g.lineWidth = 1; g.beginPath(); g.arc(p.X, p.Y, 15, 0, TAU); g.stroke(); }

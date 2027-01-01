@@ -49,10 +49,10 @@ document.getElementById('field').after(canvas); root.classList.add('stars');
 
 const TAU = Math.PI * 2, ease = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), tall = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)'), LINE = [1, .95, .84];
 const levels = sets.map(m => ({ m, at: +m.dataset.at, d: data[m.dataset.id], text: [...m.parentElement.children].find(x => x !== m), pts: ['t', 'w'].flatMap(s => [0, 1, 2].map(k => ({ s, k, a: m.querySelector(`[data-s=${s}][data-k="${k}"]`), coin: null, open: 0, want: false }))) }));
-let W = 0, H = 0, lull = 0, bold = 1; const grown = () => Math.max(0, Math.min(1, window.growth?.() || 0));
+let W = 0, H = 0, lull = 0, bold = 1, stale = true; const grown = () => Math.max(0, Math.min(1, window.growth?.() || 0));
 /* each level's light moves like its element: earth, water, fire, air, space, light, awareness */
-const PACE = [.5, .8, 1.7, 1.3, .7, 2.2, .35], ELEM = [t => .05 * Math.sin(t * .5), t => .2 * Math.sin(t * 1.1), t => .16 * Math.sin(t * 7.3) * Math.sin(t * 3.1) + .1 * Math.sin(t * 11), t => .14 * Math.sin(t * .9) * Math.sin(t * 2.3), t => .18 * Math.sin(t * .45), t => .3 * Math.max(0, Math.sin(t * 1.4)) ** 8, t => .12 * Math.sin(t * .3)];
-const size = () => { const r = Math.min(devicePixelRatio || 1, 2); W = canvas.width = Math.round(canvas.clientWidth * r); H = canvas.height = Math.round(canvas.clientHeight * r); };
+const PACE = [.5, .8, 1.7, 1.3, .7, 2.2, .35], ELEM = [t => .05 * Math.sin(t * .5), t => .2 * Math.sin(t * 1.1), t => .1 * Math.sin(t * 1.9) + .06 * Math.sin(t * 3.1), t => .14 * Math.sin(t * .9) * Math.sin(t * 2.3), t => .18 * Math.sin(t * .45), t => .14 * Math.sin(t * 1.3), t => .12 * Math.sin(t * .3)];
+const size = () => { stale = false; const r = Math.min(devicePixelRatio || 1, 2); W = canvas.width = Math.round(canvas.clientWidth * r); H = canvas.height = Math.round(canvas.clientHeight * r); };
 const wake = ms => { lull = Math.max(lull, performance.now() + ms); field.busy = true; field.kick(); };
 for (const v of levels) for (const p of v.pts) {
   const on = () => { p.want = true; wake(800); }, off = () => { p.want = false; wake(800); };
@@ -70,10 +70,10 @@ const drop = () => { held = null; root.classList.remove('spinning'); }; addEvent
 addEventListener('click', e => { if (moved >= 7 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); } moved = 0; }, true);
 
 field.seen = (c, dt) => { bold = 1 + .45 * grown();
-  if (!W) size();
+  if (stale) size();
   const VP = Float32Array.from(c.vp); for (let i = 0; i < 4; i++) { VP[i*4] += c.offX * VP[i*4+3]; VP[i*4+1] += c.offY * VP[i*4+3]; }
   gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  const woke = window.inner?.woke() || 0, now = c.clock, R = c.step / 2, flat = Math.hypot(c.f[0], c.f[2]) || 1, fwd = [-c.f[0] / flat, 0, -c.f[2] / flat], far = c.path > .02 ? c.path : 0, draws = [];
+  const woke = window.inner?.woke() || 0, now = c.clock, beat = c.beat, R = c.step / 2, flat = Math.hypot(c.f[0], c.f[2]) || 1, fwd = [-c.f[0] / flat, 0, -c.f[2] / flat], far = c.path > .02 ? c.path : 0, draws = [];
   for (const v of levels) {
     const near = c.at[v.at] || 0, here = ease((near - .3) / .6), show = Math.max(here, far), live = near > .8, hue = c.hues[v.at];
     for (const p of v.pts) p.a.classList.toggle('live', live); if (near > .02) dress(v, true); else if (far) dress(v);
@@ -87,18 +87,18 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
     if (live) { const w = VP[7] * core + VP[15], x = ((VP[4] * core + VP[12]) / w * .5 + .5) * canvas.clientWidth, y = (.5 - (VP[5] * core + VP[13]) / w * .5) * canvas.clientHeight; v.spot = [x, y, 1.75 / .31998 / w * canvas.clientHeight / 2]; v.heart.style.setProperty('--d', Math.max(56, .5 / .31998 / w * canvas.clientHeight) + 'px'); v.heart.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; }
     const tipT = P(s, 0, 0), tipW = P(-s, 0, 0);
     for (const p of v.pts) { p.open += (+p.want - p.open) * (1 - Math.exp(-dt * 9)); const a = sway + [0, -TAU / 3, TAU / 3][p.k] + (p.s === 'w' ? Math.PI : 0); p.side = Math.abs(Math.sin(a)); p.at = P((p.s === 't' ? -1 : 1) * s / 3, ring, a); }
-    draws.push({ v, hue, show, here, far, chain, live, tips: { t: tipT, w: tipW }, top: live && tall.matches && v.text ? v.text.getBoundingClientRect().top : Infinity });
+    draws.push({ v, hue, show, near: ease((near - .8) / .16), here, far, chain, live, tips: { t: tipT, w: tipW }, top: live && tall.matches && v.text ? v.text.getBoundingClientRect().top : Infinity });
   }
   const won = (v, p) => window.inner && inner.has(v.m.dataset.id, p.way ||= Object.keys(inner.WAYS).find(n => inner.WAYS[n].s === p.s && inner.WAYS[n].k === p.k));
   const face = (x, y, z, k) => { const m = [...c.r, 0, ...c.u, 0, ...c.f.map(n => -n), 0, x, y, z, 1]; return K.mul(new Float32Array(m), K.model(0, 0, 0, .3 * Math.sin(now * .6 + k * 1.9), .05 * Math.sin(now * .7 + k))); };
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.bindVertexArray(quad);
   for (const d of draws) {
-    const mine = window.inner?.full(d.v.m.dataset.id), A = bold * (1 + ELEM[d.v.at](now) * (.6 + .8 * grown())) * (1 + .5 * woke + (mine ? .35 : 0)) * (d.here * .62 + (1 - d.here) * (d.far ? .2 * d.far : .05));
+    const mine = window.inner?.full(d.v.m.dataset.id), A = bold * (1 + ELEM[d.v.at](beat) * (.6 + .8 * grown())) * (1 + .5 * woke + (mine ? .35 : 0)) * (d.here * .62 + (1 - d.here) * (d.far ? .2 * d.far : .05));
     for (const s of ['t', 'w']) {
       const q = d.v.pts.filter(p => p.s === s), V = [d.tips[s], ...q.map(p => p.at)], lit = q.map(p => Math.max(p.open, won(d.v, p) ? .45 : 0)), o = [Math.max(...q.map(p => p.open)) * .5, ...lit], hue = s === 't' ? LINE : mine ? d.hue.map((n, i) => n * .55 + LINE[i] * .45) : d.hue.map(n => n * .8 + .2), side = q.map(p => p.side), rim = d.here, W8 = (i, j) => 1 - rim + rim * (i ? .25 + 2.6 * side[i-1] * side[j-1] : .3 + 1.9 * side[j-1]);      // seen from the front, the two outer triangles carry the star
       gl.useProgram(faceP.p); gl.uniformMatrix4fv(faceP.u.VP, false, VP); gl.uniform3fv(faceP.u.hue, hue);
       for (const f of [[0,1,2],[0,2,3],[0,3,1],[1,2,3]]) { gl.uniform3fv(faceP.u.T, f.flatMap(i => V[i])); gl.uniform1f(faceP.u.a, A * (1 + 2 * Math.max(...f.map(i => o[i])))); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      gl.useProgram(edgeP.p); gl.uniformMatrix4fv(edgeP.u.VP, false, VP); gl.uniform2f(edgeP.u.res, W, H); gl.uniform1f(edgeP.u.w, 15 + 5 * d.here); gl.uniform1f(edgeP.u.time, now * PACE[d.v.at]); gl.uniform3fv(edgeP.u.hue, hue);
+      gl.useProgram(edgeP.p); gl.uniformMatrix4fv(edgeP.u.VP, false, VP); gl.uniform2f(edgeP.u.res, W, H); gl.uniform1f(edgeP.u.w, 15 + 5 * d.here); gl.uniform1f(edgeP.u.time, beat * PACE[d.v.at]); gl.uniform3fv(edgeP.u.hue, hue);
       const edge = (a, b, k, x, y, n) => { gl.uniform3fv(edgeP.u.A, a); gl.uniform3fv(edgeP.u.B, b); gl.uniform1f(edgeP.u.a, k); gl.uniform1f(edgeP.u.b0, x); gl.uniform1f(edgeP.u.b1, y); gl.uniform1f(edgeP.u.run, n / 6); gl.drawArrays(gl.TRIANGLES, 0, 6); };
       [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]].forEach(([i, j], n) => edge(V[i], V[j], A * W8(i, j), o[i], o[j], n));
       q.forEach((p, i) => { const far = d.v.pts.find(x => x.s !== s && x.k === p.k); if (p.open > .02) edge(p.at, far.at, .5 * p.open * d.here, 1, .6, i); });      // the line to its mirror, through the center
@@ -110,14 +110,14 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
   for (const d of draws) d.v.pts.forEach((p, i) => {
     const grow = Math.max(d.here, p.s === 'w' ? d.far : 0); if (grow < .02) return;
-    const s = (.42 + .1 * (d.far > d.here ? 1 : 0)) * grow * (1 + .24 * p.open), M = face(...p.at, i), D = M.map((n, j) => j < 12 ? n * s : n);
+    const s = (.42 + .1 * d.far / (d.far + d.here + 1e-6)) * grow * ease(p.born = Math.min(1, (p.born || 0) + (p.coin ? dt / .7 : 0))) * (1 + .24 * p.open), M = face(...p.at, i), D = M.map((n, j) => j < 12 ? n * s : n);
     if (p.coin) K.draw(p.coin, VP, D, c.eye, p.s === 't' ? LINE : d.hue, { layers: d.far > d.here ? 1 : 5 });
     if (d.live) { const w = VP[3]*M[12] + VP[7]*M[13] + VP[11]*M[14] + VP[15], q = j => (VP[j]*M[12] + VP[4+j]*M[13] + VP[8+j]*M[14] + VP[12+j]) / w, x = (q(0) * .5 + .5) * canvas.clientWidth, y = (.5 - q(1) * .5) * canvas.clientHeight, dia = .74 * s / .31998 / w * canvas.clientHeight;
-      p.a.style.setProperty('--d', Math.max(48, dia) + 'px'); p.a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; const half = (p.wide ||= p.a.firstElementChild.offsetWidth) / 2 + 8, view = document.documentElement.clientWidth; p.a.style.setProperty('--x', (Math.max(0, half - x) - Math.max(0, x + half - view)) + 'px'); const f = Math.min(1, Math.max(0, (d.top - y - dia / 2 - (p.s === 't' ? 30 : 6)) / 40)); p.a.style.setProperty('--f', f); p.a.classList.toggle('under', f < .4); }
+      p.a.style.setProperty('--d', Math.max(48, dia) + 'px'); p.a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; const half = (p.wide ||= p.a.firstElementChild.offsetWidth) / 2 + 8, view = document.documentElement.clientWidth; p.a.style.setProperty('--x', (Math.max(0, half - x) - Math.max(0, x + half - view)) + 'px'); const f = Math.min(1, Math.max(0, (d.top - y - dia / 2 - (p.s === 't' ? 30 : 6)) / 40)); p.a.style.setProperty('--f', f * d.near); p.a.classList.toggle('under', f < .4); }
   });
   if (field.busy && performance.now() > lull) field.busy = false;
 };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); field.seen = null; root.classList.remove('stars'); });
-new ResizeObserver(() => { size(); for (const v of levels) for (const p of v.pts) p.wide = 0; field.kick(); }).observe(canvas); field.kick();
+new ResizeObserver(() => { stale = true; for (const v of levels) for (const p of v.pts) p.wide = 0; field.kick(); }).observe(canvas); field.kick();
 
 })();

@@ -26,7 +26,7 @@ document.getElementById('field').after(canvas); root.classList.add('portals');
 const SIZE = .58, LIFT = .04, TURN = Math.PI * 2 / 3, ease = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), touch = matchMedia('(hover:none)'), tall = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
 const levels = sets.map(el => ({ el, at: +el.dataset.at, links: [...el.querySelectorAll('a[data-k]')], text: [...el.parentElement.children].find(x => x !== el && !x.matches('.map')), coins: [], open: [0, 0, 0], want: -1, asked: false }));
 const src = new Set(); let W = 0, H = 0, dpr = 1, trip = null, lull = 0;
-const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.width = Math.round(canvas.clientWidth * dpr); H = canvas.height = Math.round(canvas.clientHeight * dpr); };
+let stale = true; const size = () => { stale = false; dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.width = Math.round(canvas.clientWidth * dpr); H = canvas.height = Math.round(canvas.clientHeight * dpr); };
 const still = () => document.querySelector('[data-motion]')?.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const dress = v => { if (v.asked) return; v.asked = true; v.links.forEach((a, k) => K.dress({ img: a.dataset.img, letter: a.dataset.letter, light: a.dataset.light === '1' }, 256).then(c => { v.coins[k] = c; field.kick(); })); };
 for (const v of levels) v.links.forEach((a, k) => {
@@ -41,7 +41,7 @@ function home() { trip = null; field.zoom = 0; field.busy = false; root.classLis
 addEventListener('pageshow', e => { if (e.persisted) home(); });
 
 field.seen = (c, dt) => {
-  if (!W) size();
+  if (stale) size();
   const VP = Float32Array.from(c.vp); for (let i = 0; i < 4; i++) { VP[i*4] += c.offX * VP[i*4+3]; VP[i*4+1] += c.offY * VP[i*4+3]; }
   gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (trip) { trip.t += dt; field.zoom = ease(trip.t / 1.5); }
@@ -79,5 +79,5 @@ field.seen = (c, dt) => {
   if (!trip && field.busy && performance.now() > lull) field.busy = false;
 };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); field.seen = null; root.classList.remove('portals'); if (trip) location.href = trip.href; });
-new ResizeObserver(() => { size(); field.kick(); }).observe(canvas); field.kick();
+new ResizeObserver(() => { stale = true; field.kick(); }).observe(canvas); field.kick();
 })();

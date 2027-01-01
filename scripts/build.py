@@ -6,7 +6,7 @@ data, sitemap, robots.txt, llms.txt) comes from the same data as the visible pag
 adding a project once updates all of it.   python3 scripts/build.py
 Preview copy with explicit file links:     python3 scripts/build.py --preview OUTDIR
 """
-import html, json, os, shutil, sys
+import hashlib, html, json, os, re, shutil, sys
 from datetime import date
 from pathlib import Path
 
@@ -223,6 +223,13 @@ IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their pet
 # The third measure, next to time and returns. assets/count.js shows it, once in a visit. It earns nothing, and it can be ignored.
 HELPED = '''<section class="band" data-helped data-cam="all" data-side="0" hidden><div class="wrap pane"><h2>Did this help you, or help you help someone?</h2><div class="row"><button type="button" class="btn" value="yes">Yes</button><button type="button" class="btn" value="no">Not really</button></div><p class="note" role="status">Answer only if you like. We count the answers, never who gave them.</p></div></section>
 '''
+# Every style sheet and script link carries a version made from the file's contents. Browsers keep files for ten minutes or more, and without this
+# a new page can run with an old script, which once left the stars undrawn. A script's version also covers the style sheet of the same name, which it may load.
+def versioned(doc):
+    def v(m):
+        name = m[2]; files = [ROOT / "assets" / name] + ([ROOT / "assets" / name.replace(".js", ".css")] if name.endswith(".js") else [])
+        return f'{m[1]}{name}?v={hashlib.sha256(b"".join(f.read_bytes() for f in files if f.exists())).hexdigest()[:8]}"'
+    return re.sub(r'((?:href|src)="(?:\.\./|/)*assets/)([a-z-]+\.(?:css|js))"', v, doc)
 def page(key, body, dim=1):
     if COUNT and key != "privacy":
         head, join, tail = body.rpartition('<section class="band join"')
@@ -238,6 +245,7 @@ def page(key, body, dim=1):
     count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
     css = "".join(f'\n<link rel="stylesheet" href="{up}assets/{x}">' for x in css.split() + ["merkaba.css", "inner.css", "stars.css"] * (key == "home" and "stars" in on))
+    if key == "home" and "stars" in on: css += "\n<script>document.documentElement.classList.add('hold');addEventListener('load',()=>document.documentElement.classList.remove('hold'))</script>"          # the plain word lists stay folded until the star is drawn, and open if it can't be
     if key in TP: css += "\n<script>try{if(sessionStorage.getItem('bloom'))document.documentElement.classList.add('bloom-in')}catch{}</script>"
     count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in ["grow.js"] * ("grow" in GENES["everywhere"]) + ["ripple.js"] * ("ripple" in GENES["everywhere"]) + ["senses.js"] * ("senses" in GENES["everywhere"]) + ["draw.js"] * ("draw" in GENES["everywhere"]) + js) + count
     doc = f'''<!DOCTYPE html>
@@ -270,6 +278,7 @@ def page(key, body, dim=1):
 <link rel="manifest" href="{up}site.webmanifest">
 <link rel="alternate" type="text/plain" href="{up}llms.txt" title="Guide for AI assistants">
 <link rel="preload" href="{up}assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{up}assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/site.css">{css}
 <script type="application/ld+json">{ld(key)}</script>
 </head>
@@ -285,7 +294,7 @@ def page(key, body, dim=1):
 </body>
 </html>
 '''
-    f = OUT / t["path"] / "index.html"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(doc)
+    f = OUT / t["path"] / "index.html"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(versioned(doc))
 
 # ---------- leaderboard pieces ----------
 def day(s, year=True): d = date.fromisoformat(s); return f"{d.day} {d:%B}" + (f" {d.year}" if year else "")
@@ -632,5 +641,5 @@ shutil.copy(ROOT / "src/link.js", OUT / "connectome/link.js")
 (OUT / f"{KEY}.txt").write_text(KEY)
 (OUT / "site.webmanifest").write_text(json.dumps({"name": "Ascension Technologies", "short_name": "Ascension", "start_url": "/", "display": "browser", "background_color": "#0c0812", "theme_color": "#0c0812", "icons": [{"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
 if not PREVIEW:
-    (OUT / "404.html").write_text(f'<!DOCTYPE html><html lang="{LANG}"><head><meta charset="utf-8"><title>Page not found | Ascension Technologies</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/site.css"></head><body data-page="404"><canvas id="field" aria-hidden="true"></canvas><main class="hero" data-cam="all"><div class="wrap"><div class="copy"><h1>This path isn’t here</h1><p class="lead">The page may have moved. Everything public starts from the home page.</p><div class="row"><a class="btn main" href="/">Go to the home page</a></div></div></div></main><script src="/assets/field.js" defer></script></body></html>\n')
+    (OUT / "404.html").write_text(versioned(f'<!DOCTYPE html><html lang="{LANG}"><head><meta charset="utf-8"><title>Page not found | Ascension Technologies</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/site.css"></head><body data-page="404"><canvas id="field" aria-hidden="true"></canvas><main class="hero" data-cam="all"><div class="wrap"><div class="copy"><h1>This path isn’t here</h1><p class="lead">The page may have moved. Everything public starts from the home page.</p><div class="row"><a class="btn main" href="/">Go to the home page</a></div></div></div></main><script src="/assets/field.js" defer></script></body></html>\n'))
 print("built", OUT)
