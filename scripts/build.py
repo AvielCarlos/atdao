@@ -221,7 +221,7 @@ CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
 EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css" + " route.css" * ("route" in GENES.get("home", [])), ["route.js"] * ("route" in GENES.get("home", [])) + ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js"] + (["inner.js", "merkaba.js", "stars.js"] if "stars" in GENES.get("home", []) else ["portal.js"]) + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
 # The third measure, next to time and returns. assets/count.js shows it, once in a visit. It earns nothing, and it can be ignored.
-HELPED = '''<section class="band" data-helped data-cam="all" data-side="0" hidden><div class="wrap pane"><h2>Did this help you, or help you help someone?</h2><div class="row"><button type="button" class="btn" value="yes">Yes</button><button type="button" class="btn" value="no">Not really</button></div><p class="note" role="status">Answer only if you like. We count the answers, never who gave them.</p></div></section>
+HELPED = '''<div class="wrap pane helped" data-helped hidden><h2>Did this help you, or help you help someone?</h2><div class="row"><button type="button" class="btn" value="yes">Yes</button><button type="button" class="btn" value="no">Not really</button></div><p class="note" role="status">Answer only if you like. We count the answers, never who gave them.</p></div>
 '''
 # Every style sheet and script link carries a version made from the file's contents. Browsers keep files for ten minutes or more, and without this
 # a new page can run with an old script, which once left the stars undrawn. A script's version also covers the style sheet of the same name, which it may load.
@@ -232,8 +232,8 @@ def versioned(doc):
     return re.sub(r'((?:href|src)="(?:\.\./|/)*assets/)([a-z-]+\.(?:css|js))"', v, doc)
 def page(key, body, dim=1):
     if COUNT and key != "privacy":
-        head, join, tail = body.rpartition('<section class="band join"')
-        body = head + HELPED + join + tail if join else body + "\n" + HELPED.strip()
+        head, join, tail = body.rpartition('<section class="band join"')   # it sits under the page's last invitation, so the page gains no section
+        body = head + join + (HELPED.strip() + '</section>').join(tail.rsplit('</section>', 1)) if join else body + '\n<section class="band" data-cam="all" data-side="0">' + HELPED.strip() + '</section>'
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
     t = T[key]; depth = t["path"].count("/"); up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
