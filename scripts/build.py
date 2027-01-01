@@ -116,7 +116,7 @@ FAQ = {
  ("Why not use Google’s search numbers?", "Google does not publish a free list of the most searched websites, and companies that estimate one do not let others republish it. Wikipedia’s counts are open to everyone, cover many countries and can be checked."),
  ("How often is it updated?", "Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates."),
  ("Why is my country missing or its list short?", "Wikimedia leaves out some countries to protect readers there, and hides small counts everywhere. A country needs at least three websites above that line to appear here."),
- ("What is left out?", "Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service."),
+ ("What is left out?", "Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service. A name without a link is a site that we don’t send people to, because it may not be safe to open."),
 ],
 "about": [
  ("Who founded Ascension Technologies?", "Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find."),
@@ -132,7 +132,7 @@ if GOOGLE:
      ("Where do the numbers come from?", "From Google Ads, which shares how often words are searched in each country. We get them through a data company called DataForSEO."),
      ("How often is it updated?", "We look for new numbers every week. Google publishes a new month about halfway through the next one. If new numbers can’t be fetched, the last good list stays up with its month."),
      ("Why is my country missing?", "Google does not share search numbers for every country, and a country needs at least ten websites with a count to appear here."),
-     ("What is left out?", "Adult, gambling and piracy sites. Apps and companies count only when they are known mainly as a website or online service. Names that are also ordinary words, such as Line or Threads, count only when the search makes the website clear, so they may sit lower than they should."),
+     ("What is left out?", "Adult, gambling and piracy sites. Apps and companies count only when they are known mainly as a website or online service. Names that are also ordinary words, such as Line or Threads, count only when the search makes the website clear, so they may sit lower than they should. A name without a link is a site that we don’t send people to, because it may not be safe to open."),
     ]
 for k, t in TP.items() if GOOGLE else ():
     FAQ[k] = [
@@ -330,19 +330,25 @@ def moved(k, old):
     if not TOP["before"]: return "<i></i>"
     return '<i class="new">New</i>' if old is None else f'<i class="rise">Up {old - k}</i>' if old > k else f'<i class="fall">Down {k - old}</i>' if old < k else "<i>Same</i>"
 tname = lambda x: TOP["sites"][x[0]][0]
+OUTWARD = json.loads((ROOT / "src/top-links.json").read_text())
+def tlink(i):
+    """A site's own address, or nothing for a site that we name but don't send people to."""
+    at = TOP["sites"][i][1]; host = at.split("/")[0]
+    return "" if host in OUTWARD["unlinked"] else f'https://{"www." * (host in OUTWARD["www"])}{at}{"" if "/" in at else "/"}'
+def tgo(i): return f'<b><a href="{e(tlink(i))}">{e(TOP["sites"][i][0])}</a></b>' if tlink(i) else f'<b>{e(TOP["sites"][i][0])}</b>'
 MOST, COUNTS = ("searched", "Google searches") if GOOGLE else ("looked-up", "Look-ups")
 SPAN = f"{date.fromisoformat(TOP['to']):%B %Y}" if GOOGLE else f'{day(TOP["from"], TOP["from"][:4] != TOP["to"][:4])} to {day(TOP["to"])}'
-def steps(rows, d): return "".join(f'<li value="{k}">{tlogo(x[0], d)}<b>{e(tname(x))}</b><span>{e(TOP["sites"][x[0]][1])}</span></li>' for k, x in enumerate(rows[:3], 1))
-def ranks(rows, d): return "".join(f'<li><em>{k}</em>{tlogo(i, d)}<div><b>{e(TOP["sites"][i][0])}</b><span>{e(TOP["sites"][i][2] or TOP["sites"][i][1])}</span></div><small>{n:,}</small>{moved(k, old)}</li>' for k, (i, n, old) in enumerate(rows[3:], 4))
+def steps(rows, d): return "".join(f'<li value="{k}">{tlogo(x[0], d)}{tgo(x[0])}<span>{e(TOP["sites"][x[0]][1])}</span></li>' for k, x in enumerate(rows[:3], 1))
+def ranks(rows, d): return "".join(f'<li><em>{k}</em>{tlogo(i, d)}<div>{tgo(i)}<span>{e(TOP["sites"][i][2] or TOP["sites"][i][1])}</span></div><small>{n:,}</small>{moved(k, old)}</li>' for k, (i, n, old) in enumerate(rows[3:], 4))
 def kinds(t):
     """The first three of every form inside a topic, such as music or film."""
     if "forms" not in t: return ""
     every = json.loads((ROOT / "src/top-catalog.json").read_text())["sites"]
     none = lambda f: f'<p class="note">{e(", ".join(every[q][0] for q in f["sites"][:-1]) + " and " + every[f["sites"][-1]][0])} belong here, but we have no usable numbers for them yet.</p>'
     top = lambda f: TOP["lists"].get(f"topic:{t['id']}:{f['name']}", [])
-    return f'''<section class="band" id="forms" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><h2>The first three of every kind</h2><div class="forms">{"".join(f'<div><h3>{e(f["name"])}</h3>' + (none(f) if not top(f) else "<ol>" + "".join(f'<li>{tlogo(i, 2)}<b>{e(TOP["sites"][i][0])}</b><small>{n:,}</small></li>' for i, n, _ in top(f)) + "</ol>") + "</div>" for f in t["forms"])}</div></div></section>'''
+    return f'''<section class="band" id="forms" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><h2>The first three of every kind</h2><div class="forms">{"".join(f'<div><h3>{e(f["name"])}</h3>' + (none(f) if not top(f) else "<ol>" + "".join(f'<li>{tlogo(i, 2)}{tgo(i)}<small>{n:,}</small></li>' for i, n, _ in top(f)) + "</ol>") + "</div>" for f in t["forms"])}</div></div></section>'''
 def topdata(keys, rows=None):
-    d = {"sites": {x[0]: TOP["sites"][x[0]] for x in rows}, "lists": {"here": rows}} if rows else {k: TOP[k] for k in keys} | {"lists": {c: v for c, v in TOP["lists"].items() if c[:6] != "topic:"}}
+    d = {"sites": {x[0]: TOP["sites"][x[0]] for x in rows}, "lists": {"here": rows}} if rows else {k: TOP[k] for k in keys} | {"to": {i: tlink(i) for i in TOP["sites"] if tlink(i)}, "lists": {c: v for c, v in TOP["lists"].items() if c[:6] != "topic:"}}
     return f'<script type="application/json" id="top-data">{json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>'
 
 # ---------- home ----------
