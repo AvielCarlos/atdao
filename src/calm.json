@@ -1,0 +1,6 @@
+{
+ "note": "How much may show at once on the home page before anyone reaches for more. tests/test_quiet.py checks it. A new piece goes behind a touch, a hover or a 'Go deeper', or replaces something. Words and controls inside closed details don't count.",
+ "level": { "words": 52, "controls": 5 },
+ "hero": { "words": 40, "controls": 1 },
+ "sections": 14
+}
