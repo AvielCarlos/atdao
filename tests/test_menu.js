@@ -1,6 +1,6 @@
 /* The open menu covers the whole screen through every ripple, and takes its own taps. On Avi's phone each ripple moved the button and squeezed the sheet into the button's width (2027-01-01).
    Needs Playwright: NODE_PATH=$(npm root -g) node tests/test_menu.js */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+const { chromium } = require('./walk_in'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
 let bad = 0; const ok = (on, what) => { if (!on) bad++; console.log(on ? 'ok  ' : 'FAIL', what); };

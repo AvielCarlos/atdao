@@ -1,6 +1,6 @@
 // Nothing on the home page may flash. Steps the page's clock by hand, looks at every frame, and fails when any part of the screen
 // jumps in light and comes straight back. Needs Playwright: node tests/test_calm.js (about 40 seconds)
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const { chromium } = require('./walk_in'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const R = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 (async () => {
   const srv = http.createServer((q, s) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); s.end(b); }); }).listen(0);

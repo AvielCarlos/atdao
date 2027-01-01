@@ -31,7 +31,7 @@ function turn(i, auto) { if (opening >= 0) return; tries++; [i, i + 1].forEach((
 label();
 const say = t => { riddle.classList.add('turn'); setTimeout(() => { riddle.textContent = t; riddle.classList.remove('turn'); place(); tick(); }, calm.matches ? 0 : 350); };
 /* help grows with time, until nobody can stay stuck */
-const HINTS = [[24, () => say('Each one has a single gold corner.')], [48, () => { say('The light is behind the year. Let every gold corner face it.'); skip.classList.add('on'); }], [75, () => { say('Turning one turns the next one too. Start at the upper left and go around.'); nudge = true; }], [105, () => { line.hidden = false; place(); }]]; let nudge = false;
+const HINTS = [[8, () => skip.classList.add('on')], [24, () => say('Each one has a single gold corner.')], [48, () => { say('The light is behind the year. Let every gold corner face it.'); }], [75, () => { say('Turning one turns the next one too. Start at the upper left and go around.'); nudge = true; }], [105, () => { line.hidden = false; place(); }]]; let nudge = false;
 const clockHints = setInterval(() => { if (finished) return clearInterval(clockHints); if (document.hidden || opening >= 0) return; since++; if (HINTS[said] && since >= HINTS[said][0]) HINTS[said++][1](); }, 1000);
 line.addEventListener('click', async () => { line.disabled = true; for (let i = 0; i < N; i++) while (stones[i].k && !finished) { turn(i); await new Promise(r => setTimeout(r, calm.matches ? 60 : 330)); } });
 skip.addEventListener('click', () => { if (opening < 0) { opening = 0; how = 'skip'; begin(); } }); let how = 'solved';
