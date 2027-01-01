@@ -9,7 +9,7 @@ Our own sign-up forms and the service that keeps what people write. No outside f
 | `relics` | relics.atdao.org, “Be first to know” |
 | `newsletter` | links.atdao.org, “The Mission Newsletter” |
 
-- `worker.js`: the service, with its `lists.js` (each list, its site, its questions and the sentence people agree to). `schema.sql`: everything it keeps. `wrangler.jsonc`: its settings.
+- `worker.js`: the service, with its `lists.js` (each list, its site, its questions and the sentence people agree to). `schema.js`: everything it keeps. `wrangler.jsonc`: its settings.
 - `join.js`: the script behind each form. Every site has its own copy, so copy it there after a change.
 - Test: `node tests/test_forms.mjs` (Node 22.5 or newer).
 
@@ -21,7 +21,7 @@ Our own sign-up forms and the service that keeps what people write. No outside f
 - Someone who writes to us to leave: `DELETE FROM person WHERE email = '…';`
 
 ## Setting it up (each step needs the owner’s yes)
-1. In the Cloudflare account, create a D1 database named `atdao-forms` and run `schema.sql` in its console, one statement at a time.
+1. In the Cloudflare account, create a D1 database named `atdao-forms` and run `schema.js` in its console, one statement at a time.
 2. Put its id in `wrangler.jsonc`. Paste `bundle.js` into a new Worker named `atdao-forms`, or run `npx wrangler deploy`. After a change, make the bundle again: `npx esbuild worker.js --bundle --format=esm --charset=utf8 --minify-whitespace`.
 3. Bind the database as `DB`, turn request logs off and add the daily trigger from `wrangler.jsonc`. There is no secret to set.
 4. Open `/leave` on its address: it should answer “You are not on this list”.
