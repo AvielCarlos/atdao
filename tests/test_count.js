@@ -12,7 +12,7 @@ require('child_process').execFileSync('python3', [path.join(__dirname, '../scrip
     if (!opt.asVisitor) await c.addInitScript(() => { self.COUNT_TEST = true; });
     if (opt.gpc) await c.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
     const p = await c.newPage(); await p.clock.install({ time: new Date('2027-01-05T10:00:00-08:00') });
-    const use = async s => { for (let i = 0; i < s; i += 10) { await p.mouse.move(i % 99, 9); await p.clock.runFor(10000); } };
+    const use = async s => { for (let i = 0; i < s; i += 10) { await p.mouse.move(i % 99, 9); await p.clock.runFor(10000); } await new Promise(r => setTimeout(r, 150)); };      // the last request needs a moment to arrive on a busy machine
     const names = () => sent.filter(x => x.e === 'true').map(x => x.p.replace('atdao ', ''));
     return { c, p, sent, use, names };
   };
