@@ -8,7 +8,8 @@
   "scripts_may_name": [
     "aventi.app",
     "www.w3.org",
-    "goatcounter.com"
+    "goatcounter.com",
+    "api.resend.com"
   ],
   "trusted_action_owners": [
     "actions",
