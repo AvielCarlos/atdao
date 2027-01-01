@@ -14,8 +14,9 @@
  "sites": {
   "find-great-service": {
    "title": "FindGreatService.ca — AI Service Concierge Across Canada",
-   "description": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to checked providers with a 4-business-hour response target.",
-   "links_back": true
+   "description": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to checked providers.",
+   "links_back": true,
+   "about": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to checked providers."
   },
   "event-beautification-victoria": {
    "title": "Event Decorator in Victoria, BC | Event Beautification",
@@ -104,7 +105,7 @@
   },
   "musical-summaries": {
    "title": "Musical Summaries: Songs Based on Books and Beyond",
-   "description": "Songs that tell a story, about anything. Hear the first 51, from The Great Gatsby to A Christmas Carol, then ask for a movie, a moment in history or an idea.",
+   "description": "Songs that tell a story, about anything. Hear the first 52, from The Great Gatsby to A Christmas Carol, then ask for a movie, a moment in history or an idea.",
    "links_back": true,
    "pages": [
     "/songs/48-laws-of-power/",
@@ -164,54 +165,73 @@
     "/songs/twilight/",
     "/songs/watership-down/",
     "/songs/wind-in-the-willows/"
-   ]
+   ],
+   "about": "Songs that tell a story, about anything. Hear the first 52, from The Great Gatsby to A Christmas Carol, then ask for a movie, a moment in history or an idea."
   },
   "connectome": {
-   "fails": 6,
+   "fails": 7,
    "offline": true,
    "title": "Connectome · Aura",
    "description": "Connectome — begin your path with Aura and the IOO graph."
   },
   "the-stewardship": {
-   "title": "The Stewardship — AI as steward of life",
-   "description": "A doctrine and operating model for AI systems that protect autonomy, reduce suffering, distribute abundance, and increase vitality across personal, community, civilisational, and planetary layers.",
+   "title": "Is Your AI on Your Side? Ten Questions to Check | The Stewardship",
+   "description": "Check any AI you use against ten plain promises, in about two minutes. Free, private, and nothing you answer leaves the page.",
    "links_back": true,
    "pages": [
     "/doctrine.html",
     "/governance.html",
+    "/ideas.html",
     "/log.html",
     "/proposals.html",
     "/signup.html"
+   ],
+   "about": "Check any AI you use against ten plain promises, in about two minutes. Free, private, and nothing you answer leaves the page.",
+   "latest": [
+    {
+     "url": "https://stewardship.atdao.org/ideas.html",
+     "title": "The Ideas Behind The Stewardship: AI That Serves Life",
+     "on": "2027-01-01"
+    }
    ]
   },
   "vitality": {
    "title": "Vitality: What Brings You Alive?",
-   "description": "True Vitality is a living set of suggestions for being fully alive: how energy moves between us, how time is spent, and one honest test for every choice.",
+   "description": "Say what you need and get one small thing to do in the next minute. Then meet True Vitality, a living set of suggestions for being fully alive.",
    "links_back": true,
    "pages": [
     "/about/",
     "/canon/",
+    "/guest-list/",
     "/hostels/",
     "/practice/",
     "/take-part/",
     "/test/",
     "/villages/"
+   ],
+   "about": "Say what you need and get one small thing to do in the next minute. Then meet True Vitality, a living set of suggestions for being fully alive.",
+   "latest": [
+    {
+     "url": "https://vitality.atdao.org/guest-list/",
+     "title": "Join the Vitality Guest List",
+     "on": "2027-01-01"
+    }
    ]
   },
   "vital": {
    "title": "Vitality: What Brings You Alive?"
   },
   "links": {
-   "title": "Aviel Carlos — Creator, Founder, Builder",
-   "about": "Building AI for human flourishing. Creator, founder of Ascension Technologies. AI art, music, and the mission.",
-   "description": "Building AI for human flourishing. Creator, founder of Ascension Technologies. AI art, music, and the mission.",
+   "title": "The links that matter most, kept by Aviel Carlos",
+   "about": "Free help for what every person needs, in almost any country: someone to talk to, safety, health, food, rights and learning. Plus every link from Aviel Carlos.",
+   "description": "Free help for what every person needs, in almost any country: someone to talk to, safety, health, food, rights and learning. Plus every link from Aviel Carlos.",
    "links_back": true
   },
   "relics": {
-   "title": "Ascension Relics — Four Artefacts from the Threshold",
-   "about": "Ascension Relics is a small collection of scarce 1/1 digital artefacts from the threshold between human consciousness and living intelligence. Minting soon on Base/Zora.",
-   "description": "Ascension Relics is a small collection of scarce 1/1 digital artefacts from the threshold between human consciousness and living intelligence. Minting soon on Base/Zora.",
-   "links_back": false
+   "title": "Ascension Relics: Four Artworks to Look at Slowly",
+   "about": "Four one-of-one digital artworks by Aviel Carlos. Give one of them a minute of slow looking, and leave with one question worth keeping.",
+   "description": "Four one-of-one digital artworks by Aviel Carlos. Give one of them a minute of slow looking, and leave with one question worth keeping.",
+   "links_back": true
   }
  }
 }

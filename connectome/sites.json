@@ -17,7 +17,7 @@
    "url": "https://service.atdao.org",
    "now": "FindGreatService.ca — AI Service Concierge Across Canada",
    "offline": false,
-   "about": "",
+   "about": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to checked providers.",
    "latest": []
   },
   {
@@ -57,7 +57,7 @@
    "url": "https://musicalsummaries.com/",
    "now": "Musical Summaries: Songs Based on Books and Beyond",
    "offline": false,
-   "about": "",
+   "about": "Songs that tell a story, about anything. Hear the first 52, from The Great Gatsby to A Christmas Carol, then ask for a movie, a moment in history or an idea.",
    "latest": []
   },
   {
@@ -75,10 +75,16 @@
    "name": "The Stewardship",
    "kind": "Doctrine for AI that serves life",
    "url": "https://stewardship.atdao.org/",
-   "now": "The Stewardship — AI as steward of life",
+   "now": "Is Your AI on Your Side? Ten Questions to Check | The Stewardship",
    "offline": false,
-   "about": "",
-   "latest": []
+   "about": "Check any AI you use against ten plain promises, in about two minutes. Free, private, and nothing you answer leaves the page.",
+   "latest": [
+    {
+     "title": "The Ideas Behind The Stewardship: AI That Serves Life",
+     "url": "https://stewardship.atdao.org/ideas.html",
+     "on": "2027-01-01"
+    }
+   ]
   },
   {
    "id": "vitality",
@@ -87,8 +93,14 @@
    "url": "https://vitality.atdao.org/",
    "now": "Vitality: What Brings You Alive?",
    "offline": false,
-   "about": "",
-   "latest": []
+   "about": "Say what you need and get one small thing to do in the next minute. Then meet True Vitality, a living set of suggestions for being fully alive.",
+   "latest": [
+    {
+     "title": "Join the Vitality Guest List",
+     "url": "https://vitality.atdao.org/guest-list/",
+     "on": "2027-01-01"
+    }
+   ]
   }
  ]
 }

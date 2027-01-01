@@ -1,5 +1,5 @@
 {
- "note": "The traits that decide how the site moves. 1 is the strength it was built with. Each monthly round may move one trait to its next value, by about a quarter, inside the limits, and keep it only if it did people good. 'now' is live; 'next' waits in line. Anyone can feel a candidate on their own screen before it is live by adding ?physics=ripple:1.25 to a page's address. A visitor who asks for less motion gets none of it.",
+ "note": "The traits that decide how the site moves and how its light looks. 1 is the strength it was built with. Each monthly round may move one trait to its next value, by about a quarter, inside the limits, and keep it only if it did people good. 'now' is live; 'next' waits in line. Anyone can feel a candidate on their own screen before it is live by adding ?physics=ripple:1.25 to a page's address. A visitor who asks for less motion gets none of it.",
  "traits": {
   "ripple": {
    "now": 1,
@@ -35,6 +35,48 @@
    "low": 0.6,
    "high": 1.8,
    "what": "How long a drawn line takes to fold into the heart."
+  },
+  "glow": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.5,
+   "high": 1.5,
+   "what": "How far light spills softly from the bright lines."
+  },
+  "mist": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.4,
+   "high": 1.6,
+   "what": "How much of the colored mist behind the figure catches the light."
+  },
+  "skin": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.3,
+   "high": 1.6,
+   "what": "How strongly the glass petals split light into neighboring colors."
+  },
+  "give": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.6,
+   "high": 1.4,
+   "what": "How much of its light the center gives away. What it gives up is exactly what arrives."
+  },
+  "balance": {
+   "now": 1,
+   "next": 0.75,
+   "low": 0,
+   "high": 1.2,
+   "what": "How deeply two halves trade light as they rest. Together they never change."
+  },
+  "align": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.6,
+   "high": 1.7,
+   "what": "How long it takes for every line to agree once something is finished. It always arrives."
   }
  }
 }

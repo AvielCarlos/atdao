@@ -57,7 +57,7 @@ fam = json.loads((R / "connectome/sites.json").read_text())["sites"]
 ok([s["id"] for s in fam] == ["atdao"] + [p["id"] for p in P] + ["vitality"], "connectome/sites.json: wrong sites")
 ok(all(s["url"].startswith("https://") and s["name"] for s in fam), "connectome/sites.json: bad entry")
 ok((R / "connectome/link.js").read_text() == (R / "src/link.js").read_text(), "connectome/link.js: run scripts/build.py")
-site = json.loads((R / "src/measure.json").read_text())["site"]
+site = json.loads((R / "src/measure.json").read_text())["to"]
 for key, t in T.items():
     s = (R / t["path"] / "index.html").read_text()
     ok(("assets/count.js" in s) == bool(site), f"{key}: counting script does not match src/measure.json")
@@ -65,4 +65,8 @@ for key, t in T.items():
 ok(("does not count visits" in (R / "privacy/index.html").read_text()) != bool(site), "privacy page does not match src/measure.json")
 key = (R / "src/indexnow.txt").read_text().strip()
 ok((R / f"{key}.txt").read_text().strip() == key, "IndexNow key file")
+# on a Mac's graphics chip a power of a number just below 0 is not a number, and the glow spreads it into a black block
+for f in (Path(__file__).parent.parent / "assets").glob("*.js"):
+    hit = re.search(r"pow\((\.5\+\.5\*|1\.-)[^`]{0,40}", f.read_text())
+    ok(not hit, f"{f.name}: guard the base with max(0.,…): {hit and hit[0]}")
 print("\n".join(bad) or f"ok: {len(T)} pages, {len(P)} projects"); sys.exit(bool(bad))
