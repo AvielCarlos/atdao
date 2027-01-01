@@ -21,7 +21,9 @@ One visit reports:
 - `nth`: 0 the first time in 28 days, then 1, 2, 3 for each later day that browser comes back. The dates stay in the browser.
 - `freedom`, `peace`, `pleasure`: yes or no.
 
-During a test, a browser keeps the version it first saw.
+A counter that can only count names, like atdao.org's, sends how many visits reached each number of seconds. `tally` in `mind.js` turns those into the same totals. Time then reads a little low, equally for both versions.
+
+During a test, a browser keeps the version it first saw, and `session` and `nth` carry that version too, not only `time`. Otherwise length of session and returns can't be compared.
 
 ## What is never moved, copied or tested
 Front pages, forms, payments, prices, consent or legal wording, and contact details. Pages marked confidential, not for publication or `noindex` are not even linked. `look` in `body.mjs` finds these by reading the page, and holds back when in doubt.

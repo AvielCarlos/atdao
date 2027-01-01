@@ -22,7 +22,7 @@ for (const act of ['link', 'copy', 'move', 'test']) { assert.equal(Mind.may(w, a
 const all = { ...w, may: { link: 'self', copy: 'self', move: 'self', test: 'self' } }; assert.equal(Mind.may(all, 'move', C.pay, 'a', 'b'), 'never', 'no setting opens a pinned page');
 
 // people, seconds on the page, returns per person, then the shares for freedom, peace and pleasure
-const n = (p, sec, back, f = .4, c = .8, j = .3) => ({ people: p, visits: p, time: p * sec, time2: p * 2 * sec ** 2, session: p * 2 * sec, session2: p * 8 * sec ** 2, back: p * back, back2: p * back * 2, freedom: p * f, peace: p * c, pleasure: p * j });
+const n = (p, sec, back, f = .4, c = .8, j = .3) => ({ people: p, visits: p, time: p * sec, time2: p * 2 * sec ** 2, sessions: p, session: p * 2 * sec, session2: p * 8 * sec ** 2, back: p * back, back2: p * back * 2, freedom: p * f, peace: p * c, pleasure: p * j });
 const t = (a, b, need = 200) => ({ a, b, start: 0, need }), says = (a, b, d = 28, need) => Mind.judge(t(a, b, need), d).verdict;
 assert.equal(says(n(50, 30, .2), n(50, 90, .6)), 'wait', 'too few people');
 assert.equal(says(n(600, 40, .3), n(600, 60, .5), 10), 'wait', 'too soon');
@@ -35,6 +35,15 @@ assert.equal(says(n(600, 40, .3), n(600, 90, .6, .38, .78, .28)), 'unclear', 'ma
 assert.equal(says(n(90, 40, .3), n(90, 42, .3), 90), 'unclear');
 const log = [[0, 30], [1, 50], [2, 40], [0, 9e9]].reduce((s, [nth, time]) => { const r = Mind.record({ nth, time }); for (const k in s) s[k] += r[k]; return s; }, Mind.none());
 assert.deepEqual([log.people, log.visits, log.back, log.back2, log.time], [2, 4, 2, 4, 720], 'one person came back twice, one never, and a tab left open counts ten minutes at most');
+{ // the same visits, told whole or only as steps, come to the same totals
+  const whole = Mind.none(), part = { visits: 0, sessions: 0, time: {}, session: {}, nth: {}, freedom: 0, peace: 0, pleasure: 0 }, up = (o, k) => o[k] = (o[k] || 0) + 1;
+  for (const [nth, time, session, freedom] of [[0, 0, 10, 0], [0, 30, 300, 1], [1, 600, 1800, 1], [2, 120, 120, 0], [0, 10, 60, 1]]) {
+    const r = Mind.record({ nth, time, session, freedom, peace: time >= 10 }); for (const k in whole) whole[k] += r[k];
+    part.visits++; part.sessions++; up(part.nth, nth); part.freedom += freedom; part.peace += +(time >= 10); part.pleasure += +(nth > 0);
+    for (const s of [10, 30, 60, 120, 300, 600]) if (time >= s) up(part.time, s); for (const s of [10, 30, 60, 120, 300, 600, 1200, 1800]) if (session >= s) up(part.session, s);
+  }
+  assert.deepEqual(Mind.tally(part), whole); assert.equal(Mind.tally({ visits: 5, time: { 10: 50, 9999: 9 } }).time, 50, 'more people than visits is not possible');
+}
 assert.equal(Mind.record({ time: 'x', session: -5, nth: NaN }).time, 0, 'nonsense counts as nothing');
 
 const q = Mind.propose(w, { act: 'move', cell: 'x', to: 'b', why: 'test' }); assert.equal(C.x.home, 'a', 'asking changes nothing');

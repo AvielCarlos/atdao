@@ -14,19 +14,32 @@ const RULES = {
   may: { link: 'ask', test: 'ask', copy: 'ask', move: 'ask', putBack: 'self' }   // 'self' only once the owner has said so
 };
 const GOALS = ['freedom', 'peace', 'pleasure'];
-const none = () => ({ people: 0, visits: 0, time: 0, time2: 0, session: 0, session2: 0, back: 0, back2: 0, freedom: 0, peace: 0, pleasure: 0 });
+const none = () => ({ people: 0, visits: 0, time: 0, time2: 0, sessions: 0, session: 0, session2: 0, back: 0, back2: 0, freedom: 0, peace: 0, pleasure: 0 });
 const add = (a, b) => { for (const k in none()) a[k] += b[k]; return a; };
 /* What one visit reports. nth is 0 the first time in 28 days, then 1, 2, 3 for each later day that browser comes back.
    Counting 2 x nth - 1 each time keeps the spread of returns per person exact without knowing who anyone is. */
 const num = (x, top) => Math.max(0, Math.min(top, +x || 0));
 function record(v) {
   const t = num(v.time, RULES.pageCap), s = Math.max(t, num(v.session, RULES.sessionCap)), n = Math.floor(num(v.nth, 27));
-  return { people: +(n === 0), visits: 1, time: t, time2: t * t, session: s, session2: s * s, back: +(n > 0), back2: n && 2 * n - 1, freedom: +!!v.freedom, peace: +!!v.peace, pleasure: +!!(v.pleasure || n) };
+  return { people: +(n === 0), visits: 1, time: t, time2: t * t, sessions: 1, session: s, session2: s * s, back: +(n > 0), back2: n && 2 * n - 1, freedom: +!!v.freedom, peace: +!!v.peace, pleasure: +!!(v.pleasure || n) };
+}
+
+/* The same totals from a counter that can only count names, such as atdao.org's. time and session say how many reached each step,
+   { 10: 90, 30: 60 }, and a visit is taken to have lasted as long as the last step it reached. nth says how many came for the 1st, 2nd ... time,
+   { 0: 70, 1: 20 }. Visits, sessions and people are counted apart, because some browsers send only part of this. */
+function tally({ visits = 0, time = {}, sessions = 0, session = {}, nth = {}, freedom = 0, peace = 0, pleasure = 0 }) {
+  const c = none(), most = (x, n) => num(x, n); c.visits = num(visits, Infinity); c.sessions = num(sessions, Infinity);
+  for (const [k, steps, n, cap] of [['time', time, c.visits, RULES.pageCap], ['session', session, c.sessions, RULES.sessionCap]]) {
+    let was = 0, left = n; for (const s of Object.keys(steps).map(Number).filter(s => s > 0 && s <= cap).sort((a, b) => a - b)) { left = most(steps[s], left); c[k] += (s - was) * left; c[k + '2'] += (s * s - was * was) * left; was = s; }
+  }
+  for (const k in nth) { const n = Math.floor(num(k, 27)), x = num(nth[k], Infinity); if (n) { c.back += x; c.back2 += (2 * n - 1) * x; } else c.people += x; }
+  c.freedom = most(freedom, c.visits); c.peace = most(peace, c.visits); c.pleasure = most(pleasure, c.visits);
+  return c;
 }
 
 /* The main score, what Avi asked every site to grow: time enjoyed on the page, length of the whole session, and how many times
    people come back. Time and returns weigh the same: √(time x session) x returns per person. */
-const START = { time: [30, 900, 'visits'], session: [60, 3600, 'visits'], back: [.2, .3, 'people'] };   // two pretend visits, so a page nobody has seen yet has a score
+const START = { time: [30, 900, 'visits'], session: [60, 3600, 'sessions'], back: [.2, .3, 'people'] };   // two pretend visits, so a page nobody has seen yet has a score
 function mean(c, k) {
   const [m0, v0, of] = START[k], n = c[of] + 2, m = (c[k] + 2 * m0) / n, sq = (c[k + '2'] + 2 * (v0 + m0 * m0)) / n;
   return { m, v: Math.max(0, sq - m * m) / (n * m * m) };                                   // v: how unsure the average is, as a share of itself
@@ -237,6 +250,6 @@ function breed(w, rnd = Math.random) {
 }
 const paths = (w, id) => out(w, id).map(k => ({ to: k.split('>')[1], w: w.links[k].w })).sort((a, b) => b.w - a.w);
 
-const api = { RULES, world, visit, day, breed, answer, undo, propose, act, may, gate, score, good, mean, record, share, compare, judge, peopleNeeded, paths, totals, none };
+const api = { RULES, world, visit, day, breed, answer, undo, propose, act, may, gate, score, good, mean, record, tally, share, compare, judge, peopleNeeded, paths, totals, none };
 if (typeof module === 'object' && module.exports) module.exports = api; else root.Mind = api;
 })(typeof self === 'object' ? self : globalThis);
