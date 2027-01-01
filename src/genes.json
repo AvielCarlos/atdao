@@ -1,11 +1,5 @@
 {
- "note": "Traits of the living figure, by page, so one can be switched off for a round of evolution. mind: one body of light that changes form with each level. time: scrolling moves time forward and back. touch: the body parts under a finger and mends. time and touch need mind. ripple: a touch crosses the whole page and leaves threads in a growing web.",
- "everywhere": [
-  "ripple"
- ],
- "home": [
-  "mind",
-  "time",
-  "touch"
- ]
+ "note": "Traits of the living figure, by page, so one can be switched off for a round of evolution. mind: one body of light that changes form with each level. time: scrolling moves time forward and back. touch: the body parts under a finger and mends. time and touch need mind. ripple: a touch crosses the whole page and leaves threads in a growing web. story: seven hidden sparks that tell one story, by assets/story.js.",
+ "everywhere": ["ripple"],
+ "home": ["mind", "time", "touch", "story"]
 }
