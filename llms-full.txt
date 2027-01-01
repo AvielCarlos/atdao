@@ -20,6 +20,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Aviel Carlos Andromeda, Founder of Ascension Technologies](https://atdao.org/about/): Aviel Carlos Andromeda founded Ascension Technologies in Victoria, BC, and makes Aventi, Connectome and Musical Summaries. Read the mission and the story.
 - [Aviel Carlos: All Links, Music and Projects](https://atdao.org/links/): Every public link from Aviel Carlos in one place: Aventi, Connectome, Musical Summaries, Rapavi and Tasoavi on Spotify, and where to follow along.
 - [7 Chakra Shapes, Petals and Geometry: Interactive 3D Chart](https://atdao.org/chakras/): See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern.
+- [Privacy: What atdao.org Counts and What It Never Does](https://atdao.org/privacy/): What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies.
 
 ## Sister site
 - [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy beneath these projects, and the hostels and villages planned from it.
@@ -179,6 +180,15 @@ No. Traditions differ, and older texts and Tibetan Buddhist sources list other n
 
 ### Are chakras scientifically proven?
 Chakras come from yoga and tantra, where they are a map for meditation. They are not organs that medicine can measure, and nothing on this page is medical advice.
+
+### Does atdao.org use cookies?
+No.
+
+### Can you tell who I am?
+No. We see totals, such as how many visits lasted a minute. We can’t see a list of people or follow one person around.
+
+### Is this true of the other projects too?
+This page is about atdao.org only. Each project has its own site and its own way of working.
 
 ### Who is Aviel Carlos?
 Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries.

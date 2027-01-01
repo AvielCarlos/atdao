@@ -66,5 +66,14 @@
   ],
   "title": "7 Chakra Shapes, Petals and Geometry: Interactive 3D Chart",
   "description": "See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern."
+ },
+ "privacy": {
+  "path": "privacy/",
+  "search": "atdao privacy",
+  "variants": [
+   "ascension technologies privacy"
+  ],
+  "title": "Privacy: What atdao.org Counts and What It Never Does",
+  "description": "What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies."
  }
 }

@@ -45,6 +45,12 @@ fam = json.loads((R / "connectome/sites.json").read_text())["sites"]
 ok([s["id"] for s in fam] == ["atdao"] + [p["id"] for p in P] + ["vitality"], "connectome/sites.json: wrong sites")
 ok(all(s["url"].startswith("https://") and s["name"] for s in fam), "connectome/sites.json: bad entry")
 ok((R / "connectome/link.js").read_text() == (R / "src/link.js").read_text(), "connectome/link.js: run scripts/build.py")
+site = json.loads((R / "src/measure.json").read_text())["site"]
+for key, t in T.items():
+    s = (R / t["path"] / "index.html").read_text()
+    ok(("assets/count.js" in s) == bool(site), f"{key}: counting script does not match src/measure.json")
+    ok('privacy/"' in s or key == "privacy", f"{key}: no link to the privacy page")
+ok(("does not count visits" in (R / "privacy/index.html").read_text()) != bool(site), "privacy page does not match src/measure.json")
 key = (R / "src/indexnow.txt").read_text().strip()
 ok((R / f"{key}.txt").read_text().strip() == key, "IndexNow key file")
 print("\n".join(bad) or f"ok: {len(T)} pages, {len(P)} projects"); sys.exit(bool(bad))

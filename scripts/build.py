@@ -29,6 +29,7 @@ SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to
 HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load while their server is down
 ALL_OPEN = "" if any(SEEN.get(p["id"], {}).get("offline") for p in P) else " All seven are open to you today."
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
+COUNT = json.loads((ROOT / "src/measure.json").read_text())["site"]   # empty means no counting at all
 TODAY = date.today().isoformat()
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
 GITHUB = "https://github.com/AvielCarlos"
@@ -69,6 +70,14 @@ FAQ = {
  ("Were there always seven chakras?", "No. Traditions differ, and older texts and Tibetan Buddhist sources list other numbers. The familiar set is six chakras plus the crown above them."),
  ("Are chakras scientifically proven?", "Chakras come from yoga and tantra, where they are a map for meditation. They are not organs that medicine can measure, and nothing on this page is medical advice."),
 ],
+"privacy": [
+ ("Does atdao.org use cookies?", "No."),
+ ("Can you tell who I am?", "No. We see totals, such as how many visits lasted a minute. We can’t see a list of people or follow one person around."),
+ ("Is this true of the other projects too?", "This page is about atdao.org only. Each project has its own site and its own way of working."),
+] if COUNT else [
+ ("Does atdao.org use cookies?", "No."),
+ ("Does atdao.org count visits?", "No."),
+],
 "links": [
  ("Who is Aviel Carlos?", "Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries."),
  ("Is this the same as the Linktree?", "It covers the main public links from Aviel’s Linktree, grouped with the rest of the Ascension Technologies projects. The Linktree itself is linked under Follow Aviel."),
@@ -100,7 +109,7 @@ def footer(depth):
 <div><h3>Projects</h3><ul>{proj}</ul></div>
 <div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li></ul></div>
 <div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{LINKS["linktree"]}">Linktree</a></li></ul></div>
-</div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
+</div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><a href="{href(depth, "privacy/")}">Privacy</a><button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
 
 def faq_html(key):
     return "".join(f'<details class="q"{" open" if i == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(FAQ[key]))
@@ -147,6 +156,7 @@ def page(key, body, dim=1):
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
     t = T[key]; depth = 1 if t["path"] else 0; up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors scroll up the spine to meet seven public projects, then see them from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
+    count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT and not PREVIEW else ""
     doc = f'''<!DOCTYPE html>
 <html lang="{LANG}">
 <head>
@@ -188,7 +198,7 @@ def page(key, body, dim=1):
 </main>
 {footer(depth)}
 <script src="{up}assets/field.js" defer></script>
-<script src="{up}assets/site.js" defer></script>
+<script src="{up}assets/site.js" defer></script>{count}
 </body>
 </html>
 '''
@@ -292,6 +302,23 @@ page("about", f'''<section class="sub hero" data-cam="6" data-side=".45"><div cl
 <p>You can reach Aviel through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p></div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Quick answers</h2><div>{faq_html("about")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>See what is open today</h2><div class="row"><a class="btn main" href="{href(1, "", "#projects")}">See all seven projects</a></div></div></section>''')
+
+# ---------- privacy ----------
+counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">
+<p>We want this site to be worth your time and worth coming back to, so we count three things:</p>
+<ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li></ul>
+<p>We also count page views, the site that sent you, and whether a visit led on to one of the projects. We don’t record which link you chose.</p></div></div></section>
+<section class="band" id="kept" data-cam="5" data-side="0"><div class="wrap pane"><h2>Where it is kept</h2><div class="grid">
+<div><h3>In your browser</h3><p>The days you visited in the last 28, and the length of your current visit. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
+<div><h3>At GoatCounter</h3><p>The totals are kept by <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, a counting service with no ads. It also totals browser types, languages and countries. It uses your internet address to avoid counting you twice, holds the match in memory for up to 8 hours and does not store the address.</p></div>
+<div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div></div></div></section>
+<section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
+<p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>
+<p>If your device is set to a European time zone, nothing is kept in your browser. We only count time on each page.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
+page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>We count visits, never people</h1>
+<p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
+{counted}
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p></div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):
