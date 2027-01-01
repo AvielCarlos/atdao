@@ -280,6 +280,7 @@ def page(key, body, dim=1):
 <link rel="preload" href="{up}assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/site.css">{css}
+<link rel="stylesheet" href="{up}assets/look.css">
 <script type="application/ld+json">{ld(key)}</script>
 </head>
 <body data-page="{key}" data-dim="{dim}"{ready}{genes}>
@@ -289,6 +290,7 @@ def page(key, body, dim=1):
 {body}
 </main>
 {footer(depth)}
+<script src="{up}assets/glow.js" defer></script>
 <script src="{up}assets/field.js" defer></script>
 <script src="{up}assets/site.js" defer></script>{count}
 </body>

@@ -18,3 +18,11 @@ document.querySelector('main').addEventListener('toggle', e => { const d = e.tar
 const menu = document.querySelector('.menu');
 menu?.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
 })();
+/* arrival: what is still below the screen waits a little lower, then rises once (assets/look.css). Nothing waits if motion is unwelcome, or if this can't run */
+(() => {
+if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver || !getComputedStyle(document.documentElement).getPropertyValue('--open')) return;
+const go = () => { const all = [...document.querySelectorAll('main :is(.center .copy,.gather .wrap,.below .wrap,.join .wrap)>*,main .pane:not(.copy .pane)')].filter(x => x.getClientRects().length && x.getBoundingClientRect().top > innerHeight && !x.closest('.wait') && getComputedStyle(x).position !== 'absolute');
+  const io = new IntersectionObserver(es => { let i = 0; for (const { target: x, isIntersecting: on, boundingClientRect: r } of es) if (on || r.top < 0) { io.unobserve(x); x.style.setProperty('--i', on ? Math.min(i++, 6) : 0); x.classList.add('came'); x.classList.remove('wait'); setTimeout(() => x.classList.remove('came'), 2600); } }, { rootMargin: '0px 0px -7% 0px' });
+  for (const x of all) { x.classList.add('wait'); io.observe(x); } };
+if (document.readyState === 'complete') go(); else addEventListener('load', go);
+})();

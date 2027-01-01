@@ -145,11 +145,16 @@ const HEAD = WAVE + `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 
 let bgP, lineP, meshP, dustP;
 try {
 bgP = prog(`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`,
-`uniform vec2 res,at;uniform vec3 hue;uniform float dim;out vec4 o;${WAVE}
+`uniform vec2 res,at;uniform vec3 hue;uniform float dim,beat;out vec4 o;${WAVE}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+float mist(vec2 p){float s=0.,a=.55;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(.866,-.5,.5,.866)*p*1.732+3.1;a*=.5;}return s;}
 void main(){vec2 p=(gl_FragCoord.xy/res*2.-1.);vec2 q=(p-at)*vec2(res.x/res.y,1.);float d=length(q);
-vec3 deep=hue*.045+vec3(.012,.011,.02);vec3 c=deep+hue*(.2*exp(-d*d*1.1)+.06*exp(-d*.9))*dim;
-c*=1.-.35*smoothstep(.6,1.9,length(p));float k=wave(p).z;c+=(hue*.4+.06)*k*k*1.6;o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
+vec3 deep=hue*.045+vec3(.012,.011,.02);vec3 c=deep*.7+hue*(.15*exp(-d*d*1.5)+.035*exp(-d*.9))*dim;
+/* light leaves the center: mist it passes through, and six soft beams that turn slowly */
+vec2 m=q*1.1+vec2(beat*.012,-beat*.008);float w=mist(m),v=mist(m*1.35+w*1.7);vec3 kin=mix(hue.brg,hue.gbr,.35)*.8+hue*.35;
+c+=(hue*pow(v,2.)*.34+kin*pow(w,3.)*.2)*exp(-d*.95)*dim;float a=atan(q.y,q.x)+beat*.01;c+=hue*pow(.5+.5*cos(a*6.+v*1.6),3.)*exp(-d*1.7)*smoothstep(.0,.5,d)*.055*dim;
+c*=1.-.5*smoothstep(.55,1.75,length(p));float k=wave(p).z;c+=(hue*.4+.06)*k*k*1.6;o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
 
 lineP = prog(`layout(location=0)in vec2 q;layout(location=1)in vec3 a;layout(location=2)in vec3 b;layout(location=3)in vec2 t;layout(location=4)in vec2 g;
 ${HEAD}uniform vec2 res;uniform float px;out float d;out float w;out float gw;out float vt;out vec4 col;flat out float gi;
@@ -161,26 +166,29 @@ vec2 sa=A.xy/A.w*res,sb=B.xy/B.w*res,dir=sb-sa;float l=length(dir);dir=l>1e-4?di
 vec4 P=mix(A,B,q.x);float k=clamp(9./P.w,.35,2.2);w=g.y*px*k*.62;gw=px*(3.+5.*k)*(.55+.45*g.y);float r=w+gw*1.6;d=q.y*r;
 P.xy+=vec2(-dir.y,dir.x)*q.y*r/res*2.*P.w*.5;gl_Position=P;vt=mix(t.x,t.y,q.x);gi=g.x;
 col=C[i];col.a*=(1.+1.3*mix(wa.z,wb.z,q.x))*smoothstep(.2,1.6,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
-`in float d,w,gw,vt;in vec4 col;flat in float gi;uniform float time;out vec4 o;
-void main(){float x=abs(d),core=1.-smoothstep(max(w-.7,0.),w+.7,x),glow=exp(-x*x/(gw*gw))*.16;
+`in float d,w,gw,vt;in vec4 col;flat in float gi;uniform float time,film;out vec4 o;
+void main(){float x=abs(d),fine=mix(w,w*.72,film),core=1.-smoothstep(max(fine-.7,0.),fine+.7,x),glow=exp(-x*x/(gw*gw))*mix(.16,.07,film);
 float k=gi>20.5&&gi<21.5?7.:1.;float pulse=pow(.5+.5*cos(6.2832*(vt*k-time*(k>2.?.32:.09))),k>2.?18.:8.);
-float e=.5+pulse*(k>2.?2.6:.75);o=vec4((mix(col.rgb,vec3(1.),core*(.16+.4*pulse))*core*.72+col.rgb*glow)*e*col.a,1.);}`);
+float e=.5+pulse*(k>2.?2.6:.75);o=vec4((mix(col.rgb,vec3(1.),core*(.1+.42*pulse))*core*mix(.72,1.05+.9*pulse,film)+col.rgb*glow)*e*col.a,1.);}`);
 
-meshP = prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 g;${HEAD}uniform vec3 eye;out vec3 vn;out vec3 ve;out float u;out vec4 col;flat out float sp;
-void main(){int i=int(g.x);sp=i>13?.22:.03;vec4 W=M[i]*vec4(p,1.);vn=mat3(M[i])*n;ve=eye-W.xyz;u=g.y;vec4 P=VP*W;P.xy+=off*P.w;vec3 k=wave(P.xy/max(P.w,.1));P.xy+=k.xy*P.w;gl_Position=P;col=C[i];col.a*=1.+k.z;
+meshP = prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 g;${HEAD}uniform vec3 eye;out vec3 vn;out vec3 ve;out float u;out vec4 col;flat out float sp;flat out float g0;
+void main(){int i=int(g.x);g0=g.x;sp=i>13?.22:.03;vec4 W=M[i]*vec4(p,1.);vn=mat3(M[i])*n;ve=eye-W.xyz;u=g.y;vec4 P=VP*W;P.xy+=off*P.w;vec3 k=wave(P.xy/max(P.w,.1));P.xy+=k.xy*P.w;gl_Position=P;col=C[i];col.a*=1.+k.z;
 col.a*=smoothstep(.3,2.,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
-`in vec3 vn,ve;in float u;in vec4 col;flat in float sp;out vec4 o;void main(){vec3 v=normalize(ve),n=normalize(vn);float f=abs(dot(n,v)),rim=pow(1.-f,2.4);
+`in vec3 vn,ve;in float u;in vec4 col;flat in float sp;flat in float g0;out vec4 o;void main(){vec3 v=normalize(ve),n=normalize(vn);float f=abs(dot(n,v)),rim=pow(1.-f,2.4);
 vec3 l=normalize(vec3(.4,.85,.3));float s=pow(abs(dot(n,normalize(l+v))),40.);
-o=vec4((col.rgb*(.035+.2*rim+.13*u*u*u)+vec3(1.,.96,.9)*s*sp)*col.a,1.);}`);
+/* glass with a skin thin enough to split light, lit from the heart of the flower */
+vec3 skin=.5+.5*cos(6.2832*(f*1.2+u*.4+vec3(0.,.33,.67))),tint=mix(col.rgb,col.rgb*.45+skin*.7,.24+.6*rim);float heart=exp(-u*4.)*step(.001,u)*(1.-step(13.5,g0));
+o=vec4((tint*(.03+.25*rim+.085*u*u*u+.15*heart)+vec3(1.,.96,.9)*s*sp*1.5)*col.a,1.);}`);
 
 dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,beat,px,sp;out float a;out float m;${WAVE}${LENS}
 void main(){vec3 q=p.xyz;float lo=-5.,h=31.;q.y=lo+mod(q.y-lo+time*(.05+.14*p.w),h);float r=time*.03*(.4+p.w);q.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*q.xz;
-vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;vec3 k=wave(P.xy/max(w,.1));P.xy+=k.xy*w*1.6;vec3 z=lens(P.xy/max(w,.1),p.w);P.xy+=z.xy*w;gl_Position=P;gl_PointSize=clamp(px*(1.+p.w*2.)*13./w,1.,11.*px);m=(q.y+1.)/20.;
+vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;vec3 k=wave(P.xy/max(w,.1));P.xy+=k.xy*w*1.6;vec3 z=lens(P.xy/max(w,.1),p.w);P.xy+=z.xy*w;gl_Position=P;gl_PointSize=clamp(px*(1.+p.w*2.)*(13.+22.*smoothstep(.93,1.,p.w))/w,1.,26.*px);m=(q.y+1.)/20.;
 a=smoothstep(.6,3.,w)*(1.-smoothstep(16.,44.,w))*(.35+.65*sin(beat*(.3+p.w)+p.x*9.)*.5+.3)*(1.+2.*k.z+1.1*z.z);}`,
 `in float a,m;uniform vec3 H[7];uniform float dim;out vec4 o;void main(){vec2 c=gl_PointCoord*2.-1.;float d=dot(c,c);if(d>1.)discard;
 float x=clamp(m,0.,.999)*6.;int i=int(x);vec3 h=mix(H[i],H[min(i+1,6)],fract(x));o=vec4(mix(h,vec3(1.),.35)*exp(-d*3.5)*a*.55*dim,1.);}`);
 } catch (err) { console.warn('field:', err.message); root.classList.add('no-gl'); return; }
 
+const film = window.Glow?.(gl, innerWidth < 900, true) || null;      // soft bloom and a film-like roll-off (assets/glow.js); without it everything still draws, a little flatter
 const buf = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b; };
 const vao = (setup) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); setup(); gl.bindVertexArray(null); return v; };
 const attr = (loc, size, stride, at, div) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride * 4, at * 4); if (div) gl.vertexAttribDivisor(loc, 1); };
@@ -193,7 +201,7 @@ const nLines = L.length / 10, nTris = T.length / 8;
 /* ---------- camera views ---------- */
 const mid = STEP * 3;
 const VIEWS = { hero: { y: mid - .2, d: 17.5, pitch: .34, yaw: -.5, roll: -.2, x: .4, f: -1 }, all: { y: mid, d: 30, pitch: .16, yaw: 7.4, roll: 0, x: .42, f: -1 },
-  above: { y: STEP * 6, d: 11.5, pitch: 1.55, yaw: 8.2, roll: 0, x: 0, f: -2 }, rest: { y: -1, d: 15, pitch: .62, yaw: 9.4, roll: 0, x: 0, f: -3 },
+  above: { oy: -.3, y: STEP * 6, d: 11.5, pitch: 1.55, yaw: 8.2, roll: 0, x: 0, f: -2 }, rest: { y: -1, d: 15, pitch: .62, yaw: 9.4, roll: 0, x: 0, f: -3 },
   ground: { y: -1.5, d: 11.6, pitch: .5, yaw: -.35, roll: 0, x: -.48, f: -4 } };
 VIEWS.path = { y: mid + 1.75, d: 50, pitch: .2, yaw: -.5, roll: 0, x: .3, f: -5 }; VIEWS.floor = { ...VIEWS.ground, f: -6 };      // the whole spine at once, and the ground without its domes
 for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8.6, pitch: [.42,.5,.44,.52,.46,.4,.36][i], yaw: .4 + i * .85, roll: 0, x: i % 2 ? -.44 : .44, f: i };
@@ -222,7 +230,7 @@ function target() {
   while (i < marks.length - 1 && y > marks[i + 1]) i++;
   const j = Math.min(i + 1, marks.length - 1), raw = j === i ? 0 : Math.min(1, Math.max(0, (y - ends[i]) / (marks[j] - ends[i])));
   const t = ease(Math.min(1, Math.max(0, (raw - .12) / .76))), a = sections[i].v, b = sections[j].v, o = {};
-  for (const k of ['y', 'd', 'pitch', 'yaw', 'roll', 'x']) o[k] = lerp(a[k], b[k], t);
+  for (const k of ['y', 'd', 'pitch', 'yaw', 'roll', 'x']) o[k] = lerp(a[k], b[k], t); o.oy = lerp(a.oy || 0, b.oy || 0, t);
   const wa = weights(a.f), wb = weights(b.f), ha = hueOf(a.f), hb = hueOf(b.f);
   o.w = wa.map((v, k) => lerp(v, wb[k], t)); o.h = ha.map((v, k) => lerp(v, hb[k], t));
   o.floor = lerp(floorOf(a.f), floorOf(b.f), t); o.dome = lerp(domeOf(a.f), domeOf(b.f), t); o.earth = lerp(+(a.f === -4 || a.f === -6), +(b.f === -4 || b.f === -6), t); o.path = lerp(+(a.f === -5), +(b.f === -5), t);
@@ -268,15 +276,15 @@ function draw() {
   const aspect = W / H, tall = aspect < .95, c = { ...cur };
   if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
   dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
-  c.yaw += px * .16; c.pitch += py * .08;
-  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0;
+  if (!tall || c.pitch > 1.2) c.oy = cur.oy; else c.oy = 0; c.yaw += px * .16; c.pitch += py * .08;
+  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = c.oy + (tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0);
   if (stops) label(vp, offX, offY);
   share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
   const M = [], C = [];
   for (let k = 0; k < N_GROUPS; k++) { M.push(null); C.push(null); }
   const breathe = i => 1 + .025 * Math.sin(clock * .8 - i * .9);
   for (let i = 0; i < 7; i++) {
-    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (1 - .14 * body) * (1 - .3 * cur.turn) * dimAll * (ready[i] ? 1 : .3), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 - .2 * (cur.at[6] || 0) : 1;
+    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (1 - .14 * body) * (1 - .3 * cur.turn) * dimAll * (ready[i] ? 1 : .3) * (1 - .56 * cur.open), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 - .2 * (cur.at[6] || 0) : 1;
     M[G.lotus(i)] = model(y, clock * .11 * dir + i, 0, s); C[G.lotus(i)] = [...h, a * dense];
     M[G.inner(i)] = model(y + .04, -clock * .15 * dir + i, 0, s); C[G.inner(i)] = [...h.map(v => v * .8 + .15), a * .7 * dense];
     M[G.solid(i)] = model(y + (share.coreAt(i)) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s * (1 + .38 * (share.swell?.[i] || 0))); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core * (1 + .9 * (share.swell?.[i] || 0))];
@@ -288,18 +296,19 @@ function draw() {
   M[G.dome] = model(-2.1, clock * .035, 0, land); C[G.dome] = [1, .8, .52, cur.dome * dimAll];
   const ms = new Float32Array(M.flatMap(m => [...m])), cs = new Float32Array(C.flat());
 
-  gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
-  gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, cur.h); gl.uniform1f(bgP.u.dim, dimAll); share.setWave(bgP.u); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  film?.begin(W, H); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
+  gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, cur.h); gl.uniform1f(bgP.u.dim, dimAll); gl.uniform1f(bgP.u.beat, beat); share.setWave(bgP.u); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   for (const [P, v] of [[meshP, meshV], [lineP, lineV]]) {
     gl.useProgram(P.p); share.setWave(P.u); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, ms); gl.uniform4fv(P.u.C, cs); gl.uniform2f(P.u.off, offX, offY); gl.bindVertexArray(v);
     if (P === meshP) { gl.uniform3fv(P.u.eye, eye); gl.drawArrays(gl.TRIANGLES, 0, nTris); }
-    else { gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.px, scale); gl.uniform1f(P.u.time, beat); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nLines); }
+    else { gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.px, scale); gl.uniform1f(P.u.time, beat); gl.uniform1f(P.u.film, film ? 1 : 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nLines); }
   }
   gl.useProgram(dustP.p); share.setWave(dustP.u); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.beat, beat); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll * .55); gl.uniform3fv(dustP.u.H, HUE.flat());
   gl.bindVertexArray(dustV); gl.drawArrays(gl.POINTS, 0, DUST);
   share.layer?.(share.view, cur.form, body * dimAll * (1 - share.zoom) * (1 + .2 * cur.turn), cur.h, cur.y, step);
   share.web?.(share.view, dimAll * (1 - share.zoom), cur.h, step, woven);
+  film?.end(.62);
 }
 const fitFor = c => { const a = W / H; return { fit: c.path > .5 ? 1.12 : c.d > 12 ? Math.max(1, .62 / a) : Math.max(1, .86 / a), up: c.d > 12 && c.pitch < 1 ? 0 : c.pitch > 1.2 ? 0 : 1 }; };
 
