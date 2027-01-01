@@ -42,7 +42,7 @@ TOP = json.loads(Path(os.environ.get("TOP_DATA", ROOT / "src/top-websites.json")
 GOOGLE = TOP.get("source") == "google"       # Google search counts, or people opening Wikipedia articles
 TP = topics.pages(GOOGLE)                          # the leaderboard of each level
 T.update(TP)
-COUNT = os.environ.get("COUNT_SITE", "" if PREVIEW else json.loads((ROOT / "src/measure.json").read_text())["site"])   # empty means no counting at all
+COUNT = os.environ.get("COUNT_SITE", "" if PREVIEW else json.loads((ROOT / "src/measure.json").read_text())["to"])   # empty means no counting at all
 NOT_SENT = "Apart from the rough totals we count, none of it is sent to us" if COUNT else "None of it is sent to us"
 TODAY = os.environ.get("BUILD_DAY") or date.today().isoformat()   # the site watch sets BUILD_DAY to see whether anything but the date changed
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
@@ -58,7 +58,7 @@ FAQ = {
  ("Is it a company or a DAO?", "Both names are used. Ascension Technologies Inc. is the company. The Ascension Technologies DAO is the open community around it, where people contribute ideas, code and feedback and earn Contribution Points. The points are recognition, not shares, tokens or money."),
  ("Which projects are open to the public now?", "Seven: " + ", ".join(p["name"] for p in P[:-1]) + " and " + P[-1]["name"] + ". Each one has its own site, linked from this page."),
  ("Is this related to Ascension Health or Ascension Technology Corporation?", "No. Those are separate American organizations. This is Ascension Technologies Inc. of Victoria, BC, Canada."),
- ("How can I take part?", "Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can start with the open code on GitHub."),
+ ("How can I take part?", "Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can say hello there and tell us what they make."),
 ],
 "connectome": [
  ("What is a personal AI operating system?", "It is one place where an AI keeps track of your goals, your time and what matters to you, and helps you act on them. A chatbot waits for a question. A personal AI operating system remembers the direction you are heading and suggests the next step."),
@@ -67,7 +67,7 @@ FAQ = {
  ("Who or what is Aura?", "Aura is the intelligence inside Connectome. Connectome is the system: the memory, the map and the permissions. Aura is the part you talk to."),
  ("What does IOO mean?", "Internet of Opportunities. It is Connectome’s map of things a person could do next, such as a class, an event, a habit or a project, and what each one leads to."),
  ("Will it do things without asking me?", "Sensitive or irreversible actions need your approval. You decide what it remembers and which paths matter most."),
- ("Is Connectome open source?", "The web app’s code is public on GitHub, and contributions are welcome."),
+ ("Is Connectome open source?", "Not at the moment. Its code is private. You can still shape it: try it, then tell us on Telegram what would make it better."),
 ],
 "contribute": [
  ("What does a DAO contributor do?", "Whatever helps the community reach its goal: writing code, testing, design, research, writing, translating, moderating or voting on proposals. Most people start with one small, useful thing."),
@@ -218,10 +218,10 @@ def ld(key):
 BODY = """
 <p style="color:var(--soft)">Around the lotuses, one body of light changes as you climb: a cell, a cell dividing, a helix, a mind, a world, a tree, a galaxy. Scroll back up and it all runs backwards. One level keeps a silent bell: the old texts place sound in the throat. Touch the page anywhere: a ripple crosses it, fades, and leaves new threads behind. <a href="%s">See the ideas behind it</a></p>""" % ("ideas/" + "index.html" * PREVIEW) if "mind" in GENES.get("home", []) else ""
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
-EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css" + " route.css" * ("route" in GENES.get("home", [])), ["route.js"] * ("route" in GENES.get("home", [])) + ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js"] + (["inner.js", "merkaba.js", "stars.js"] if "stars" in GENES.get("home", []) else ["portal.js"]) + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
+EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css" + " route.css" * ("route" in GENES.get("home", [])), ["route.js"] * ("route" in GENES.get("home", [])) + ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js"] + (["inner.js", "forms.js", "merkaba.js", "stars.js", "center.js"] if "stars" in GENES.get("home", []) else ["portal.js"]) + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
 # The third measure, next to time and returns. assets/count.js shows it, once in a visit. It earns nothing, and it can be ignored.
-HELPED = '''<section class="band" data-helped data-cam="all" data-side="0" hidden><div class="wrap pane"><h2>Did this help you, or help you help someone?</h2><div class="row"><button type="button" class="btn" value="yes">Yes</button><button type="button" class="btn" value="no">Not really</button></div><p class="note" role="status">Answer only if you like. We count the answers, never who gave them.</p></div></section>
+HELPED = '''<div class="wrap pane helped" data-helped hidden><h2>Did this help you, or help you help someone?</h2><div class="row"><button type="button" class="btn" value="yes">Yes</button><button type="button" class="btn" value="no">Not really</button></div><p class="note" role="status">Answer only if you like. We count the answers, never who gave them.</p></div>
 '''
 # Every style sheet and script link carries a version made from the file's contents. Browsers keep files for ten minutes or more, and without this
 # a new page can run with an old script, which once left the stars undrawn. A script's version also covers the style sheet of the same name, which it may load.
@@ -232,8 +232,8 @@ def versioned(doc):
     return re.sub(r'((?:href|src)="(?:\.\./|/)*assets/)([a-z-]+\.(?:css|js))"', v, doc)
 def page(key, body, dim=1):
     if COUNT and key != "privacy":
-        head, join, tail = body.rpartition('<section class="band join"')
-        body = head + HELPED + join + tail if join else body + "\n" + HELPED.strip()
+        head, join, tail = body.rpartition('<section class="band join"')   # it sits under the page's last invitation, so the page gains no section
+        body = head + join + (HELPED.strip() + '</section>').join(tail.rsplit('</section>', 1)) if join else body + '\n<section class="band" data-cam="all" data-side="0">' + HELPED.strip() + '</section>'
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
     t = T[key]; depth = t["path"].count("/"); up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
@@ -242,9 +242,9 @@ def page(key, body, dim=1):
     tuned = ",".join(f"{k}:{t['now']:g}" for k, t in PHYSICS.items() if t["now"] != 1)          # only what differs from how it was built
     genes += f' data-physics="{tuned}"' if tuned else ""
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
-    count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
+    count = f'\n<script src="{up}assets/count.js" data-to="{e(COUNT)}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
-    css = "".join(f'\n<link rel="stylesheet" href="{up}assets/{x}">' for x in css.split() + ["merkaba.css", "inner.css", "stars.css"] * (key == "home" and "stars" in on))
+    css = "".join(f'\n<link rel="stylesheet" href="{up}assets/{x}">' for x in css.split() + ["merkaba.css", "inner.css", "stars.css", "center.css"] * (key == "home" and "stars" in on))
     if key == "home" and "stars" in on: css += "\n<script>document.documentElement.classList.add('hold');addEventListener('load',()=>document.documentElement.classList.remove('hold'))</script>"          # the plain word lists stay folded until the star is drawn, and open if it can't be
     if key in TP: css += "\n<script>try{if(sessionStorage.getItem('bloom'))document.documentElement.classList.add('bloom-in')}catch{}</script>"
     count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in ["grow.js"] * ("grow" in GENES["everywhere"]) + ["ripple.js"] * ("ripple" in GENES["everywhere"]) + ["senses.js"] * ("senses" in GENES["everywhere"]) + ["draw.js"] * ("draw" in GENES["everywhere"]) + js) + count
@@ -425,7 +425,7 @@ crumb = f'<p class="crumb"><a href="{href(1, "")}">Ascension Technologies</a></p
 APP = next(p for p in P if p["id"] == "connectome")["url"]
 page("connectome", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>A personal AI operating system for your life</h1>
 <p class="lead">Connectome helps you move from where you are to where you want to be. Its intelligence, Aura, learns what matters to you, maps what is possible and helps you take the next real step.</p>
-<div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a><a class="btn" href="{GITHUB}/connectome-web">View the code</a></div>{now("connectome") if SEEN.get("connectome", {}).get("offline") else ""}</div></div></section>
+<div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a></div>{now("connectome") if SEEN.get("connectome", {}).get("offline") else ""}</div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap pane"><h2>How it works</h2><div class="grid four">
 <div><h3>It starts with you</h3><p>You share your goals, your time, your energy and what you care about. You can see and change what it keeps.</p></div>
 <div><h3>It maps what is possible</h3><p>The Internet of Opportunities graph links big wishes, like health or freedom, to goals, practices and single steps you can take.</p></div>
@@ -446,12 +446,12 @@ earn = [("Share quick feedback", "2"), ("Submit a suggestion", "5"), ("Your sugg
 tiers = [("Observer", "0", "Read proposals and join the community"), ("Contributor", "100", "Vote on design tests and give feedback"), ("Builder", "500", "Submit proposals and help set priorities"), ("Steward", "3,000", "Join planning and governance")]
 page("contribute", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>How to contribute to a DAO, with nothing to buy</h1>
 <p class="lead">The Ascension Technologies DAO is the open community around our projects. You take part by using them, improving them or building them, and real contributions earn Contribution Points.</p>
-<div class="row"><a class="btn main" href="{TELEGRAM}">Join on Telegram</a><a class="btn" href="{GITHUB}/connectome-web/issues">Browse open issues</a></div></div></div></section>
+<div class="row"><a class="btn main" href="{TELEGRAM}">Join on Telegram</a></div></div></div></section>
 <section class="band" data-cam="3" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Five steps that work in any DAO</h2><p>A DAO is a group that decides together under open rules. The way in is nearly always the same.</p></div>
 <ol class="steps"><li><b>Pick a purpose you care about.</b> You will be giving it your evenings.</li><li><b>Read before you write.</b> The rules, the last few proposals, and the chat.</li><li><b>Check what it asks of you.</b> Some DAOs need a token to vote. Ours has none to buy.</li><li><b>Do one small, finished thing.</b> Fix a typo, test a page, answer a newcomer.</li><li><b>Say what you did and ask what is next.</b> Trust grows from there.</li></ol></div></section>
 <section class="band" data-cam="3" data-side="0"><div class="wrap pane"><h2>Two ways in to ours</h2><div class="grid">
 <div><h3>As someone who uses it</h3><p>Open <a href="{e(APP)}">Connectome</a>, try it for real, and send a suggestion when something could be better. You don’t need to write any code.</p></div>
-<div><h3>As someone who builds</h3><p>Say hello on Telegram and tell us what you make. Pick an open issue or propose your own, then open a pull request with a clear description.</p></div></div></div></section>
+<div><h3>As someone who builds</h3><p>Say hello on Telegram and tell us what you make. Propose one clear improvement, and we will work out the first step together.</p></div></div></div></section>
 <section class="band" data-cam="2" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What contributions earn</h2><p>Contribution Points (CP) recognize the quality of your work. Contributions that keep helping people can earn more over time.</p>
 <p style="color:var(--soft)">CP is recognition. It is not cash, a token, shares or a promise of an investment return.</p></div>
 <div class="scroll"><table><thead><tr><th scope="col">Contribution</th><th scope="col">CP</th></tr></thead><tbody>{"".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in earn)}</tbody></table></div></div></section>
@@ -533,10 +533,10 @@ page("mandala", f'''<section class="sub hero slim" data-cam="above" data-side="0
 counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">
 <p>We want this site to be worth your time and worth coming back to, so we count a few things:</p>
 <ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li><li>how far down a page someone went, in quarters, and roughly how many times they touched or opened something</li><li>the answer to “Did this help you, or help you help someone?”, if you give one</li></ul>
-<p>We also count page views, the site that sent you, and whether a visit led on to one of the projects. We don’t record which link you chose.</p></div></div></section>
+<p>We also count page views, whether a visit came from a search, an AI assistant, social media, one of our own sites or somewhere else, and whether it led on to one of the projects. We don’t record which address sent you or which link you chose.</p></div></div></section>
 <section class="band" id="kept" data-cam="5" data-side="0"><div class="wrap pane"><h2>Where it is kept</h2><div class="grid">
 <div><h3>In your browser</h3><p>The days you visited in the last 28, the length of your current visit, and whether it has already shown you our one question. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
-<div><h3>At GoatCounter</h3><p>The totals are kept by <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, a counting service with no ads. It also totals browser types, languages and countries. It uses your internet address to avoid counting you twice, holds the match in memory for up to 8 hours and does not store the address.</p></div>
+<div><h3>In our own counter</h3><p>It keeps one number for each thing on each day, such as “12 people stayed 30 seconds on this page”. It stores no internet address, browser type, language or country. It runs on <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, which handles your internet address to deliver the message, as it would for any website.</p></div>
 <div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div></div></div></section>
 <section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
 <p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>
@@ -544,7 +544,7 @@ counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div
 page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>{"We count visits, never people" if COUNT else "We don’t count your visits"}</h1>
 <p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
 {counted}
-<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound on and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"It keeps your answer to “What do you need today?” until you close the tab. " if "route" in GENES.get("home", []) else ""}{"If you solve a point on a star or light a hidden star on the home page, it remembers which, until you begin again or press the button below. In European time zones that lasts only until you close the tab. " if SKY else ""}{GROWN}{NOT_SENT}. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound on and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"It keeps your answer to “What do you need today?” until you close the tab. " if "route" in GENES.get("home", []) else ""}{"If you solve a point on a star or light a hidden star on the home page, it remembers which, and whether you solved the last question, until you begin again or press the button below. In European time zones that lasts only until you close the tab. " if SKY else ""}{GROWN}{NOT_SENT}. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):

@@ -25,6 +25,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Check the site before it goes live
         run: python3 tests/test_site.py && python3 tests/test_reach.py && python3 tests/test_watch.py && python3 tests/test_top.py && python3 tests/test_visits.py && python3 tests/test_genes.py
+      - name: Refuse to publish anything foreign
+        run: python3 scripts/immune.py
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact
