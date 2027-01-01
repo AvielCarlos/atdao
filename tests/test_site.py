@@ -57,7 +57,7 @@ fam = json.loads((R / "connectome/sites.json").read_text())["sites"]
 ok([s["id"] for s in fam] == ["atdao"] + [p["id"] for p in P] + ["vitality"], "connectome/sites.json: wrong sites")
 ok(all(s["url"].startswith("https://") and s["name"] for s in fam), "connectome/sites.json: bad entry")
 ok((R / "connectome/link.js").read_text() == (R / "src/link.js").read_text(), "connectome/link.js: run scripts/build.py")
-site = json.loads((R / "src/measure.json").read_text())["site"]
+site = json.loads((R / "src/measure.json").read_text())["to"]
 for key, t in T.items():
     s = (R / t["path"] / "index.html").read_text()
     ok(("assets/count.js" in s) == bool(site), f"{key}: counting script does not match src/measure.json")
