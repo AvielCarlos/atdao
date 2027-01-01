@@ -13,6 +13,15 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Connectome](https://avielcarlos.github.io/connectome-web/): Personal AI operating system. A personal AI that starts from where you are and where you want to be, then helps you take the next real step.
 - [The Stewardship](https://stewardship.atdao.org/): Doctrine for AI that serves life. AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 
+## The path, from the first level to the top
+- Giving back (sharing what grows): When the work does well, other people should feel it. A set share of profit goes to charity, with a public record of what was given.
+- Vitality (what brings you alive): Everything here grew from one question: what brings you alive? True Vitality is the philosophy under these projects, and the places it could become. None of the places are built yet.
+- Creative works (every form of art and media): Music, film, books, live shows, and every other way people make something new. Any form of creative expression belongs here. The works below are made by Aviel, the founder.
+- Connectome (seeing your own path): See where you are, and the next real step. A personal AI that starts from where you are and where you want to be. It is also our name for how all of this connects.
+- Eviva (care of others): What you give becomes another’s growth and another’s joy. Eviva is care of others. Here it means honest work: someone needs a thing done, and someone nearby does it well.
+- iVive (care of self): More capable, more well, more whole. iVive is care of self: whatever trains, rests or grows your own mind and body. It is what makes the rest possible.
+- Aventi (life, directly enjoyed): Play, friends, music, the thrill of the new. The top of the path is not an app. It is being there. These two help you get out of the house and make the day worth remembering.
+
 ## Pages on this site
 - [Ascension Technologies: Seven Living Projects, Victoria BC](https://atdao.org/): Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
 - [Connectome: A Personal AI Operating System for Your Life](https://atdao.org/connectome/): Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step.
@@ -20,9 +29,19 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Aviel Carlos Andromeda, Founder of Ascension Technologies](https://atdao.org/about/): Aviel Carlos Andromeda founded Ascension Technologies in Victoria, BC, and makes Aventi, Connectome and Musical Summaries. Read the mission and the story.
 - [Aviel Carlos: All Links, Music and Projects](https://atdao.org/links/): Every public link from Aviel Carlos in one place: Aventi, Connectome, Musical Summaries, Rapavi and Tasoavi on Spotify, and where to follow along.
 - [7 Chakra Shapes, Petals and Geometry: Interactive 3D Chart](https://atdao.org/chakras/): See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern.
+- [Top Websites by Country: What the World Looks Up Most](https://atdao.org/top-websites/): The most looked-up websites in the world and in every country we can count, ranked from open Wikipedia data and updated every two weeks.
+- [Privacy: What atdao.org Counts and What It Never Does](https://atdao.org/privacy/): What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies.
+- [Antifragile Design: A Website That Grows When Touched](https://atdao.org/ideas/): Touch this page and it gains new threads. See what antifragile means, and how ideas from Daniel Schmachtenberger and Forrest Landry shape this site.
+- [Top Giving and Charity Websites: The Root Leaderboard](https://atdao.org/top-websites/giving-back/): The ten most looked-up websites for giving and helping, from open Wikipedia data, updated every two weeks. Charities, fundraisers and places to help.
+- [Top Websites for Play and Games: The Sacral Leaderboard](https://atdao.org/top-websites/vitality/): The ten most looked-up websites for play, from open Wikipedia data, updated every two weeks. Games, play and the people you play with.
+- [Top Music, Film, Book and Art Websites: Solar Plexus](https://atdao.org/top-websites/creative-works/): The ten most looked-up websites for every kind of art and media, from open Wikipedia data, updated every two weeks. Music, concerts, film, books, art and more.
+- [Top AI Websites and Assistants: The Heart Leaderboard](https://atdao.org/top-websites/connectome/): The ten most looked-up websites for personal AI, from open Wikipedia data, updated every two weeks. AI assistants people turn to.
+- [Top Job and Service Websites: The Throat Leaderboard](https://atdao.org/top-websites/eviva/): The ten most looked-up websites for service and honest work, from open Wikipedia data, updated every two weeks. Where people find work, and find help.
+- [Top Health and Learning Websites: Third Eye Leaderboard](https://atdao.org/top-websites/ivive/): The ten most looked-up websites for health and learning, from open Wikipedia data, updated every two weeks. Looking after yourself, and growing what you know.
+- [Top Travel and Events Websites: The Crown Leaderboard](https://atdao.org/top-websites/aventi/): The ten most looked-up websites for going out and travel, from open Wikipedia data, updated every two weeks. Getting out, going places and being there.
 
 ## Sister site
-- [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy beneath these projects, and the hostels and villages planned from it.
+- [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy these projects grew from, and the hostels and villages planned from it.
 
 ## Community
 - [Telegram community](https://t.me/ascensiontechai)
@@ -34,6 +53,9 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Tasoavi](https://open.spotify.com/artist/7qJqS1SogpYvQdukN5nSl7): Artist on Spotify
 - [Musical Summaries](https://open.spotify.com/artist/7kHDV2upBcolFSzYWFCXm1): Songs based on great books and beyond, on Spotify
 - [AVI](https://open.spotify.com/playlist/15bH7V1oQlkmheBS9gz7kx): Playlist by Aviel
+
+## Art
+- [Ascension Relics](https://relics.atdao.org/): Four one-of-one digital artworks
 
 ## Vitality
 - [Visit Vitality](https://vitality.atdao.org/): vitality.atdao.org
@@ -48,49 +70,49 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [X](https://x.com/CarlosAndromed8): @CarlosAndromed8
 
 ## Find Great Service
-Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work. The root is about solid ground: a roof that holds, power that works, someone you can call.
+Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work.
 - In-person trades across Canada, plus online services
 - See low, average and high price ranges before you post
 - Up to 3 checked providers can get your contact details, only if you agree when you send
 - Website: https://service.atdao.org
 
 ## Event Beautification Victoria
-Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have. The sacral centre is creativity and celebration. This is where a plain room becomes the place everyone remembers.
+Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have.
 - Weddings, birthdays, showers, proposals and company events
 - Setup and day-of coordination across Greater Victoria
 - Free written quotes
 - Website: https://eventbeautification.ca/
 
 ## Find Great Leads
-The other half of Find Great Service. If you do the work, this is where the jobs come to you. The solar plexus is will and drive: your skill, your price, your own business.
+The other half of Find Great Service. If you do the work, this is where the jobs come to you.
 - Job briefs with the details already gathered
 - Local trades and online professional services
 - Customers agree before their contact details are shared
 - Website: https://work.atdao.org
 
 ## Aventi
-Everything happening in Victoria, one card at a time. Swipe right on what looks good, make a plan with friends, and go. The heart is connection. Good things happen when people leave the house and meet each other.
+Everything happening in Victoria, one card at a time. Swipe right on what looks good, make a plan with friends, and go.
 - Live music, comedy, markets, food, outdoors and free events
 - New events every day, and past ones drop off by themselves
 - Free to use, made in Victoria by Ascension Technologies Inc.
 - Website: https://aventi.app/
 
 ## Musical Summaries
-Great books, told as songs. Each one carries the whole story, from The Great Gatsby to A Christmas Carol. The throat is voice. A story you can sing is a story you keep.
+Great books, told as songs. Each one carries the whole story, from The Great Gatsby to A Christmas Carol.
 - Every song tells one book from beginning to end
 - Free to hear on the site
 - Also on Spotify, Apple Music and YouTube
 - Website: https://musicalsummaries.com/
 
 ## Connectome
-A personal AI that starts from where you are and where you want to be, then helps you take the next real step. The third eye is insight: seeing your own path clearly enough to walk it.
+A personal AI that starts from where you are and where you want to be, then helps you take the next real step.
 - Aura, its intelligence, learns what matters to you
 - A living map of opportunities, not another feed
 - You approve anything sensitive before it happens
 - Website: https://avielcarlos.github.io/connectome-web/
 
 ## The Stewardship
-AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people. The crown is the view from the top: what all of this is for, and the lines it will not cross.
+AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 - Ten principles, starting with “Protect autonomy”
 - Personal, community and civilisational layers
 - Open to read, share and propose changes to
@@ -159,6 +181,24 @@ No. They are recognition for the quality of what you contribute. They are not ca
 ### Can I contribute without writing code?
 Yes. Suggestions, feedback, design, research and helping other members all count.
 
+### What does antifragile mean?
+Fragile things break under stress. Robust things stay the same. Antifragile things gain from it, the way a muscle does. Nassim Nicholas Taleb coined the word for his 2012 book Antifragile.
+
+### What does anti-rivalrous mean?
+A rivalrous thing leaves less for others when you use it, like a loaf of bread. An anti-rivalrous thing is worth more when more people use it, like a language.
+
+### Does the site keep a record of my touches?
+The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. None of it is sent to us, and you can clear it on the privacy page.
+
+### Are these authors part of Ascension Technologies?
+No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own.
+
+### Can I turn the motion off?
+Yes. Use Pause motion at the foot of any page, or the reduced motion setting on your device. A touch then adds its threads quietly, with no ripple and no vibration.
+
+### Does the site make sound?
+Yes, softly, from your first touch. Each level has its own note, and quiet echoes point toward what is hidden. The speaker button at the top of every page turns it off, and the site remembers. It starts silent if your device asks for reduced motion.
+
 ### How many petals does each chakra have?
 Root 4, sacral 6, solar plexus 10, heart 12, throat 16, third eye 2 and crown 1,000. The first six add up to 50, one petal for each letter of the Sanskrit alphabet as the tradition counts it.
 
@@ -177,11 +217,32 @@ No. Traditions differ, and older texts and Tibetan Buddhist sources list other n
 ### Are chakras scientifically proven?
 Chakras come from yoga and tantra, where they are a map for meditation. They are not organs that medicine can measure, and nothing on this page is medical advice.
 
+### Does atdao.org use cookies?
+No.
+
+### Does atdao.org count visits?
+No.
+
 ### Who is Aviel Carlos?
 Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries.
 
 ### Is this the same as the Linktree?
 It covers the main public links from Aviel’s Linktree, grouped with the rest of the Ascension Technologies projects. The Linktree itself is linked under Follow Aviel.
+
+### What does this ranking measure?
+How many times people opened a website’s own article on Wikipedia, counted by country over four weeks. One unusually busy day can’t lift a site by itself. It shows which sites people want to know about. It is not a count of Google searches or of visits to the site.
+
+### Why not use Google’s search numbers?
+Google does not publish a free list of the most searched websites, and companies that estimate one do not let others republish it. Wikipedia’s counts are open to everyone, cover many countries and can be checked.
+
+### How often is it updated?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### Why is my country missing or its list short?
+Wikimedia leaves out some countries to protect readers there, and hides small counts everywhere. A country needs at least three websites above that line to appear here.
+
+### What is left out?
+Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service.
 
 ### Who founded Ascension Technologies?
 Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find.
@@ -191,4 +252,70 @@ In Victoria, British Columbia, Canada.
 
 ### What does atdao mean?
 It is short for Ascension Technologies DAO, the open community around the company. By happy accident, atdao (also written åtdao) is the word for sun in CHamoru, the language of Guam and the Mariana Islands. We are not connected to the groups there who carry that name.
+
+### How was this list made?
+We chose which websites belong to giving and helping. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to play. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to every kind of art and media. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### What counts as creative work?
+Any site made mainly for enjoying, finding or making creative work: music and live shows, theatre, dance and opera, film and video, books and poetry, pictures and sculpture, games, radio, crafts, fashion and architecture, and the tools to make your own. Social networks are left out. Live event sites count here and under Aventi, and games count here and under Vitality, because they are both.
+
+### How was this list made?
+We chose which websites belong to personal AI. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to service and honest work. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to health and learning. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to going out and travel. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
 

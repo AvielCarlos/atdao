@@ -14,7 +14,7 @@
  "sites": {
   "find-great-service": {
    "title": "FindGreatService.ca — AI Service Concierge Across Canada",
-   "description": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to verified pros with a 4-business-hour SLA."
+   "description": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to checked providers with a 4-business-hour response target."
   },
   "event-beautification-victoria": {
    "title": "Event Decorator in Victoria, BC | Event Beautification",
@@ -32,7 +32,7 @@
    "description": "Songs that tell a story, about anything. Hear the first 51, from The Great Gatsby to A Christmas Carol, then ask for a movie, a moment in history or an idea."
   },
   "connectome": {
-   "fails": 4,
+   "fails": 5,
    "offline": true,
    "title": "Connectome · Aura",
    "description": "Connectome — begin your path with Aura and the IOO graph."

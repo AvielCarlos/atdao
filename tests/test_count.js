@@ -1,0 +1,36 @@
+// What the counter really sends, in a real browser with a pretend clock. Needs Playwright: node tests/test_count.js
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const R = fs.mkdtempSync(path.join(require('os').tmpdir(), 'count-'));
+require('child_process').execFileSync('python3', [path.join(__dirname, '../scripts/build.py'), '--preview', R], { env: { ...process.env, COUNT_SITE: 'test' } });
+(async () => {
+  const srv = http.createServer((q, s) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : 'application/octet-stream' }); s.end(b); }); }).listen(0);
+  const base = `http://localhost:${srv.address().port}`, b = await chromium.launch();
+  const open = async (opt = {}) => {
+    const c = await b.newContext({ timezoneId: opt.zone || 'America/Vancouver' }), sent = [];
+    await c.route(/goatcounter/, r => { sent.push(Object.fromEntries(new URL(r.request().url()).searchParams)); r.fulfill({ status: 200 }); });
+    await c.route(/field\.js/, r => r.fulfill({ body: '' }));
+    if (!opt.asVisitor) await c.addInitScript(() => { self.COUNT_TEST = true; });
+    if (opt.gpc) await c.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
+    const p = await c.newPage(); await p.clock.install({ time: new Date('2027-01-05T10:00:00-08:00') });
+    const use = async s => { for (let i = 0; i < s; i += 10) { await p.mouse.move(i % 99, 9); await p.clock.runFor(10000); } await new Promise(r => setTimeout(r, 150)); };      // the last request needs a moment to arrive on a busy machine
+    const names = () => sent.filter(x => x.e === 'true').map(x => x.p.replace('atdao ', ''));
+    return { c, p, sent, use, names };
+  };
+  let t = await open(); await t.p.goto(base + '/'); await t.use(70);
+  assert.deepStrictEqual(t.names(), ['nth 0', 'time home 10', 'session 10', 'time home 30', 'session 30', 'time home 60', 'session 60']);
+  assert.strictEqual(t.sent[0].p, 'atdao.org/');
+  await t.p.clock.runFor(200000); assert(!t.names().includes('time home 120'), 'idle time was counted');
+  t.sent.length = 0; await t.p.goto(base + '/about/'); await t.use(30);
+  assert(t.names().includes('session 120') && t.names().includes('time about 30') && !t.names().some(n => n.startsWith('nth')), 'a visit carries on across pages: ' + t.names());
+  t.sent.length = 0; await t.p.clock.setSystemTime(new Date('2027-01-06T10:00:00-08:00')); await t.p.goto(base + '/'); await t.use(20);
+  assert(t.names().includes('nth 1') && t.names().includes('session 10'), 'next day: ' + t.names());
+  await t.p.evaluate(() => { const a = document.querySelector('main a[href^="https://aventi"]'); a.addEventListener('click', e => e.preventDefault()); a.click(); a.click(); });
+  await t.p.waitForTimeout(100); assert.strictEqual(t.names().filter(n => n === 'freedom home').length, 1);
+  assert(!/\d{6,}/.test(JSON.stringify(t.sent.map(({ rnd, ...x }) => x))), 'nothing like an id or a date is sent');
+  await t.p.goto(base + '/privacy/'); await t.p.click('[data-count-choice]'); t.sent.length = 0; await t.use(40); await t.p.goto(base + '/'); await t.use(40);
+  assert.strictEqual(t.sent.length, 0, 'the off switch'); assert.strictEqual(await t.p.evaluate(() => localStorage.days || localStorage.visit || ''), '');
+  t = await open({ zone: 'Europe/Paris' }); await t.p.goto(base + '/'); await t.use(40);
+  assert.deepStrictEqual(t.names(), ['time home 10', 'time home 30']); assert.strictEqual(await t.p.evaluate(() => localStorage.length), 0, 'nothing kept in Europe');
+  for (const o of [{ gpc: true }, { asVisitor: true }]) { t = await open(o); await t.p.goto(base + '/'); await t.use(40); assert.strictEqual(t.sent.length, 0, JSON.stringify(o)); }
+  console.log('ok: counting, breaks, return days, off switch, Europe and privacy signals'); await b.close(); srv.close();
+})().catch(e => { console.error(e.message); process.exit(1); });

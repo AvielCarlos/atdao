@@ -6,7 +6,7 @@ data, sitemap, robots.txt, llms.txt) comes from the same data as the visible pag
 adding a project once updates all of it.   python3 scripts/build.py
 Preview copy with explicit file links:     python3 scripts/build.py --preview OUTDIR
 """
-import html, json, shutil, sys
+import html, json, os, shutil, sys
 from datetime import date
 from pathlib import Path
 
@@ -27,8 +27,21 @@ KEY = (ROOT / "src/indexnow.txt").read_text().strip()
 LINKS = json.loads((ROOT / "src/links.json").read_text())
 SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to date by scripts/watch_sites.py
 HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load while their server is down
-ALL_OPEN = "" if any(SEEN.get(p["id"], {}).get("offline") for p in P) else " All seven are open to you today."
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
+GENES = json.loads((ROOT / "src/genes.json").read_text())   # which traits of the living figure are switched on, by page
+EAR = '''<button type="button" class="ear" data-sound="icon" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>''' if "senses" in GENES["everywhere"] else ""
+GROWN = "So that it can answer you more fully as you return, it keeps the number of days you have visited, your minutes of use and how many things you have done. In European time zones these last only until you close the tab. " if "grow" in GENES["everywhere"] else ""
+FORGET = '<p><button type="button" class="btn" data-forget hidden>Forget me and start fresh</button></p><p role="status" data-forgot></p>' if "grow" in GENES["everywhere"] else ""
+SOUND = '<button type="button" data-sound hidden>Turn sound on</button>' if "senses" in GENES["everywhere"] else ""
+import topics
+LV = [v for v in topics.levels() if v["ready"]]     # the path, root to crown
+SEAT = {x["project"]: v for v in LV for x in v["places"] if "project" in x}
+for p in P: p["hue"] = CH[SEAT[p["id"]]["at"]]["hue"] if p["id"] in SEAT else "#e6c08a"
+TOP = json.loads(Path(os.environ.get("TOP_DATA", ROOT / "src/top-websites.json")).read_text())   # kept up to date by scripts/top_websites.py
+GOOGLE = TOP.get("source") == "google"       # Google search counts, or people opening Wikipedia articles
+TP = topics.pages(GOOGLE)                          # the leaderboard of each level
+T.update(TP)
+COUNT = os.environ.get("COUNT_SITE", "" if PREVIEW else json.loads((ROOT / "src/measure.json").read_text())["site"])   # empty means no counting at all
 TODAY = date.today().isoformat()
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
 GITHUB = "https://github.com/AvielCarlos"
@@ -61,6 +74,14 @@ FAQ = {
  ("Are Contribution Points worth money?", "No. They are recognition for the quality of what you contribute. They are not cash, a token, shares or a promise of an investment return."),
  ("Can I contribute without writing code?", "Yes. Suggestions, feedback, design, research and helping other members all count."),
 ],
+"ideas": [
+ ("What does antifragile mean?", "Fragile things break under stress. Robust things stay the same. Antifragile things gain from it, the way a muscle does. Nassim Nicholas Taleb coined the word for his 2012 book Antifragile."),
+ ("What does anti-rivalrous mean?", "A rivalrous thing leaves less for others when you use it, like a loaf of bread. An anti-rivalrous thing is worth more when more people use it, like a language."),
+ ("Does the site keep a record of my touches?", "The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. None of it is sent to us, and you can clear it on the privacy page."),
+ ("Are these authors part of Ascension Technologies?", "No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own."),
+ ("Can I turn the motion off?", "Yes. Use Pause motion at the foot of any page, or the reduced motion setting on your device. A touch then adds its threads quietly, with no ripple and no vibration."),
+ ("Does the site make sound?", "Yes, softly, from your first touch. Each level has its own note, and quiet echoes point toward what is hidden. The speaker button at the top of every page turns it off, and the site remembers. It starts silent if your device asks for reduced motion."),
+],
 "chakras": [
  ("How many petals does each chakra have?", "Root 4, sacral 6, solar plexus 10, heart 12, throat 16, third eye 2 and crown 1,000. The first six add up to 50, one petal for each letter of the Sanskrit alphabet as the tradition counts it."),
  ("What shape is each chakra?", "Inside its petals each lotus holds the shape of an element: a square for the root, a crescent for the sacral, a triangle for the solar plexus, a six-pointed star for the heart and a circle for the throat. The third eye is usually drawn with a downward triangle, and the crown holds a full moon."),
@@ -69,15 +90,51 @@ FAQ = {
  ("Were there always seven chakras?", "No. Traditions differ, and older texts and Tibetan Buddhist sources list other numbers. The familiar set is six chakras plus the crown above them."),
  ("Are chakras scientifically proven?", "Chakras come from yoga and tantra, where they are a map for meditation. They are not organs that medicine can measure, and nothing on this page is medical advice."),
 ],
+"privacy": [
+ ("Does atdao.org use cookies?", "No."),
+ ("Can you tell who I am?", "No. We see totals, such as how many visits lasted a minute. We can’t see a list of people or follow one person around."),
+ ("Is this true of the other projects too?", "This page is about atdao.org only. Each project has its own site and its own way of working."),
+] if COUNT else [
+ ("Does atdao.org use cookies?", "No."),
+ ("Does atdao.org count visits?", "No."),
+],
 "links": [
  ("Who is Aviel Carlos?", "Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries."),
  ("Is this the same as the Linktree?", "It covers the main public links from Aviel’s Linktree, grouped with the rest of the Ascension Technologies projects. The Linktree itself is linked under Follow Aviel."),
+],
+"top-websites": [
+ ("What does this ranking measure?", "How many times people opened a website’s own article on Wikipedia, counted by country over four weeks. One unusually busy day can’t lift a site by itself. It shows which sites people want to know about. It is not a count of Google searches or of visits to the site."),
+ ("Why not use Google’s search numbers?", "Google does not publish a free list of the most searched websites, and companies that estimate one do not let others republish it. Wikipedia’s counts are open to everyone, cover many countries and can be checked."),
+ ("How often is it updated?", "Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates."),
+ ("Why is my country missing or its list short?", "Wikimedia leaves out some countries to protect readers there, and hides small counts everywhere. A country needs at least three websites above that line to appear here."),
+ ("What is left out?", "Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service."),
 ],
 "about": [
  ("Who founded Ascension Technologies?", "Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find."),
  ("Where is Ascension Technologies based?", "In Victoria, British Columbia, Canada."),
  ("What does atdao mean?", "It is short for Ascension Technologies DAO, the open community around the company. By happy accident, atdao (also written åtdao) is the word for sun in CHamoru, the language of Guam and the Mariana Islands. We are not connected to the groups there who carry that name."),
 ]}
+
+if GOOGLE:
+    T["top-websites"].update(title="Top Websites by Country: The World’s Most Searched", description="The most searched websites in the world and in every country we can count, ranked by Google searches and renewed whenever Google publishes a new month.")
+    FAQ["top-websites"] = [
+     ("What does this ranking measure?", "How many times people searched Google for each website in the month shown. We add up the ways people type its name and address. Google rounds these numbers, so treat them as close, not exact."),
+     ("Is this the same as visits?", "No. Many people open a site from an app or a bookmark without searching for it. This shows what people ask Google for."),
+     ("Where do the numbers come from?", "From Google Ads, which shares how often words are searched in each country. We get them through a data company called DataForSEO."),
+     ("How often is it updated?", "We look for new numbers every week. Google publishes a new month about halfway through the next one. If new numbers can’t be fetched, the last good list stays up with its month."),
+     ("Why is my country missing?", "Google does not share search numbers for every country, and a country needs at least ten websites with a count to appear here."),
+     ("What is left out?", "Adult, gambling and piracy sites. Apps and companies count only when they are known mainly as a website or online service. Names that are also ordinary words, such as Line or Threads, count only when the search makes the website clear, so they may sit lower than they should."),
+    ]
+for k, t in TP.items() if GOOGLE else ():
+    FAQ[k] = [
+     ("How was this list made?", f"We chose which websites belong to {t['topic']}. Their order comes only from how often people around the world searched Google for each one in the month shown. It is not a count of visits."),
+     ("Why is a website I know missing?", "It may sit under another level, or be searched for too rarely to reach the top ten."),
+     ("How often does it change?", "Once a month, when Google publishes new numbers. If they can’t be fetched, the last good list stays up with its month.")] + ([("What counts as creative work?", t["about"])] if "about" in t else [])
+for k, t in TP.items() if not GOOGLE else ():
+    FAQ[k] = [
+     ("How was this list made?", f"We chose which websites belong to {t['topic']}. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits."),
+     ("Why is a website I know missing?", "It may sit under another level, have no article of its own, or be looked up too rarely to be counted."),
+     ("How often does it change?", "Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.")] + ([("What counts as creative work?", t["about"])] if "about" in t else [])
 
 def href(depth, path, anchor=""):
     base = "../" * depth + path
@@ -91,16 +148,16 @@ def nav(depth, key):
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a>
 <nav class="links" aria-label="Main">{links}{tg}</nav>
-<details class="menu"><summary>Menu</summary><div>{links}{tg}</div></details></div></header>'''
+{EAR}<details class="menu"><summary>Menu</summary><div>{links}{tg}</div></details></div></header>'''
 
 def footer(depth):
     proj = "".join(f'<li><a href="{e(p["url"])}">{e(p["name"])}</a></li>' for p in P)
     return f'''<footer data-cam="rest"><div class="wrap"><div class="cols">
 <div><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a><p style="color:var(--soft);max-width:22em;margin-top:8px">From intention into fulfilled, conscious, real-world action. Made in Victoria, British Columbia.</p></div>
 <div><h3>Projects</h3><ul>{proj}</ul></div>
-<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li></ul></div>
+<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li><li><a href="{href(depth, "ideas/")}">Ideas we build on</a></li><li><a href="{href(depth, "top-websites/")}">Top websites by country</a></li></ul></div>
 <div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{LINKS["linktree"]}">Linktree</a></li></ul></div>
-</div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
+</div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><a href="{href(depth, "privacy/")}">Privacy</a>{SOUND}<button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
 
 def faq_html(key):
     return "".join(f'<details class="q"{" open" if i == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(FAQ[key]))
@@ -115,6 +172,8 @@ PERSON = {"@type": "Person", "@id": SITE + "about/#founder", "name": "Aviel Carl
 AV = "https://www.wisdomlib.org/hinduism/book/shat-cakra-nirupana-english/d/doc"
 SOURCES = [("Shat-chakra-nirupana (1577), translated by Arthur Avalon: the root", AV + "1144826.html"), ("The sacral lotus, verses 14 to 18", AV + "1144834.html"), ("The navel lotus", AV + "1144836.html"), ("The heart lotus, verses 22 to 27", "https://de.wisdomlib.org/hinduism/book/shat-cakra-nirupana-english/d/doc1144847.html"), ("The throat lotus, verses 28 to 31", AV + "1144852.html"), ("The third eye, from verse 32", AV + "1144855.html"), ("The crown, verse 41", AV + "1144868.html"),
            ("Plato’s solids and the elements (PBS NOVA)", "https://www.pbs.org/wgbh/nova/article/beautiful-losers-platos-geometry-of-elements"), ("Chakra: history and variations (Wikipedia)", "https://en.wikipedia.org/wiki/Chakra")]
+
+IDEAS = [("Civilization Emerging, by Daniel Schmachtenberger", "https://civilizationemerging.com/"), ("Solving the Generator Functions of Existential Risk, Daniel Schmachtenberger, 2017", "https://civilizationemerging.com/solving-generator-function/"), ("An Immanent Metaphysics, by Forrest Landry: about the book and where to read it", "https://civilizationemerging.com/an-immanent-metaphysics/"), ("An Immanent Metaphysics at UVSM Publications: the coming edition", "https://uvsmpublications.com/publications/an-immanent-metaphysics/"), ("The quote on love and choice, with its source in the 2023 edition", "https://www.transfigurism.org/quotations/forrest-landry-on-agency-love-fear-choice"), ("Non-Relativistic Ethics, from Delicate Fire, a show co-created by Forrest Landry", "https://delicatefire.substack.com/p/reading-non-relativistic-ethics-aec06"), ("Antifragility: where the word comes from (Wikipedia)", "https://en.wikipedia.org/wiki/Antifragility")]
 
 def item(p):
     d = {"@type": p["schema"], "@id": SITE + "#" + p["id"], "name": p["name"], "url": p["url"], "description": p["what"]}
@@ -137,16 +196,31 @@ def ld(key):
             pic = {"@type": "ImageObject", "contentUrl": SITE + CHART, "width": 1600, "height": 1000, "caption": IMG[key][3], "creditText": "Ascension Technologies", "creator": {"@id": SITE + "#org"}}
             page.update(primaryImageOfPage=pic, about={"@type": "Thing", "name": "Chakra", "sameAs": "https://en.wikipedia.org/wiki/Chakra"})
             g.append({"@type": "Article", "@id": url + "#article", "headline": t["title"], "description": t["description"], "image": pic, "author": {"@id": SITE + "#org"}, "publisher": {"@id": SITE + "#org"}, "datePublished": "2026-12-31", "dateModified": TODAY, "mainEntityOfPage": {"@id": url + "#page"}, "citation": [u for _, u in SOURCES]})
+        if key == "top-websites" or key in TP:
+            ranked = TOP["lists"]["topic:" + TP[key]["id"] if key in TP else "world"]
+            g.append({"@type": "ItemList", "@id": url + "#ranking", "name": f"Most {MOST} websites for {TP[key]['topic']}" if key in TP else f"Most {MOST} websites in the world", "itemListOrder": "https://schema.org/ItemListOrderAscending", "numberOfItems": len(ranked), "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": TOP["sites"][x[0]][0]} for i, x in enumerate(ranked)]})
+            page.update(dateModified=TOP["updated"])
         if key == "connectome": g.append(item(next(p for p in P if p["id"] == "connectome")))
-        g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ascension Technologies", "item": SITE}, {"@type": "ListItem", "position": 2, "name": key.capitalize(), "item": url}]})
+        g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ascension Technologies", "item": SITE}, {"@type": "ListItem", "position": 2, "name": "Top websites" if key in TP else key.replace("-", " ").capitalize(), "item": SITE + T["top-websites"]["path"] if key in TP else url}] + ([{"@type": "ListItem", "position": 3, "name": TP[key]["name"], "item": url}] if key in TP else [])})
     return json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/")
 
+BODY = """
+<p style="color:var(--soft)">Around the lotuses, one body of light changes as you climb: a cell, a cell dividing, a helix, a mind, a world, a tree, a galaxy. Scroll back up and it all runs backwards. Touch the page anywhere: a ripple crosses it, fades, and leaves new threads behind. <a href="%s">See the ideas behind it</a></p>""" % ("ideas/" + "index.html" * PREVIEW) if "mind" in GENES.get("home", []) else ""
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
+EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js", "portal.js"] + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
 def page(key, body, dim=1):
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
-    t = T[key]; depth = 1 if t["path"] else 0; up = "../" * depth; url = SITE + t["path"]
-    search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors scroll up the spine to meet seven public projects, then see them from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
+    t = T[key]; depth = t["path"].count("/"); up = "../" * depth; url = SITE + t["path"]
+    search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
+    on = GENES["everywhere"] + GENES.get(key, [])
+    genes = f' data-genes="{" ".join(on)}"' if on else ""
+    ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
+    count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
+    css, js = EXTRA.get(key, ("", []))
+    css = f'\n<link rel="stylesheet" href="{up}assets/{css}">' if css else ""
+    if key in TP: css += "\n<script>try{if(sessionStorage.getItem('bloom'))document.documentElement.classList.add('bloom-in')}catch{}</script>"
+    count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in ["grow.js"] * ("grow" in GENES["everywhere"]) + ["ripple.js"] * ("ripple" in GENES["everywhere"]) + ["senses.js"] * ("senses" in GENES["everywhere"]) + ["draw.js"] * ("draw" in GENES["everywhere"]) + js) + count
     doc = f'''<!DOCTYPE html>
 <html lang="{LANG}">
 <head>
@@ -177,10 +251,10 @@ def page(key, body, dim=1):
 <link rel="manifest" href="{up}site.webmanifest">
 <link rel="alternate" type="text/plain" href="{up}llms.txt" title="Guide for AI assistants">
 <link rel="preload" href="{up}assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}assets/site.css">
+<link rel="stylesheet" href="{up}assets/site.css">{css}
 <script type="application/ld+json">{ld(key)}</script>
 </head>
-<body data-page="{key}" data-dim="{dim}">
+<body data-page="{key}" data-dim="{dim}"{ready}{genes}>
 <canvas id="field" aria-hidden="true"></canvas>
 {nav(depth, key)}
 <main id="main">
@@ -188,11 +262,35 @@ def page(key, body, dim=1):
 </main>
 {footer(depth)}
 <script src="{up}assets/field.js" defer></script>
-<script src="{up}assets/site.js" defer></script>
+<script src="{up}assets/site.js" defer></script>{count}
 </body>
 </html>
 '''
     f = OUT / t["path"] / "index.html"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(doc)
+
+# ---------- leaderboard pieces ----------
+def day(s, year=True): d = date.fromisoformat(s); return f"{d.day} {d:%B}" + (f" {d.year}" if year else "")
+def tlogo(i, depth=1):
+    n, _, _, has, light = TOP["sites"][i]
+    return f'<span class="logo{" dark" if has and light else ""}" aria-hidden="true">' + (f'<img src="{"../" * depth}assets/logos/{i}.webp" alt="" loading="lazy">' if has else e(n[0].upper())) + "</span>"
+def moved(k, old):
+    if not TOP["before"]: return "<i></i>"
+    return '<i class="new">New</i>' if old is None else f'<i class="rise">Up {old - k}</i>' if old > k else f'<i class="fall">Down {k - old}</i>' if old < k else "<i>Same</i>"
+tname = lambda x: TOP["sites"][x[0]][0]
+MOST, COUNTS = ("searched", "Google searches") if GOOGLE else ("looked-up", "Look-ups")
+SPAN = f"{date.fromisoformat(TOP['to']):%B %Y}" if GOOGLE else f'{day(TOP["from"], TOP["from"][:4] != TOP["to"][:4])} to {day(TOP["to"])}'
+def steps(rows, d): return "".join(f'<li value="{k}">{tlogo(x[0], d)}<b>{e(tname(x))}</b><span>{e(TOP["sites"][x[0]][1])}</span></li>' for k, x in enumerate(rows[:3], 1))
+def ranks(rows, d): return "".join(f'<li><em>{k}</em>{tlogo(i, d)}<div><b>{e(TOP["sites"][i][0])}</b><span>{e(TOP["sites"][i][2] or TOP["sites"][i][1])}</span></div><small>{n:,}</small>{moved(k, old)}</li>' for k, (i, n, old) in enumerate(rows[3:], 4))
+def kinds(t):
+    """The first three of every form inside a topic, such as music or film."""
+    if "forms" not in t: return ""
+    every = json.loads((ROOT / "src/top-catalog.json").read_text())["sites"]
+    none = lambda f: f'<p class="note">{e(", ".join(every[q][0] for q in f["sites"][:-1]) + " and " + every[f["sites"][-1]][0])} belong here, but we have no usable numbers for them yet.</p>'
+    top = lambda f: TOP["lists"].get(f"topic:{t['id']}:{f['name']}", [])
+    return f'''<section class="band" id="forms" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><h2>The first three of every kind</h2><div class="forms">{"".join(f'<div><h3>{e(f["name"])}</h3>' + (none(f) if not top(f) else "<ol>" + "".join(f'<li>{tlogo(i, 2)}<b>{e(TOP["sites"][i][0])}</b><small>{n:,}</small></li>' for i, n, _ in top(f)) + "</ol>") + "</div>" for f in t["forms"])}</div></div></section>'''
+def topdata(keys, rows=None):
+    d = {"sites": {x[0]: TOP["sites"][x[0]] for x in rows}, "lists": {"here": rows}} if rows else {k: TOP[k] for k in keys} | {"lists": {c: v for c, v in TOP["lists"].items() if c[:6] != "topic:"}}
+    return f'<script type="application/json" id="top-data">{json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>'
 
 # ---------- home ----------
 def now(id):
@@ -202,34 +300,61 @@ def now(id):
     if s.get("offline"): return '<p class="now off">This site is offline right now. We check it four times a day.</p>'
     return f'<p class="now">On the site now: <q>{e(s["title"])}</q></p>' if s.get("title") else ""
 
-def center(i, p):
-    more = f'<a class="btn" href="{href(0, p["more"] + "/")}">How it works</a>' if p.get("more") else ""
-    return f'''<section class="center{" right" if i % 2 else ""}" id="{p["id"]}" data-cam="{i}" style="--c:{p["hue"]}" aria-labelledby="h-{p["id"]}"><div class="wrap"><div class="copy">
-<p class="seat">{p["center"]} · {e(p["kind"])}</p><h2 id="h-{p["id"]}">{e(p["name"])}</h2>
-<p class="what">{e(p["what"])}</p><p class="why">{e(p["why"])}</p>
-<ul>{"".join(f"<li>{e(f)}</li>" for f in p["facts"])}</ul>
-<div class="row"><a class="btn main" href="{e(p["url"])}">{e(p["cta"])}</a>{more}</div>{now(p["id"])}</div></div></section>'''
+def place(x):
+    p = next((p for p in P if p["id"] == x.get("project")), None)
+    if not p and "path" not in x and "url" not in x: return f'<li><div class="soon"><b>{e(x["name"])}</b><span>{e(x["line"])}</span></div></li>'
+    url = p["url"] if p else href(0, x["path"]) if "path" in x else x["url"]
+    mark = ' id="%s"' % p["id"] if p and p["id"] not in {v["id"] for v in LV} else ""          # keeps old links to a project working
+    return f'<li{mark}><a href="{e(url)}"><div><b>{e(p["name"] if p else x["name"])}</b><span>{e(x["line"])}</span></div><i>{e(x["cta"])}</i></a></li>'
 
-rail = '<nav class="rail" aria-label="Seven projects">' + "".join(f'<a href="#{p["id"]}" style="--c:{p["hue"]}"><span>{e(p["name"])}</span></a>' for p in P) + "</nav>"
-directory = "".join(f'<li style="--c:{p["hue"]}"><a href="{e(p["url"])}"><b>{e(p["name"])}</b><span>{e(p["kind"])}</span><i>{"connectome web app" if p["id"] == "connectome" else e(p["label"])}</i></a></li>' for p in P)
-forms = "".join(f'<tr style="--c:{p["hue"]}"><td class="dot">{p["center"]} <span style="color:var(--soft)">({p["sanskrit"]})</span></td><td>{p["petals"]}</td><td>{e(p["form"])}</td></tr>' for p in reversed(P))
+def orbs(v):
+    """The level's top three websites: plain links, which assets/portal.js lifts into a triangle around the lotus."""
+    t = TP.get(LEAD.get(v["at"]))
+    if not t: return ""
+    link = href(0, t["path"]); three = TOP["lists"]["topic:" + t["id"]][:3]; name = lambda i: e(TOP["sites"][i][0])
+    return f'''<div class="orbs" data-at="{v["at"]}"><p><a href="{link}">See the top 10 websites for {e(t["topic"])}</a></p>''' + "".join(f'''<a href="{link}" data-k="{k}" data-img="{f"assets/logos/{i}.webp" if TOP["sites"][i][3] else ""}" data-letter="{name(i)[0].upper()}" data-light="{TOP["sites"][i][4]}" aria-label="{name(i)}, number {k + 1} for {e(t["topic"])}. Opens the top 10.">{tlogo(i, 0)}<b>{name(i)}</b></a>''' for k, (i, *_) in enumerate(three)) + "</div>"
+LEAD = {t["at"]: k for k, t in TP.items()}
 
-page("home", f'''{rail}
-<section class="hero" data-cam="hero"><div class="wrap"><div class="copy">
-<h1>Ascension Technologies turns intention into real life</h1>
-<p class="lead">Seven living projects, one spine. They help people find good work, celebrate, get out of the house, hear great stories and see their own path more clearly.{ALL_OPEN}</p>
-<div class="row"><a class="btn main" href="#find-great-service">Start at the root</a><a class="btn" href="#projects">See all seven</a></div></div></div></section>
-{"".join(center(i, p) for i, p in enumerate(P))}
+def level(k, v):
+    c, up = CH[v["at"]], LV[k + 1] if k + 1 < len(LV) else None
+    nxt = f'<div class="up"><p>{e(v["next"][up["id"]])}</p><a href="#{up["id"]}" style="--n:{CH[up["at"]]["hue"]}">Next level up: {e(up["name"])}</a></div>' if up else ""
+    return f'''<section class="center{" right" if v["at"] % 2 else ""}" id="{v["id"]}" data-cam="{v["at"]}" style="--c:{c["hue"]}" aria-labelledby="h-{v["id"]}"><div class="wrap"><div class="copy">
+<p class="seat">{c["name"]} · {e(v["gloss"])}</p><h2 id="h-{v["id"]}">{e(v["name"])}</h2>
+<p class="what">{e(v["text"])}</p><p class="why">{e(v["more"])}</p>
+{f'<p class="plan">{e(v["plan"])}</p>' if "plan" in v else ""}<div class="pane places"><ul>{"".join(map(place, v["places"]))}</ul></div>{orbs(v)}{nxt}</div></div></section>'''
+
+def status(id):
+    s = SEEN.get(id, {})
+    if s.get("offline"): return '<small class="off">' + ("Paused right now: its server is offline, so signing in may not work." if id in HEALTH else "Offline right now.") + "</small>"
+    return f'<small>On the site now: <q>{e(s["title"])}</q></small>' if s.get("title") else ""
+
+rail = '<nav class="rail" aria-label="Jump to a level">' + "".join(f'<a href="#{v["id"]}" style="--c:{CH[v["at"]]["hue"]}"><span>{e(v["name"])}</span></a>' for v in LV) + "</nav>"
+stops = '<nav class="stops" aria-label="Levels of the path">' + "".join(f'<a href="#{v["id"]}" data-at="{v["at"]}" style="--c:{CH[v["at"]]["hue"]}"><b>{e(v["name"])}</b><span>{e(v["gloss"])}</span></a>' for v in reversed(LV)) + "</nav>"
+open_now = [(p["id"], p["name"], p["kind"], p["url"], p["hue"], p["label"]) for p in P] + [("vitality", "Vitality", "The philosophy these projects grew from", VITALITY, CH[1]["hue"], "vitality.atdao.org")]
+inpath = {v["id"] for v in LV} | set(SEAT)
+directory = "".join(f'<li style="--c:{h}"{"" if i in inpath else " id=" + i}><a href="{e(u)}"><b>{e(n)}</b><span>{e(k)}{status(i)}</span><i>{"connectome web app" if i == "connectome" else e(l)}</i></a></li>' for i, n, k, u, h, l in open_now)
+on = {v["at"]: v["name"] for v in LV}
+forms = "".join(f'<tr style="--c:{c["hue"]}"><td class="dot">{c["name"]} <span style="color:var(--soft)">({c["sanskrit"]})</span></td><td>{c["petals"]:,}</td><td>{e(c["solid"])}</td><td>{e(on.get(i, "Still forming"))}</td></tr>' for i, c in reversed(list(enumerate(CH))))
+
+VOICES = {k: v for k, v in json.loads((ROOT / "src/voices.json").read_text()).items() if k != "note"}      # older voices beside the story's chapters
+voices = f'<script type="application/json" id="voices">{json.dumps(VOICES, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>\n' if "story" in GENES.get("home", []) else ""
+page("home", f'''{voices}{rail}
+{stops}<section class="hero path" id="path" data-cam="path"><div class="wrap"><div class="copy"><p class="crumb">Ascension Technologies</p>
+<h1>A path that leads to living</h1>
+<p class="lead">Find what brings you alive, make something of it, be useful to someone, then go and enjoy the day. Each level leads to the next. Start at whichever one fits you now.</p>
+<div class="row"><a class="btn main" href="#{LV[0]["id"]}">Start at {e(LV[0]["name"])}</a><a class="btn" href="#{LV[-1]["id"]}">Go straight to {e(LV[-1]["name"])}</a></div></div></div></section><div class="map" data-cam="path"></div>
+<script>if(matchMedia("(max-width:900px),(max-aspect-ratio:95/100)").matches)document.getElementById("path").dataset.cam="hero"</script>
+{"".join(level(k, v) for k, v in enumerate(LV))}
 <section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2><p class="lead">The center is everything, the center is everywhere.<br>The whole thing is Connectome.</p></div></section>
-<section class="list" data-cam="above" aria-label="All seven projects"><div class="wrap"><ul class="pane dir">{directory}</ul>
+<section class="list" data-cam="above" aria-label="Everything open to the public"><div class="wrap"><ul class="pane dir">{directory}</ul>
 <p class="pane mid">Connectome is our personal AI, and it is also our name for how all of this connects. This page looks in on every site four times a day and changes when they do. <a href="{href(0, "connectome/", "#sites")}">See how the sites connect</a></p></div></section>
-<section class="band join" id="vitality" data-cam="ground" data-side="0"><div class="wrap"><h2>And beneath it all, Vitality</h2><p class="lead">Every project here grew from one question: what brings you alive? True Vitality is the philosophy underneath them, and the places it could become.</p>
-<div class="row"><a class="btn main" href="{VITALITY}">Visit Vitality</a><a class="btn" href="{VITALITY}canon/">Read the canon</a></div>{now("vitality")}</div></section>
+<section class="band below" id="promise" data-cam="floor" data-side="0"><div class="wrap"><h2>And beneath it all, a promise</h2><p class="lead">AI as steward of life, not master of it. The Stewardship is an open doctrine for AI that serves life.</p>
+<div class="row"><a class="btn main" href="https://stewardship.atdao.org/">Read the doctrine</a><a class="btn" href="{href(0, "connectome/")}">How Connectome works</a></div></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What you are looking at</h2>
-<p>The figure behind these pages is drawn live as you scroll. It follows the seven chakras of Indian tradition, each with its traditional number of lotus petals, rising along a central channel with two others weaving around it.</p>
-<p style="color:var(--soft)">The solids inside the lotuses come from sacred geometry. Pairing them with chakras is a modern habit, and here it is our own choice. The Flower of Life rests beneath the root, and the domes standing on it are for Vitality.</p>
+<p>The figure behind these pages is drawn live as you scroll. It follows the seven chakras of Indian tradition, each with its traditional number of lotus petals, rising along a central channel with two others weaving around it.</p>{BODY}
+<p style="color:var(--soft)">The solids inside the lotuses come from sacred geometry. Pairing them with chakras is a modern habit, and here it is our own choice. The Flower of Life rests beneath the root.{" Small, faint lotuses are levels still forming." if len(LV) < len(CH) else ""}</p>
 <p><a href="{href(0, "chakras/")}">See the shape and petals of each chakra up close</a></p></div>
-<div class="scroll"><table><thead><tr><th scope="col">Centre</th><th scope="col">Petals</th><th scope="col">Form inside</th></tr></thead><tbody>{forms}</tbody></table></div></div></section>
+<div class="scroll"><table><thead><tr><th scope="col">Centre</th><th scope="col">Petals</th><th scope="col">Form inside</th><th scope="col">On our path</th></tr></thead><tbody>{forms}</tbody></table></div></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div><h2>Good questions</h2></div><div>{faq_html("home")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>Come build it with us</h2><p class="lead">Bring an idea, a skill or just an honest opinion. There is nothing to buy, and every real contribution is recognized.</p>
 <div class="row"><a class="btn main" href="{TELEGRAM}">Join the community</a><a class="btn" href="{href(0, "contribute/")}">See how contributing works</a></div></div></section>''')
@@ -237,7 +362,7 @@ page("home", f'''{rail}
 # ---------- connectome ----------
 crumb = f'<p class="crumb"><a href="{href(1, "")}">Ascension Technologies</a></p>'
 APP = next(p for p in P if p["id"] == "connectome")["url"]
-page("connectome", f'''<section class="sub hero" data-cam="5" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>A personal AI operating system for your life</h1>
+page("connectome", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>A personal AI operating system for your life</h1>
 <p class="lead">Connectome helps you move from where you are to where you want to be. Its intelligence, Aura, learns what matters to you, maps what is possible and helps you take the next real step.</p>
 <div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a><a class="btn" href="{GITHUB}/connectome-web">View the code</a></div>{now("connectome") if SEEN.get("connectome", {}).get("offline") else ""}</div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap pane"><h2>How it works</h2><div class="grid four">
@@ -288,10 +413,63 @@ page("about", f'''<section class="sub hero" data-cam="6" data-side=".45"><div cl
 <div><h3>Guidance, not manipulation</h3><p>Suggestions should help you choose. They should never choose for you.</p></div>
 <div><h3>Privacy is sacred</h3><p>What you share about your life belongs to you.</p></div>
 <div><h3>People stay in charge</h3><p>Sensitive decisions need a person’s yes. <a href="https://stewardship.atdao.org/">The Stewardship</a> sets this out in full.</p></div></div></div></section>
-<section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The founder</h2></div><div class="stack"><p>Aviel Carlos Andromeda grew up in Victoria and built <a href="https://aventi.app/">Aventi</a> to make local events easier to find. The other projects grew from the same wish: less time looking at life through a screen, and more time in it. The philosophy beneath them has its own home at <a href="{VITALITY}">Vitality</a>.</p>
+<section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The founder</h2></div><div class="stack"><p>Aviel Carlos Andromeda grew up in Victoria and built <a href="https://aventi.app/">Aventi</a> to make local events easier to find. The other projects grew from the same wish: less time looking at life through a screen, and more time in it. The philosophy they grew from has its own home at <a href="{VITALITY}">Vitality</a>.</p>
 <p>You can reach Aviel through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p></div></div></section>
+<section class="band" data-cam="3" data-side="0"><div class="wrap two pane"><h2>Who we learn from</h2><div class="stack"><p>Two bodies of work shape how this site behaves. Daniel Schmachtenberger’s <a href="https://civilizationemerging.com/">Civilization Emerging</a> asks how a civilization can gain from strain instead of breaking. Forrest Landry’s <a href="https://civilizationemerging.com/an-immanent-metaphysics/">An Immanent Metaphysics</a> starts from the living meeting between things.</p>
+<p>Touch this page and you can feel both. <a href="{href(1, "ideas/")}">See how we use their ideas</a></p></div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Quick answers</h2><div>{faq_html("about")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>See what is open today</h2><div class="row"><a class="btn main" href="{href(1, "", "#projects")}">See all seven projects</a></div></div></section>''')
+
+# ---------- the ideas behind the site ----------
+CE, GEN, IMM, MFLB = "https://civilizationemerging.com/", "https://civilizationemerging.com/solving-generator-function/", "https://civilizationemerging.com/an-immanent-metaphysics/", "https://mflb.com/"
+older = f'''<section class="band" id="older-voices" data-cam="5" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Older voices</h2><p style="color:var(--soft)">Buddhist, Christian and Muslim</p></div><div class="stack">
+<p>Beside each chapter of the <a href="{href(1, "")}">story on the home page</a> you can open a short passage from each of these three traditions, with its source.</p>
+<p>{e(VOICES["use"])}</p><p class="note">{e(VOICES["credit"])}</p></div></div></section>
+''' if "story" in GENES.get("home", []) else ""
+page("ideas", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>Touch this page. It grows.</h1>
+<p class="lead">A ripple crosses everything you can see, then fades. What it leaves behind is a new set of threads, tied to the ones already there. The more it is touched, the more it can hold. Drag to draw with light, and listen: what is hidden echoes back.</p>
+<div class="row"><a class="btn main" href="#how">See the ideas behind it</a></div></div></div></section>
+<section class="band" id="how" data-cam="3" data-side="0"><div class="wrap pane"><h2>From an idea to something you can feel</h2><div class="grid">
+<div><h3>It gains from being disturbed</h3><p>Every touch is answered with a little more than the last. The more you come back, stay and take part, the further things open. That is antifragility in miniature.</p></div>
+<div><h3>Nothing is thrown away</h3><p>The ripple’s light becomes the web. Living systems work in closed loops like this, where the end of one thing feeds the next.</p></div>
+<div><h3>No one loses</h3><p>What your touch adds takes nothing from anyone. We want the projects here to work the same way.</p></div>
+<div><h3>It begins where you are</h3><p>The ripple starts under your finger, and nowhere else. The moment of contact comes first, and the pattern grows out of it. Drag, and your line is drawn all around the lotus, then folds into its heart.</p></div>
+<div><h3>The same for everyone</h3><p>Any page, any screen, any visitor: the same touch gets the same kind of answer. You can see it, hear it, and feel it on phones that allow it.</p></div>
+<div><h3>No sudden jumps</h3><p>Each level moves like its element: earth is heavy, water runs in rings, fire leaps, air turns. It settles smoothly. It never holds up a link, and you can pause it whenever you like.</p></div></div></div></section>
+<section class="band" id="civilization-emerging" data-cam="4" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Civilization Emerging</h2><p style="color:var(--soft)">Daniel Schmachtenberger</p></div><div class="stack">
+<p>Civilization Emerging gathers Daniel Schmachtenberger’s public talks and essays on how a global civilization could last. One question on its front page is how to make a world that is anti-fragile while powerful technology spreads into more and more hands.</p>
+<p>His 2017 essay on the roots of existential risk gives a demanding answer: <q>Anti-fragility in the presence of decentralized exponential technology requires anti-rivalry.</q> Win-lose games multiplied by that kind of power end themselves. He also asks for closed loops, which do not use up one place and pile up waste in another.</p>
+<p><b>What we take from it:</b> build things that get better as more people use them, and ask of each one who might lose by it.</p>
+<div class="row"><a class="btn" href="{CE}">Visit Civilization Emerging</a><a class="btn" href="{GEN}">Read the essay</a></div></div></div></section>
+<section class="band" id="immanent-metaphysics" data-cam="5" data-side="0"><div class="wrap two pane"><div class="stack"><h2>An Immanent Metaphysics</h2><p style="color:var(--soft)">Forrest Landry</p></div><div class="stack">
+<p>Forrest Landry’s book looks for the ground that being, knowing and choosing share. It works with three aspects of anything real. As we read it, the immanent is the living interaction itself, the omniscient is the view from outside, and the transcendent is what makes either possible. The three are distinct, and never found apart. The immanent is the most basic.</p>
+<p>Two of its ideas become guides for acting well. Symmetry means staying the same when only the surroundings change. Continuity means that small changes have small effects. And on love, in six words: <q>Love is that which enables choice.</q></p>
+<p><b>What we take from it:</b> start from the meeting between a person and the thing in front of them, treat people alike, avoid nasty surprises, and leave them with more choice than they came with.</p>
+<div class="row"><a class="btn" href="{IMM}">About the book</a><a class="btn" href="{MFLB}">Forrest Landry’s site</a></div></div></div></section>
+{older}<section class="band" id="where" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Where you meet them here</h2></div><ul class="src">
+<li><a href="{href(1, "")}">The path</a> starts at whichever level fits you, and every level leads on to another.</li>
+<li><a href="{href(1, "connectome/")}">Connectome</a> is meant to learn from what you finish and what you skip, so a wrong suggestion makes the next one better.</li>
+<li><a href="{href(1, "contribute/")}">Contributing</a> is open, with nothing to buy. Each useful thing one person adds is there for everyone.</li>
+<li><a href="https://stewardship.atdao.org/">The Stewardship</a> keeps people in charge of decisions that matter.</li></ul></div></section>
+<section class="band" id="ask" data-cam="6" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Questions</h2><p style="color:var(--soft)">A page that grows threads is a picture of these ideas, not proof of them. The originals say far more, and say it better.</p></div><div>{faq_html("ideas")}</div></div></section>
+<section class="band" id="sources" data-cam="above" data-side="0"><div class="wrap two pane"><h2>Sources</h2><ul class="src">{"".join(f'<li><a href="{u}">{e(n)}</a></li>' for n, u in IDEAS)}</ul></div></section>''')
+
+# ---------- privacy ----------
+counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">
+<p>We want this site to be worth your time and worth coming back to, so we count three things:</p>
+<ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li></ul>
+<p>We also count page views, the site that sent you, and whether a visit led on to one of the projects. We don’t record which link you chose.</p></div></div></section>
+<section class="band" id="kept" data-cam="5" data-side="0"><div class="wrap pane"><h2>Where it is kept</h2><div class="grid">
+<div><h3>In your browser</h3><p>The days you visited in the last 28, and the length of your current visit. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
+<div><h3>At GoatCounter</h3><p>The totals are kept by <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, a counting service with no ads. It also totals browser types, languages and countries. It uses your internet address to avoid counting you twice, holds the match in memory for up to 8 hours and does not store the address.</p></div>
+<div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div></div></div></section>
+<section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
+<p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>
+<p>If your device is set to a European time zone, nothing about your visits is kept in your browser. We only count time on each page.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
+page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>We count visits, never people</h1>
+<p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
+{counted}
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{GROWN}None of this is sent to us. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):
@@ -315,12 +493,13 @@ def cname(c): return f'{c["id"]}-chakra-{c["sanskrit"].lower()}-{c["petals"]}-pe
 for c in CH: (pics / cname(c)).write_text(lotus(c)[1])
 chart = "".join(f'<tr style="--c:{c["hue"]}"><th scope="row" class="dot"><a href="#{c["id"]}">{c["name"]}</a> <span>{c["sanskrit"]}</span></th><td>{c["petals"]:,}</td><td>{c["shape"]}</td><td>{c["element"]}</td><td>{e(c["solid"])}</td><td>{c["old"]}</td></tr>' for c in reversed(CH))
 def lotus_section(i, c):
-    p = P[i]
+    v = next((v for v in LV if v["at"] == i), None)
+    ours = f'<p class="now">On our own path, this centre is <a href="{href(1, "", "#" + v["id"])}">{e(v["name"])}</a>.</p>' if v else ""
     return f'''<section class="center chakra{" right" if i % 2 else ""}" id="{c["id"]}" data-cam="{i}" style="--c:{c["hue"]}" aria-labelledby="h-{c["id"]}"><div class="wrap"><div class="copy">
 <div class="crest"><img src="../assets/chakras/{cname(c)}" alt="{lotus(c)[0]}" width="132" height="132" loading="lazy"><div><p class="seat">{c["sanskrit"]} · {c["seat"]}</p><h2 id="h-{c["id"]}">{c["name"]} chakra</h2></div></div>
 <p class="what">{e(c["text"])}</p><p class="why">{e(c["form"])}</p>
 <dl><div><dt>Petals</dt><dd>{c["petals"]:,}</dd></div><div><dt>Shape</dt><dd>{c["shape"]}</dd></div><div><dt>Element</dt><dd>{c["element"]}</dd></div><div><dt>Seed sound</dt><dd>{c["seed"]}</dd></div><div><dt>Colour in 1577</dt><dd>{c["old"]}</dd></div><div><dt>Colour today</dt><dd>{c["now"]}</dd></div></dl>
-<p class="now">On our own spine, this centre carries <a href="{e(p["url"])}">{e(p["name"])}</a>.</p></div></div></section>'''
+{ours}</div></div></section>'''
 page("chakras", f'''<nav class="rail" aria-label="Seven chakras">{"".join(f'<a href="#{c["id"]}" style="--c:{c["hue"]}"><span>{c["name"]}</span></a>' for c in CH)}</nav>
 <section class="sub hero" data-cam="all" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>The seven chakra shapes, in living geometry</h1>
 <p class="lead">Each chakra is a lotus with its own number of petals and its own shape inside: square, crescent, triangle, star, circle, a downward triangle and the full moon. Scroll, and each one turns in front of you.</p>
@@ -336,6 +515,31 @@ page("chakras", f'''<nav class="rail" aria-label="Seven chakras">{"".join(f'<a h
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The chart as a picture</h2><p>Free to save, print or share for teaching and personal practice. A link back to this page is kind.</p></div><a href="../{CHART}"><img class="wide" src="../{CHART}" alt="{IMG["chakras"][3]}" width="1600" height="1000" loading="lazy"></a></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Questions people ask</h2><h3>Where this comes from</h3><ul class="src">{"".join(f'<li><a href="{u}">{e(n)}</a></li>' for n, u in SOURCES)}</ul></div><div>{faq_html("chakras")}</div></div></section>
 <section class="band join" data-cam="ground" data-side="0"><div class="wrap"><h2>From the map to the walk</h2><p class="lead">Vitality is where we ask what brings you alive. Connectome helps you take the next step toward it.</p><div class="row"><a class="btn main" href="{VITALITY}">Visit Vitality</a><a class="btn" href="{href(1, "connectome/")}">Meet Connectome</a></div></div></section>''')
+
+# ---------- top websites ----------
+world, lands = TOP["lists"]["world"], sorted((c for c in TOP["lists"] if c in TOP["names"]), key=lambda c: TOP["names"][c])
+def seats(d, skip=""): return '<ul class="seats">' + "".join(f'<li style="--c:{CH[t["at"]]["hue"]}"><a href="{href(d, t["path"])}"><small>{CH[t["at"]]["name"]}</small><b>{e(t["name"])}: {e(t["topic"])}</b><span>{e(", ".join(map(tname, TOP["lists"]["topic:" + t["id"]][:3])))}</span></a></li>' for k, t in reversed(TP.items()) if k != skip) + "</ul>"
+CHAKRAS = f'<section class="band" id="levels" data-cam="above" data-side="0"><div class="wrap pane"><h2>The top ten for each level of our path</h2>{seats(1)}</div></section>' if TP else ""
+SRC = '<h3>Sources</h3><ul class="src">' + ('<li>Google Ads search volume, through <a href="https://dataforseo.com/">DataForSEO</a></li>' if GOOGLE else '<li><a href="https://meta.wikimedia.org/wiki/Differential_privacy">Wikimedia’s page views by country</a></li>') + '<li><a href="https://www.wikidata.org/">Wikidata, for names and addresses</a></li><li>Logos from <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, <a href="https://github.com/gilbarbara/logos">SVG Logos</a> and <a href="https://simpleicons.org/">Simple Icons</a></li></ul><p class="note">Logos belong to their owners. Showing one here does not mean that they endorse this page, or that we endorse them. A letter stands in where we have no logo we may use.</p>'
+page("top-websites", f'''<section class="board" id="top" data-cam="above" data-side=".2"><div class="wrap"><div>{crumb}<h1>The websites people {"search for" if GOOGLE else "look up"} most</h1>
+<p class="lead">Ranked for the whole world and for {len(lands)} countries, {"by how often people search Google for each site. Updated when Google publishes a new month." if GOOGLE else "from how often people look each site up on Wikipedia. Updated every two weeks."}</p>
+<label class="pick"><span>Show the ranking for</span><select id="country"><option value="world">The whole world</option>{"".join(f'<option value="{c}">{e(TOP["names"][c])}</option>' for c in lands)}</select></label></div>
+<div class="stage"><canvas id="podium" aria-hidden="true"></canvas><ol class="steps3" aria-label="Top three">{steps(world, 1)}</ol></div></div></section>
+<section class="list" id="ranking" data-cam="above" data-side="0"><div class="wrap pane"><div class="head3"><h2>Next in <span data-where>the world</span></h2><p>{COUNTS}, {SPAN}</p></div>
+<ol class="ranks" start="4">{ranks(world, 1)}</ol><p class="note" id="few" hidden>This list is shorter because only these sites were {"searched for" if GOOGLE else "looked up"} often enough here to be counted.</p></div></section>
+{CHAKRAS}<section class="band" id="countries" data-cam="above" data-side="0"><div class="wrap pane"><h2>The top three in every country</h2><ul class="lands">{"".join(f'<li><a href="#ranking" data-go="{c}"><b>{e(TOP["names"][c])}</b><span>{e(", ".join(map(tname, TOP["lists"][c][:3])))}</span></a></li>' for c in lands)}</ul></div></section>
+<section class="band" id="how" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>How it is counted</h2>{SRC}</div><div>{faq_html("top-websites")}</div></div></section>
+{topdata(("before", "names", "sites"))}''', .22)
+
+for k, t in TP.items():
+    c, v, rows_ = CH[t["at"]], next(v for v in LV if v["at"] == t["at"]), TOP["lists"]["topic:" + t["id"]]
+    page(k, f'''<section class="hero seatpage" id="top" data-cam="{t["at"]}" data-side=".45" data-dim="1" style="--c:{c["hue"]}"><div class="wrap"><div class="copy chakra"><p class="crumb"><a href="{href(2, "", "#" + v["id"])}">{e(v["name"])} on the path</a></p>
+<p class="seat">{c["name"]} chakra · {c["sanskrit"]}</p><h1>Top websites for {e(t["topic"])}</h1><p class="lead">{e(c["text"])}</p><p class="why">On our path this centre is {e(v["name"])}: {e(v["gloss"][0].lower() + v["gloss"][1:])}.</p>
+<dl><div><dt>Petals</dt><dd>{c["petals"]:,}</dd></div><div><dt>Shape</dt><dd>{c["shape"]}</dd></div><div><dt>Element</dt><dd>{c["element"]}</dd></div></dl></div></div></section>
+<section class="board solo" id="three" data-cam="above" data-side="0" data-dim=".22" style="--c:{c["hue"]}"><div class="wrap"><h2>The three most {"searched" if GOOGLE else "looked up"}</h2><div class="stage"><canvas id="podium" aria-hidden="true"></canvas><ol class="steps3" aria-label="Top three">{steps(rows_, 2)}</ol></div></div></section>
+<section class="list" id="ranking" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><div class="head3"><h2>The rest of the top {"ten" if len(rows_) == 10 else len(rows_)}</h2><p>{COUNTS} worldwide, {SPAN}</p></div><ol class="ranks" start="4">{ranks(rows_, 2)}</ol></div></section>
+{kinds(t)}<section class="band" id="how" data-cam="{t["at"]}" data-side="0" data-dim=".4"><div class="wrap two pane"><div class="stack"><h2>How it is counted</h2>{SRC}</div><div>{faq_html(k)}</div></div></section>
+<section class="band" id="levels" data-cam="all" data-side="0" data-dim=".5"><div class="wrap pane"><h2>The other levels</h2>{seats(2, k)}<p class="note"><a href="{href(2, "top-websites/")}">See the whole world and every country</a></p></div></section>{topdata((), rows_)}''')
 
 # ---------- links ----------
 def rows(links): return "".join(f'<li><a href="{e(u)}"><b>{e(n)}</b><span>{e(d)}</span></a></li>' for n, d, u in links)
@@ -354,13 +558,13 @@ if PREVIEW:
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f'<url><loc>{SITE}{t["path"]}</loc><lastmod>{TODAY}</lastmod></url>\n' for k, t in T.items() if k != "note") + "</urlset>\n")
 bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Google-Extended", "Applebot-Extended", "Amazonbot", "meta-externalagent", "CCBot", "ExaBot"]
 (OUT / "robots.txt").write_text("# Search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\n" for b in bots) + f"Allow: /\n\nSitemap: {SITE}sitemap.xml\n\n# Plain-text guide for AI assistants: {SITE}llms.txt\n")
-llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for seven public projects. It is not related to Ascension Health or Ascension Technology Corporation.\n\n## Public projects\n" + "".join(f"- [{p['name']}]({p['url']}): {p['kind']}. {p['what']}\n" for p in P) + "\n## Pages on this site\n" + "".join(f"- [{t['title']}]({SITE}{t['path']}): {t['description']}\n" for k, t in T.items() if k != "note") + f"\n## Sister site\n- [Vitality]({VITALITY}): True Vitality, the philosophy beneath these projects, and the hostels and villages planned from it.\n\n## Community\n- [Telegram community]({TELEGRAM})\n- [Telegram announcements]({CHANNEL})\n- [GitHub]({GITHUB})\n" + "".join(f"\n## {g['name']}\n" + "".join(f"- [{n}]({u}): {d}\n" for n, d, u in g["links"]) for g in LINKS["groups"])
+llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension Technologies Inc. is a company in Victoria, British Columbia, Canada, founded by Aviel Carlos Andromeda. atdao.org is its home page and the hub for seven public projects. It is not related to Ascension Health or Ascension Technology Corporation.\n\n## Public projects\n" + "".join(f"- [{p['name']}]({p['url']}): {p['kind']}. {p['what']}\n" for p in P) + "\n## The path, from the first level to the top\n" + "".join(f"- {v['name']} ({v['gloss'].lower()}): {v['text']} {v['more']}\n" for v in LV) + "\n## Pages on this site\n" + "".join(f"- [{t['title']}]({SITE}{t['path']}): {t['description']}\n" for k, t in T.items() if k != "note") + f"\n## Sister site\n- [Vitality]({VITALITY}): True Vitality, the philosophy these projects grew from, and the hostels and villages planned from it.\n\n## Community\n- [Telegram community]({TELEGRAM})\n- [Telegram announcements]({CHANNEL})\n- [GitHub]({GITHUB})\n" + "".join(f"\n## {g['name']}\n" + "".join(f"- [{n}]({u}): {d}\n" for n, d, u in g["links"]) for g in LINKS["groups"])
 (OUT / "llms.txt").write_text(llms + f"\n## More detail\n- [Every site and its current headline, as JSON]({SITE}connectome/sites.json)\n- [Projects and questions in full]({SITE}llms-full.txt)\n")
-(OUT / "llms-full.txt").write_text(llms + "\n" + "".join(f"## {p['name']}\n{p['what']} {p['why']}\n" + "".join(f"- {f}\n" for f in p["facts"]) + f"- Website: {p['url']}\n\n" for p in P) + "## The seven chakras: petals, shapes and geometry\n\n" + "".join(f"- {c['name']} ({c['sanskrit']}): {c['petals']:,} petals; shape: {c['shape'].lower()}; element: {c['element'].lower()}; seed sound: {c['seed']}; lotus colour in the 1577 text: {c['old'].lower()}; solid in our figure (a modern pairing): {c['solid']}\n" for c in CH) + "\n## Questions and answers\n\n" + "".join(f"### {q}\n{a}\n\n" for k in FAQ for q, a in FAQ[k]))
+(OUT / "llms-full.txt").write_text(llms + "\n" + "".join(f"## {p['name']}\n{p['what']}\n" + "".join(f"- {f}\n" for f in p["facts"]) + f"- Website: {p['url']}\n\n" for p in P) + "## The seven chakras: petals, shapes and geometry\n\n" + "".join(f"- {c['name']} ({c['sanskrit']}): {c['petals']:,} petals; shape: {c['shape'].lower()}; element: {c['element'].lower()}; seed sound: {c['seed']}; lotus colour in the 1577 text: {c['old'].lower()}; solid in our figure (a modern pairing): {c['solid']}\n" for c in CH) + "\n## Questions and answers\n\n" + "".join(f"### {q}\n{a}\n\n" for k in FAQ for q, a in FAQ[k]))
 def seen(id, name, kind, url):
     s = SEEN.get(id, {})
     return {"id": id, "name": name, "kind": kind, "url": url, "now": s.get("title", ""), "offline": bool(s.get("offline"))}
-family = [{"id": "atdao", "name": "Ascension Technologies", "kind": "Home of the seven projects", "url": SITE, "now": T["home"]["title"], "offline": False}] + [seen(p["id"], p["name"], p["kind"], p["url"]) for p in P] + [seen("vitality", "Vitality", "Sister site: the philosophy beneath the projects", VITALITY)]
+family = [{"id": "atdao", "name": "Ascension Technologies", "kind": "Home of the seven projects", "url": SITE, "now": T["home"]["title"], "offline": False}] + [seen(p["id"], p["name"], p["kind"], p["url"]) for p in P] + [seen("vitality", "Vitality", "Sister site: the philosophy the projects grew from", VITALITY)]
 (OUT / "connectome/sites.json").write_text(json.dumps({"name": "Connectome: the Ascension Technologies sites", "home": SITE, "sites": family}, ensure_ascii=False, indent=1) + "\n")
 shutil.copy(ROOT / "src/link.js", OUT / "connectome/link.js")
 (OUT / f"{KEY}.txt").write_text(KEY)
