@@ -63,6 +63,7 @@ glow=born*((.09+.19*smoothstep(-.3,.9,mix(f,h,q.x)))*(1.-.22*a.w)+1.5*exp(-age*1
     if (web.lit.length >= E.length && web.shell < FULL) { web.shell++; web.lit = []; }
     send();
   };
+  field.mid = () => { if (!view) return null; const m = view.vp, w = m[7] * view.y + m[15]; return [((m[4] * view.y + m[12]) / w + view.offX + 1) / 2 * innerWidth, (1 - (m[5] * view.y + m[13]) / w - view.offY) / 2 * (field.height?.() || innerHeight)]; };      // where the lotus sits on the screen
   field.web = (c, light, hue, dt) => {
     view = c; clock += dt; size = Math.hypot(c.eye[0], c.eye[1] - c.y, c.eye[2]) * .32 * .84 * Math.min(1, c.aspect * 1.35); if (!used) return;
     gl.useProgram(p); gl.bindVertexArray(vao); gl.uniformMatrix4fv(u.VP, false, c.vp); gl.uniform2f(u.off, c.offX, c.offY); gl.uniform2f(u.res, c.W, c.H); gl.uniform3fv(u.eye, c.eye); gl.uniform1f(u.cy, c.y); gl.uniform1f(u.size, size); gl.uniform1f(u.turn, turnOf(c)); gl.uniform1f(u.now, clock); gl.uniform1f(u.px, c.px); gl.uniform1f(u.quiet, +still());
@@ -72,15 +73,16 @@ glow=born*((.09+.19*smoothstep(-.3,.9,mix(f,h,q.x)))*(1.-.22*a.w)+1.5*exp(-age*1
 } catch (err) { console.warn('ripple:', err.message); field.web = null; }
 
 /* ---------- the touch ---------- */
-function touch(x, y) {
-  const quiet = still(), force = .8 + .35 * Math.min(1, web.n / 30), nx = x / innerWidth * 2 - 1, ny = 1 - y / (field?.height?.() || innerHeight) * 2;
+function touch(x, y, held = 0) {                                              // a longer press sends a stronger one
+  const quiet = still(), force = (.8 + .35 * Math.min(1, web.n / 30)) * (1 + .35 * Math.min(1, (+held || 0) / 500)), nx = x / innerWidth * 2 - 1, ny = 1 - y / (field?.height?.() || innerHeight) * 2;
   weave(nx, ny); web.n++; keep();
   if (!quiet) { field?.send?.(nx, ny, force); sway(x, y, force); }
+  window.senses?.(x, y, force, web.n);
   if (field?.kick) { field.until = performance.now() + 2600; field.kick(); }
 }
 window.ripple = touch;                                                       // other scripts can start one: ripple(x, y) in page pixels from the top left of the window
 let down = null; const typing = e => e.target.closest?.('input,textarea,select,dialog,[role=dialog],[contenteditable]');
 addEventListener('pointerdown', e => { if (!e.isPrimary || e.button || typing(e)) return; if (e.pointerType === 'mouse') return touch(e.clientX, e.clientY); down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; }, { passive: true });
-addEventListener('pointerup', e => { if (down && e.isPrimary && e.timeStamp - down.t < 600 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) touch(e.clientX, e.clientY); down = null; }, { passive: true });
+addEventListener('pointerup', e => { if (down && e.isPrimary && e.timeStamp - down.t < 600 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) touch(e.clientX, e.clientY, e.timeStamp - down.t); down = null; }, { passive: true });
 addEventListener('pointercancel', () => down = null, { passive: true });
 })();

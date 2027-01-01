@@ -159,6 +159,10 @@ footer .connectome-sites{list-style:none;margin:0;padding:0}
 :is(.field,.ask) :is(input,textarea,select){width:100%;min-height:52px;padding:13px 16px;font:inherit;font-weight:400;color:var(--ink);background:rgba(10,6,14,.6);border:1px solid rgba(255,244,230,.38);border-radius:14px}
 :is(.field,.ask) ::placeholder{color:var(--soft);opacity:.85}
 .ask{display:flex;gap:10px;flex-wrap:wrap}.ask input{flex:1 1 220px;width:auto;border-radius:99px;padding-inline:22px}
+body[data-genes~=draw]{touch-action:pan-y pinch-zoom}html.zoomed body[data-genes]{touch-action:auto}
+/* the light a touch throws on panels and buttons, moved by assets/senses.js */
+.pane,.btn{position:relative}.pane::after,.btn::after{content:'';position:absolute;inset:-1px;border-radius:inherit;border:1px solid var(--hue,var(--c));background:radial-gradient(circle 320px at var(--tx,50%) var(--ty,50%),color-mix(in srgb,var(--hue,var(--c)) 34%,transparent),transparent);opacity:0;pointer-events:none}
+.fine button~button{margin-left:0}[data-sound][hidden]{display:none}
 button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:pointer}button.btn.main{color:#150d1d}
 
 /* the path on the home page */
