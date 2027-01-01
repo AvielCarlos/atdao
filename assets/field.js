@@ -280,11 +280,11 @@ function draw() {
   const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = c.oy + (tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0);
   if (stops) label(vp, offX, offY);
   share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
-  const M = [], C = [];
+  const M = [], C = [], behind = root.classList.contains('stars');      // a flower behind a star steps back, so the glass is what you see
   for (let k = 0; k < N_GROUPS; k++) { M.push(null); C.push(null); }
   const breathe = i => 1 + .025 * Math.sin(clock * .8 - i * .9);
   for (let i = 0; i < 7; i++) {
-    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (1 - .14 * body) * (1 - .3 * cur.turn) * dimAll * (ready[i] ? 1 : .3) * (1 - .56 * cur.open), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 - .2 * (cur.at[6] || 0) : 1;
+    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (1 - .14 * body) * (1 - .3 * cur.turn) * dimAll * (ready[i] ? 1 : .3) * (1 - .56 * cur.open) * (1 - .5 * (behind ? cur.at[i] : 0)), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 - .2 * (cur.at[6] || 0) : 1;
     M[G.lotus(i)] = model(y, clock * .11 * dir + i, 0, s); C[G.lotus(i)] = [...h, a * dense];
     M[G.inner(i)] = model(y + .04, -clock * .15 * dir + i, 0, s); C[G.inner(i)] = [...h.map(v => v * .8 + .15), a * .7 * dense];
     M[G.solid(i)] = model(y + (share.coreAt(i)) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s * (1 + .38 * (share.swell?.[i] || 0))); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core * (1 + .9 * (share.swell?.[i] || 0))];

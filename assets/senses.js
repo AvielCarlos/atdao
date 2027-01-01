@@ -6,7 +6,8 @@
 (() => {
 if (!(document.body.dataset.genes || '').split(' ').includes('senses')) return;
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)'), still = () => window.field?.still ? window.field.still() : calm.matches;
-const SCALE = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8], STEPS = [1, 3 / 2, 2, 9 / 4, 5 / 2, 3, 4], cams = [...document.querySelectorAll('[data-cam]')];
+/* seven notes from steps of three, folded into one octave round the heart: root and crown mirror each other, and so on inward */
+const SCALE = [1, 9 / 8, 32 / 27, 4 / 3, 3 / 2, 128 / 81, 16 / 9], STEPS = [1, 3 / 2, 2, 9 / 4, 5 / 2, 3, 4], cams = [...document.querySelectorAll('[data-cam]')];
 const here = () => { let c = cams[0]; for (const s of cams) if (s.getBoundingClientRect().top < innerHeight * .55) c = s; const v = c?.dataset.cam; return v === 'above' ? 6 : v === 'floor' ? 0 : v >= 0 && v < 7 ? Math.round(v) : 3; };
 const HUES = ['#ff6a6a', '#ff9a4d', '#ffd257', '#54e39a', '#58b4ff', '#8b8dff', '#d79bff'], plain = getComputedStyle(document.documentElement).getPropertyValue('--c').trim();
 const hueAt = el => { const c = getComputedStyle(el).getPropertyValue('--c').trim(); return c && c !== plain ? c : HUES[here()]; };
