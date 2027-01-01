@@ -6,7 +6,7 @@ data, sitemap, robots.txt, llms.txt) comes from the same data as the visible pag
 adding a project once updates all of it.   python3 scripts/build.py
 Preview copy with explicit file links:     python3 scripts/build.py --preview OUTDIR
 """
-import html, json, os, shutil, sys
+import hashlib, html, json, os, re, shutil, sys
 from datetime import date
 from pathlib import Path
 
@@ -30,11 +30,12 @@ HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load wh
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
 GENES = json.loads((ROOT / "src/genes.json").read_text())   # which traits of the living figure are switched on, by page
 EAR = '''<button type="button" class="ear" data-sound="icon" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>''' if "senses" in GENES["everywhere"] else ""
-GROWN = "So that it can answer you more fully as you return, it keeps the number of days you have visited, your minutes of use and how many things you have done. In European time zones these last only until you close the tab. " if "grow" in GENES["everywhere"] else ""
+PHYSICS = json.loads((ROOT / "src/physics.json").read_text())["traits"]
+GROWN = "So that it can answer you more fully as you return, it keeps the number of days you have visited, your minutes of use and how many things you have done. The lines you draw are kept for your mandala. In European time zones these last only until you close the tab. " if "grow" in GENES["everywhere"] else ""
 FORGET = '<p><button type="button" class="btn" data-forget hidden>Forget me and start fresh</button></p><p role="status" data-forgot></p>' if "grow" in GENES["everywhere"] else ""
 SOUND = '<button type="button" data-sound hidden>Turn sound on</button>' if "senses" in GENES["everywhere"] else ""
 import topics
-LV = [v for v in topics.levels() if v["ready"]]     # the path, root to crown
+LV = [v | {"text": v["text"] + (" " + v["paused"] if "paused" in v and SEEN.get(v["id"], {}).get("offline") else "")} for v in topics.levels() if v["ready"]]     # the path, root to crown. "paused" is added only while that site is offline
 SEAT = {x["project"]: v for v in LV for x in v["places"] if "project" in x}
 for p in P: p["hue"] = CH[SEAT[p["id"]]["at"]]["hue"] if p["id"] in SEAT else "#e6c08a"
 TOP = json.loads(Path(os.environ.get("TOP_DATA", ROOT / "src/top-websites.json")).read_text())   # kept up to date by scripts/top_websites.py
@@ -81,7 +82,14 @@ FAQ = {
  ("Does the site keep a record of my touches?", "The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. " + NOT_SENT + ", and you can clear it on the privacy page."),
  ("Are these authors part of Ascension Technologies?", "No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own."),
  ("Can I turn the motion off?", "Yes. Use Pause motion at the foot of any page, or the reduced motion setting on your device. A touch then adds its threads quietly, with no ripple and no vibration."),
- ("Does the site make sound?", "Yes, softly, from your first touch. Each level has its own note, and quiet echoes point toward what is hidden. The speaker button at the top of every page turns it off, and the site remembers. It starts silent if your device asks for reduced motion."),
+ ("Does the site make sound?", "Only if you turn it on. It starts silent. With sound on, each level has its own soft note, and quiet echoes point toward what is hidden. Its voice is hidden on the path, at the level where the old texts place sound. Once you find it, a speaker button appears at the top of every page, and the site remembers."),
+],
+"mandala": [
+ ("How do I make a mandala online?", "Pick a color, then draw inside the circle with a finger or a mouse. Your line is repeated around the center as you move. Add up to 24 lines, or press Grow one for me and it draws itself."),
+ ("Is it free?", "Yes. There is nothing to buy and no account to make. The picture you save is yours to use."),
+ ("How does giving it away work?", "The link itself holds the drawing and the wish, so nothing is uploaded and we never see it. Anyone with the link can open it, add their own light and pass it on."),
+ ("What is a mandala?", "The word is Sanskrit for circle. In Hindu and Buddhist practice a mandala is a sacred map used in meditation and ritual. This is a playful drawing tool inspired by that symmetry, not a ritual one."),
+ ("Where is my mandala kept?", "In your browser only, with the lines you draw on other pages of this site. In European time zones it lasts until you close the tab. You can clear it here or on the privacy page."),
 ],
 "chakras": [
  ("How many petals does each chakra have?", "Root 4, sacral 6, solar plexus 10, heart 12, throat 16, third eye 2 and crown 1,000. The first six add up to 50, one petal for each letter of the Sanskrit alphabet as the tradition counts it."),
@@ -156,12 +164,14 @@ def footer(depth):
     return f'''<footer data-cam="rest"><div class="wrap"><div class="cols">
 <div><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a><p style="color:var(--soft);max-width:22em;margin-top:8px">From intention into fulfilled, conscious, real-world action. Made in Victoria, British Columbia.</p></div>
 <div><h3>Projects</h3><ul>{proj}</ul></div>
-<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li><li><a href="{href(depth, "ideas/")}">Ideas we build on</a></li><li><a href="{href(depth, "top-websites/")}">Top websites by country</a></li></ul></div>
+<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li><li><a href="{href(depth, "mandala/")}">Make a mandala</a></li><li><a href="{href(depth, "ideas/")}">Ideas we build on</a></li><li><a href="{href(depth, "top-websites/")}">Top websites by country</a></li></ul></div>
 <div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{LINKS["linktree"]}">Linktree</a></li></ul></div>
 </div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><a href="{href(depth, "privacy/")}">Privacy</a>{SOUND}<button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
 
-def faq_html(key):
-    return "".join(f'<details class="q"{" open" if i == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(FAQ[key]))
+HAND = [('Earth', 4), ('Water', 6), ('Fire', 10), ('Air', 12), ('Space', 16), ('Light', 2), ('Awareness', 20)]
+WISHES = ['May today be lighter than yesterday.', 'I saw something beautiful and thought of you.', 'Thank you. What you did mattered.', 'You don’t have to carry it alone.', 'I am proud of you.', 'Rest. The light will keep.', 'I’m sorry. I would like to begin again.', 'Go on. You are closer than you think.']
+def faq_html(key, first=True):
+    return "".join(f'<details class="q"{" open" if first and i == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(FAQ[key]))
 
 ORG = {"@type": "Organization", "@id": SITE + "#org", "name": "Ascension Technologies", "legalName": "Ascension Technologies Inc.", "alternateName": ["Ascension Technologies DAO", "ATDAO"],
        "url": SITE, "logo": SITE + "assets/icon-512.png", "description": T["home"]["description"], "slogan": "From intention into fulfilled, conscious, real-world action.",
@@ -206,13 +216,20 @@ def ld(key):
     return json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/")
 
 BODY = """
-<p style="color:var(--soft)">Around the lotuses, one body of light changes as you climb: a cell, a cell dividing, a helix, a mind, a world, a tree, a galaxy. Scroll back up and it all runs backwards. Touch the page anywhere: a ripple crosses it, fades, and leaves new threads behind. <a href="%s">See the ideas behind it</a></p>""" % ("ideas/" + "index.html" * PREVIEW) if "mind" in GENES.get("home", []) else ""
+<p style="color:var(--soft)">Around the lotuses, one body of light changes as you climb: a cell, a cell dividing, a helix, a mind, a world, a tree, a galaxy. Scroll back up and it all runs backwards. One level keeps a silent bell: the old texts place sound in the throat. Touch the page anywhere: a ripple crosses it, fades, and leaves new threads behind. <a href="%s">See the ideas behind it</a></p>""" % ("ideas/" + "index.html" * PREVIEW) if "mind" in GENES.get("home", []) else ""
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
-EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js"] + (["inner.js", "merkaba.js", "stars.js"] if "stars" in GENES.get("home", []) else ["portal.js"]) + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
+EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css" + " route.css" * ("route" in GENES.get("home", [])), ["route.js"] * ("route" in GENES.get("home", [])) + ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js"] + (["inner.js", "merkaba.js", "stars.js"] if "stars" in GENES.get("home", []) else ["portal.js"]) + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
 # The third measure, next to time and returns. assets/count.js shows it, once in a visit. It earns nothing, and it can be ignored.
 HELPED = '''<section class="band" data-helped data-cam="all" data-side="0" hidden><div class="wrap pane"><h2>Did this help you, or help you help someone?</h2><div class="row"><button type="button" class="btn" value="yes">Yes</button><button type="button" class="btn" value="no">Not really</button></div><p class="note" role="status">Answer only if you like. We count the answers, never who gave them.</p></div></section>
 '''
+# Every style sheet and script link carries a version made from the file's contents. Browsers keep files for ten minutes or more, and without this
+# a new page can run with an old script, which once left the stars undrawn. A script's version also covers the style sheet of the same name, which it may load.
+def versioned(doc):
+    def v(m):
+        name = m[2]; files = [ROOT / "assets" / name] + ([ROOT / "assets" / name.replace(".js", ".css")] if name.endswith(".js") else [])
+        return f'{m[1]}{name}?v={hashlib.sha256(b"".join(f.read_bytes() for f in files if f.exists())).hexdigest()[:8]}"'
+    return re.sub(r'((?:href|src)="(?:\.\./|/)*assets/)([a-z-]+\.(?:css|js))"', v, doc)
 def page(key, body, dim=1):
     if COUNT and key != "privacy":
         head, join, tail = body.rpartition('<section class="band join"')
@@ -222,10 +239,13 @@ def page(key, body, dim=1):
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
     on = GENES["everywhere"] + GENES.get(key, [])
     genes = f' data-genes="{" ".join(on)}"' if on else ""
+    tuned = ",".join(f"{k}:{t['now']:g}" for k, t in PHYSICS.items() if t["now"] != 1)          # only what differs from how it was built
+    genes += f' data-physics="{tuned}"' if tuned else ""
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
     count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
-    css = "".join(f'\n<link rel="stylesheet" href="{up}assets/{x}">' for x in [css] * bool(css) + ["merkaba.css", "inner.css", "stars.css"] * (key == "home" and "stars" in on))
+    css = "".join(f'\n<link rel="stylesheet" href="{up}assets/{x}">' for x in css.split() + ["merkaba.css", "inner.css", "stars.css"] * (key == "home" and "stars" in on))
+    if key == "home" and "stars" in on: css += "\n<script>document.documentElement.classList.add('hold');addEventListener('load',()=>document.documentElement.classList.remove('hold'))</script>"          # the plain word lists stay folded until the star is drawn, and open if it can't be
     if key in TP: css += "\n<script>try{if(sessionStorage.getItem('bloom'))document.documentElement.classList.add('bloom-in')}catch{}</script>"
     count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in ["grow.js"] * ("grow" in GENES["everywhere"]) + ["ripple.js"] * ("ripple" in GENES["everywhere"]) + ["senses.js"] * ("senses" in GENES["everywhere"]) + ["draw.js"] * ("draw" in GENES["everywhere"]) + js) + count
     doc = f'''<!DOCTYPE html>
@@ -258,6 +278,7 @@ def page(key, body, dim=1):
 <link rel="manifest" href="{up}site.webmanifest">
 <link rel="alternate" type="text/plain" href="{up}llms.txt" title="Guide for AI assistants">
 <link rel="preload" href="{up}assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{up}assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/site.css">{css}
 <script type="application/ld+json">{ld(key)}</script>
 </head>
@@ -273,7 +294,7 @@ def page(key, body, dim=1):
 </body>
 </html>
 '''
-    f = OUT / t["path"] / "index.html"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(doc)
+    f = OUT / t["path"] / "index.html"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(versioned(doc))
 
 # ---------- leaderboard pieces ----------
 def day(s, year=True): d = date.fromisoformat(s); return f"{d.day} {d:%B}" + (f" {d.year}" if year else "")
@@ -323,26 +344,45 @@ def orbs(v):
 LEAD = {t["at"]: k for k, t in TP.items()}
 
 STARS = json.loads((ROOT / "src/stars.json").read_text())
+def idea(v):
+    """A concept told as its steps, and plainly as a concept."""
+    i = v.get("idea")
+    return f'<p class="lead-in">{e(i["lead"])}</p><ol class="steps">{"".join(f"<li>{e(s)}</li>" for s in i["steps"])}</ol><p class="lead-in">{e(i["end"])}</p>' if i else ""
 def star(v):
     """The star tetrahedron round a level: six words as plain buttons, which assets/merkaba.js lifts onto its points, and the way to its inner shape."""
     d = STARS["levels"][v["id"]]; t = TP.get(LEAD.get(v["at"]))
     side = lambda s: "".join(f'<button type="button" class="pt" data-own-drag data-s="{s}" data-k="{k}" aria-haspopup="dialog"><b>{e(w)}</b><small>{e(sites[0][0])}</small></button>' for k, (w, _, sites) in enumerate(d[s]))
     top = f'<p><a href="{href(0, t["path"])}">See the top 10 websites for {e(t["topic"])}</a></p>' if t else ""
-    return f'''<div class="merk" data-at="{v["at"]}" data-id="{v["id"]}"><p class="core"><b>{e(d["c"][0])}</b> {e(d["c"][1])}</p><div class="two"><div class="w"><h3><i></i>As the world knows it</h3>{side("w")}</div><div class="t"><h3><i></i>{e(d["c"][0])}</h3>{side("t")}</div></div><p class="inside"><button type="button">Solve its six points to wake the inner shape</button></p>{f'<p class="names">{e(STARS["names"])}</p>' if v["id"] == "connectome" else ""}{top}<button type="button" class="heart" data-own-drag tabindex="-1" aria-hidden="true"></button></div>'''
+    inside = '<p class="inside"><button type="button">Solve its six points to wake the inner shape</button></p>' + (f'<p class="names">{e(STARS["names"])}</p>' if v["id"] == "connectome" else "") + top
+    return f'''<div class="merk" data-at="{v["at"]}" data-id="{v["id"]}"><details class="deeper"><summary>Go deeper</summary><p class="why">{e(v["more"])}</p>{idea(v)}<p class="core"><b>{e(d["c"][0])}</b> {e(d["c"][1])}</p>{inside}</details><div class="two"><div class="w"><h3><i></i>As the world knows it</h3>{side("w")}</div><div class="t"><h3><i></i>{e(d["c"][0])}</h3>{side("t")}</div></div><button type="button" class="heart" data-own-drag tabindex="-1" aria-hidden="true"></button></div>'''
 SKY = '<script type="application/json" id="merk-data">' + json.dumps(STARS["levels"], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n" if "stars" in GENES.get("home", []) else ""
 
+BELL = '<button type="button" class="bell" data-bell hidden aria-label="A silent bell. Ring it to let this site make sound"></button>' if "senses" in GENES["everywhere"] else ""          # at the throat, where the old texts place sound
 def level(k, v):
     c, up = CH[v["at"]], LV[k + 1] if k + 1 < len(LV) else None
-    nxt = f'<div class="up"><p>{e(v["next"][up["id"]])}</p><a href="#{up["id"]}" style="--n:{CH[up["at"]]["hue"]}">Next level up: {e(up["name"])}</a></div>' if up else ""
+    nxt = f'<div class="up"><a href="#{up["id"]}" style="--n:{CH[up["at"]]["hue"]}">Next level up: {e(up["name"])}</a><p>{e(v["next"][up["id"]])}</p></div>' if up else ""
     return f'''<section class="center{" right" if v["at"] % 2 else ""}" id="{v["id"]}" data-cam="{v["at"]}" style="--c:{c["hue"]}" aria-labelledby="h-{v["id"]}"><div class="wrap"><div class="copy">
-<p class="seat">{c["name"]} · {e(v["gloss"])}</p><h2 id="h-{v["id"]}">{e(v["name"])}</h2>
-<p class="what">{e(v["text"])}</p><p class="why">{e(v["more"])}</p>
+<p class="seat">{BELL if v["at"] == 4 else ""}{c["name"]} · {e(v["gloss"])}</p><h2 id="h-{v["id"]}">{e(v["name"])}</h2>
+<p class="what">{e(v["text"])}</p>{"" if SKY else f'<p class="why">{e(v["more"])}</p>'}
 {f'<p class="plan">{e(v["plan"])}</p>' if "plan" in v else ""}<div class="pane places"><ul>{"".join(map(place, v["places"]))}</ul></div>{star(v) if SKY else orbs(v)}{nxt}</div></div></section>'''
 
 def status(id):
     s = SEEN.get(id, {})
     if s.get("offline"): return '<small class="off">' + ("Paused right now: its server is offline, so signing in may not work." if id in HEALTH else "Offline right now.") + "</small>"
-    return f'<small>On the site now: <q>{e(s["title"])}</q></small>' if s.get("title") else ""
+    return ""          # what each site says right now is on the Connectome page, so this list stays short
+
+ROUTE = json.loads((ROOT / "src/route.json").read_text())
+def ease(r): return {**r["access"], **({"doIt": False, "works": False} if r.get("watch") in {k for k, s in SEEN.items() if s.get("offline")} else {})}
+def route():
+    """"What do you need today?": plain links to the levels, easiest to step into first. assets/route.js puts a visitor's own answer first."""
+    if "route" not in GENES.get("home", []): return ""
+    L = {v["id"]: v for v in LV}; R = {k: (sum((2 if c == "doIt" else 1) * ok for c, ok in ease(r).items()) / 6, r.get("paused", r["open"]) if ease(r) != r["access"] else r["open"]) for k, r in ROUTE["levels"].items() if k in L}; hue = {k: CH[L[k]["at"]]["hue"] for k in R}
+    way = sorted(R, key=lambda k: (-R[k][0], not ease(ROUTE["levels"][k])["works"], L[k]["at"]))
+    picks = "".join(f'<a href="#{k}" data-id="{k}" style="--c:{hue[k]}">{e(say)}</a>' for k, say in ROUTE["needs"].items() if k in R)
+    steps = "".join(f'<li data-id="{k}"{"" if R[k][0] else ' class="shut"'}><a href="#{k}" style="--n:{hue[k]}">{e(L[k]["name"])}</a>{"" if R[k][0] else f'<small>{e(ROUTE["levels"][k].get("shut", "nothing open yet"))}</small>'}</li>' for k in way)
+    why = "".join(f'<tr><th scope="row">{e(L[k]["name"])}</th><td>{R[k][0]:.0%}</td><td style="white-space:normal;color:var(--soft)">{e(R[k][1])}</td></tr>' for k in way)
+    return f'''<div class="route"><details class="ask-need"><summary class="btn main"><h2 id="need">What do you need today?</h2></summary><div class="picks" role="group" aria-labelledby="need">{picks}</div><p class="says" role="status">Or start with what is easiest to step into today:</p><ol>{steps}</ol>
+<details class="whyso"><summary>Why this order?</summary><p>Your own answer comes first. The rest follow by how easily you can step in today: whether you can do something there, whether it is working, and whether it is free, open everywhere and needs no account.</p><table><thead><tr><th scope="col">Level</th><th scope="col">Ease</th><th scope="col">Today</th></tr></thead><tbody>{why}</tbody></table></details></details></div>'''
 
 rail = '<nav class="rail" aria-label="Jump to a level">' + "".join(f'<a href="#{v["id"]}" style="--c:{CH[v["at"]]["hue"]}"><span>{e(v["name"])}</span></a>' for v in LV) + "</nav>"
 stops = '<nav class="stops" aria-label="Levels of the path">' + "".join(f'<a href="#{v["id"]}" data-at="{v["at"]}" style="--c:{CH[v["at"]]["hue"]}"><b>{e(v["name"])}</b><span>{e(v["gloss"])}</span></a>' for v in reversed(LV)) + "</nav>"
@@ -355,25 +395,25 @@ forms = "".join(f'<tr style="--c:{c["hue"]}"><td class="dot">{c["name"]} <span s
 VOICES = {k: v for k, v in json.loads((ROOT / "src/voices.json").read_text()).items() if k != "note"}      # older voices beside the story's chapters
 voices = f'<script type="application/json" id="voices">{json.dumps(VOICES, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>\n' if "story" in GENES.get("home", []) else ""
 page("home", f'''{voices}{SKY}{rail}
-{stops}<section class="hero path" id="path" data-cam="path"><div class="wrap"><div class="copy"><p class="crumb">Ascension Technologies</p>
-<h1>A path that leads to living</h1>
-<p class="lead">Find what brings you alive, make something of it, be useful to someone, then go and enjoy the day. Each level leads to the next. Start at whichever one fits you now.</p>
-<div class="row"><a class="btn main" href="#{LV[0]["id"]}">Start at {e(LV[0]["name"])}</a><a class="btn" href="#{LV[-1]["id"]}">Go straight to {e(LV[-1]["name"])}</a></div></div></div></section><div class="map" data-cam="path"></div>
+{stops}<section class="hero path" id="path" data-cam="path"><div class="wrap"><div class="copy"><h1>A path that leads to living</h1>
+<p class="lead">Find what brings you alive, make something of it, be useful to someone, then go and enjoy the day.</p>
+{route() or f'''<div class="row"><a class="btn main" href="#{LV[0]["id"]}">Start at {e(LV[0]["name"])}</a><a class="btn" href="#{LV[-1]["id"]}">Go straight to {e(LV[-1]["name"])}</a></div>'''}</div></div></section><div class="map" data-cam="path"></div>
 <script>if(matchMedia("(max-width:900px),(max-aspect-ratio:95/100)").matches)document.getElementById("path").dataset.cam="hero"</script>
 {"".join(level(k, v) for k, v in enumerate(LV))}
 <section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2><p class="lead">The center is everything, the center is everywhere.<br>The whole thing is Connectome.</p></div></section>
 <section class="list" data-cam="above" aria-label="Everything open to the public"><div class="wrap"><ul class="pane dir">{directory}</ul>
-<p class="pane mid">Connectome is our personal AI, and it is also our name for how all of this connects. This page looks in on every site four times a day and changes when they do. <a href="{href(0, "connectome/", "#sites")}">See how the sites connect</a></p></div></section>
+<p class="mid more"><a href="{href(0, "connectome/", "#sites")}">See how the sites connect</a></p></div></section>
+<section class="band below" id="yours" data-cam="above" data-side="0"><div class="wrap"><h2>Now make one of your own</h2><p class="lead">Every line you draw on this path is kept for you. See what it has become, breathe with it, and give it to someone who needs some light.</p>
+<div class="row"><a class="btn main" href="{href(0, "mandala/")}">Open your mandala</a></div></div></section>
 <section class="band below" id="promise" data-cam="floor" data-side="0"><div class="wrap"><h2>And beneath it all, a promise</h2><p class="lead">AI as steward of life, not master of it. The Stewardship is an open doctrine for AI that serves life.</p>
-<div class="row"><a class="btn main" href="https://stewardship.atdao.org/">Read the doctrine</a><a class="btn" href="{href(0, "connectome/")}">How Connectome works</a></div></div></section>
-<section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What you are looking at</h2>
+<div class="row"><a class="btn main" href="https://stewardship.atdao.org/">Read the doctrine</a></div></div></section>
+<section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div><h2>Good questions</h2></div><div>{faq_html("home", False)}<details class="q"><summary>What am I looking at?</summary><div class="stack">
 <p>The figure behind these pages is drawn live as you scroll. It follows the seven chakras of Indian tradition, each with its traditional number of lotus petals, rising along a central channel with two others weaving around it.</p>{BODY}
 <p style="color:var(--soft)">The solids inside the lotuses come from sacred geometry. Pairing them with chakras is a modern habit, and here it is our own choice. The Flower of Life rests beneath the root.{" Small, faint lotuses are levels still forming." if len(LV) < len(CH) else ""}</p>
-<p><a href="{href(0, "chakras/")}">See the shape and petals of each chakra up close</a></p></div>
-<div class="scroll"><table><thead><tr><th scope="col">Centre</th><th scope="col">Petals</th><th scope="col">Form inside</th><th scope="col">On our path</th></tr></thead><tbody>{forms}</tbody></table></div></div></section>
-<section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div><h2>Good questions</h2></div><div>{faq_html("home")}</div></div></section>
+<p><a href="{href(0, "chakras/")}">See the shape and petals of each chakra up close</a></p>
+<div class="scroll"><table><thead><tr><th scope="col">Centre</th><th scope="col">Petals</th><th scope="col">Form inside</th><th scope="col">On our path</th></tr></thead><tbody>{forms}</tbody></table></div></div></details></div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>Come build it with us</h2><p class="lead">Bring an idea, a skill or just an honest opinion. There is nothing to buy, and every real contribution is recognized.</p>
-<div class="row"><a class="btn main" href="{TELEGRAM}">Join the community</a><a class="btn" href="{href(0, "contribute/")}">See how contributing works</a></div></div></section>''')
+<div class="row"><a class="btn main" href="{TELEGRAM}">Join the community</a></div></div></section>''')
 
 # ---------- connectome ----------
 def fresh():
@@ -475,6 +515,20 @@ page("ideas", f'''<section class="sub hero" data-cam="3" data-side=".45"><div cl
 <section class="band" id="ask" data-cam="6" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Questions</h2><p style="color:var(--soft)">A page that grows threads is a picture of these ideas, not proof of them. The originals say far more, and say it better.</p></div><div>{faq_html("ideas")}</div></div></section>
 <section class="band" id="sources" data-cam="above" data-side="0"><div class="wrap two pane"><h2>Sources</h2><ul class="src">{"".join(f'<li><a href="{u}">{e(n)}</a></li>' for n, u in IDEAS)}</ul></div></section>''')
 
+# ---------- mandala ----------
+EXTRA["mandala"] = ("mandala.css", ["mandala.js"])
+def do(n, t, more="", cls="btn"): return f'<button type="button" class="{cls}" data-do="{n}"{more}>{t}</button>'
+page("mandala", f'''<section class="sub hero slim" data-cam="above" data-side="0"><div class="wrap"><div class="copy">{crumb}<h1>Draw with light</h1>
+<p class="lead">Make a mandala with one finger. Keep it, breathe with it, or give it to someone.</p></div></div></section>
+<section id="mandala" data-cam="above" data-side="0" aria-label="Mandala maker"><div class="wrap"><div><div class="studio" data-own-drag><canvas role="img" aria-label="Your mandala. Draw here, or press Grow one for me."></canvas>
+<div class="hello" hidden><p data-hands></p>{do("open", "Open it", "", "btn main")}</div><div class="words" role="status" hidden><p></p></div></div><p data-say role="status"></p></div>
+<div class="pane"><div class="make"><h2 style="font-size:1.5rem">Pick a light</h2><div class="hues">{"".join(f'<button type="button" data-level="{i}" aria-pressed="{str(i == 3).lower()}" style="--c:{CH[i]["hue"]}">{n} <small>{k}</small></button>' for i, (n, k) in enumerate(HAND))}</div>
+<div class="tools">{do("give", "Give it to someone", "", "btn main")}{do("grow", "Grow one for me")}{do("breathe", "Breathe with it")}{do("unfold", "Watch it unfold")}{do("save", "Save as a picture")}{do("undo", "Undo")}{do("clear", "Clear")}</div>
+<div class="giving" hidden><h2 style="font-size:1.5rem">Send a wish with it</h2><div class="wishes">{"".join(f'<button type="button" data-wish aria-pressed="{str(i == 0).lower()}">{e(w)}</button>' for i, w in enumerate(WISHES))}</div>
+<div class="tools">{do("share", "Send it", " hidden", "btn main")}{do("copy", "Copy the link")}</div><input data-link readonly hidden aria-label="Link to your mandala"><p data-gave role="status" style="margin-top:12px"></p></div></div>
+<div class="after"><h2 style="font-size:1.5rem">It grows in every pair of hands</h2><p style="color:var(--soft);margin:10px 0 22px">Add a line of your own and give it to someone else, or keep it just as it is.</p><div class="tools">{do("add", "Add your light", "", "btn main")}{do("own", "Make a new one")}</div></div></div></div></section>
+<section class="band" id="ask" data-cam="3" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Questions</h2><p style="color:var(--soft)">The numbers beside each light are how many times your line is repeated. The first six follow the petals of the seven chakra lotuses. <a href="{href(1, "chakras/")}">See them up close</a></p></div><div>{faq_html("mandala")}</div></div></section>''', .3)
+
 # ---------- privacy ----------
 counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">
 <p>We want this site to be worth your time and worth coming back to, so we count a few things:</p>
@@ -487,10 +541,10 @@ counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div
 <section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
 <p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>
 <p>If your device is set to a European time zone, our counting keeps nothing in your browser. It only counts what happens on each page by itself: time, how far down, touches and your answer.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
-page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>We count visits, never people</h1>
+page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>{"We count visits, never people" if COUNT else "We don’t count your visits"}</h1>
 <p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
 {counted}
-<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"If you solve a point on a star or light a hidden star on the home page, it remembers which, until you begin again or press the button below. In European time zones that lasts only until you close the tab. " if SKY else ""}{GROWN}{NOT_SENT}. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound on and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"It keeps your answer to “What do you need today?” until you close the tab. " if "route" in GENES.get("home", []) else ""}{"If you solve a point on a star or light a hidden star on the home page, it remembers which, until you begin again or press the button below. In European time zones that lasts only until you close the tab. " if SKY else ""}{GROWN}{NOT_SENT}. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):
@@ -591,5 +645,5 @@ shutil.copy(ROOT / "src/link.js", OUT / "connectome/link.js")
 (OUT / f"{KEY}.txt").write_text(KEY)
 (OUT / "site.webmanifest").write_text(json.dumps({"name": "Ascension Technologies", "short_name": "Ascension", "start_url": "/", "display": "browser", "background_color": "#0c0812", "theme_color": "#0c0812", "icons": [{"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
 if not PREVIEW:
-    (OUT / "404.html").write_text(f'<!DOCTYPE html><html lang="{LANG}"><head><meta charset="utf-8"><title>Page not found | Ascension Technologies</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/site.css"></head><body data-page="404"><canvas id="field" aria-hidden="true"></canvas><main class="hero" data-cam="all"><div class="wrap"><div class="copy"><h1>This path isn’t here</h1><p class="lead">The page may have moved. Everything public starts from the home page.</p><div class="row"><a class="btn main" href="/">Go to the home page</a></div></div></div></main><script src="/assets/field.js" defer></script></body></html>\n')
+    (OUT / "404.html").write_text(versioned(f'<!DOCTYPE html><html lang="{LANG}"><head><meta charset="utf-8"><title>Page not found | Ascension Technologies</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/site.css"></head><body data-page="404"><canvas id="field" aria-hidden="true"></canvas><main class="hero" data-cam="all"><div class="wrap"><div class="copy"><h1>This path isn’t here</h1><p class="lead">The page may have moved. Everything public starts from the home page.</p><div class="row"><a class="btn main" href="/">Go to the home page</a></div></div></div></main><script src="/assets/field.js" defer></script></body></html>\n'))
 print("built", OUT)

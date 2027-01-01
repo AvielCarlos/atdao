@@ -24,7 +24,7 @@ function sway(x, y, force) {
     out.push({ el, dx: cx - x, dy: cy - y }); if (out.length > 31) break;
   }
   for (const { el, dx, dy } of out) {
-    const d = Math.hypot(dx, dy) || 1, a = 7 * force * (1 - .65 * d / far), at = k => `${((dx - dy * side) / d * a * k).toFixed(2)}px ${(((dy + dx * side) / d - lift) * a * k).toFixed(2)}px`;
+    const d = Math.hypot(dx, dy) || 1, a = 7 * (window.physics?.('sway') ?? 1) * force * (1 - .65 * d / far), at = k => `${((dx - dy * side) / d * a * k).toFixed(2)}px ${(((dy + dx * side) / d - lift) * a * k).toFixed(2)}px`;
     el.animate({ translate: ['0px 0px', at(k1), at(k2), at(k3), '0px 0px'], offset: [0, .22, .5, .76, 1], easing: 'ease-in-out' }, { duration: long, delay: d / speed * 1000, composite: 'add' });
   }
 }
@@ -45,7 +45,7 @@ if (gl && field.WAVE) try {
 vec4 put(vec3 v,float shell,out float front){float r=turn*(shell==1.?-1.:1.),c=cos(r),s=sin(r);v.xz=mat2(c,-s,s,c)*v.xz;vec3 w=v*size*(1.+shell*.2);w.y+=cy;front=dot(v,normalize(eye-vec3(0.,cy,0.)));vec4 P=VP*vec4(w,1.);P.xy+=off*P.w;vec3 k=wave(P.xy/P.w);P.xy+=k.xy*P.w;glow=k.z;return P;}
 void main(){float age=now-b.w,grow=quiet>.5?1.:smoothstep(0.,1.1,age),f,g,h;vec3 e=mix(a.xyz,b.xyz,grow);vec4 A=put(a.xyz,a.w,f);g=glow;vec4 B=put(e,a.w,h);vec2 x=(B.xy/B.w-A.xy/A.w)*res;float l=length(x);x=l>.01?x/l:vec2(1.,0.);
 float r=px*2.6;vec4 P=mix(A,B,q.x);P.xy+=vec2(-x.y,x.x)*q.y*r/res*2.*P.w;gl_Position=P;d=q.y*2.6;float born=age<0.?0.:smoothstep(0.,.9,age);
-glow=born*((.09+.19*smoothstep(-.3,.9,mix(f,h,q.x)))*(1.-.22*a.w)+1.5*exp(-age*1.1)*(1.-quiet*.6)+.9*mix(g,glow,q.x));}`));
+glow=born*((.09+.19*smoothstep(-.3,.9,mix(f,h,q.x)))*(1.-.22*a.w)+.8*exp(-age*1.1)*(1.-quiet*.6)+.9*mix(g,glow,q.x));}`));
   gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `in float d,glow;uniform vec3 hue;uniform float light;out vec4 o;void main(){float x=abs(d);o=vec4(mix(hue,vec3(1.,.96,.88),.45)*(exp(-x*x*2.2)+.16*exp(-x*x*.5))*glow*light,1.);}`));
   gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const u = {}; for (const n of ['VP', 'off', 'res', 'eye', 'cy', 'size', 'turn', 'now', 'px', 'quiet', 'hue', 'light', 'R', 'rasp']) u[n] = gl.getUniformLocation(p, n);
@@ -67,24 +67,24 @@ glow=born*((.09+.19*smoothstep(-.3,.9,mix(f,h,q.x)))*(1.-.22*a.w)+1.5*exp(-age*1
     send();
   };
   field.mid = () => { if (!view) return null; const m = view.vp, w = m[7] * view.y + m[15]; return [((m[4] * view.y + m[12]) / w + view.offX + 1) / 2 * innerWidth, (1 - (m[5] * view.y + m[13]) / w - view.offY) / 2 * (field.height?.() || innerHeight)]; };      // where the lotus sits on the screen
-  field.web = (c, light, hue, dt) => {
+  field.web = (c, light, hue, dt, rise = 1) => {
     view = c; clock += dt; size = Math.hypot(c.eye[0], c.eye[1] - c.y, c.eye[2]) * .32 * .84 * Math.min(1, c.aspect * 1.35); if (!used) return;
     gl.useProgram(p); gl.bindVertexArray(vao); gl.uniformMatrix4fv(u.VP, false, c.vp); gl.uniform2f(u.off, c.offX, c.offY); gl.uniform2f(u.res, c.W, c.H); gl.uniform3fv(u.eye, c.eye); gl.uniform1f(u.cy, c.y); gl.uniform1f(u.size, size); gl.uniform1f(u.turn, turnOf(c)); gl.uniform1f(u.now, clock); gl.uniform1f(u.px, c.px); gl.uniform1f(u.quiet, +still());
-    field.setWave(u); gl.uniform3fv(u.hue, hue.map(n => n * .8 + .2)); gl.uniform1f(u.light, Math.max(light, .3)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, used);
+    field.setWave(u); gl.uniform3fv(u.hue, hue.map(n => n * .8 + .2)); gl.uniform1f(u.light, Math.max(light, .3) * rise); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, used);
   };
   field.kick();
 } catch (err) { console.warn('ripple:', err.message); field.web = null; }
 
 /* ---------- the touch ---------- */
 function touch(x, y, held = 0) {                                              // a longer press sends a stronger one
-  const quiet = still(), force = Math.min(1.75, (.7 + .25 * Math.min(1, web.n / 30)) * (1 + .35 * Math.min(1, (+held || 0) / 500)) * (1 + .6 * (window.growth?.() || 0))), nx = x / innerWidth * 2 - 1, ny = 1 - y / (field?.height?.() || innerHeight) * 2;
+  const quiet = still(), force = Math.min(1.75, (.7 + .25 * Math.min(1, web.n / 30)) * (1 + .35 * Math.min(1, (+held || 0) / 500)) * (1 + .6 * (window.growth?.() || 0))), push = force * (window.physics?.('ripple') ?? 1), nx = x / innerWidth * 2 - 1, ny = 1 - y / (field?.height?.() || innerHeight) * 2;
   weave(nx, ny); web.n++; keep();
-  if (!quiet) { field?.send?.(nx, ny, force); sway(x, y, force); }
+  if (!quiet) { field?.send?.(nx, ny, push); sway(x, y, force); }
   window.senses?.(x, y, force, web.n);
   if (field?.kick) { field.until = performance.now() + 2600; field.kick(); }
 }
 window.ripple = touch;                                                       // other scripts can start one: ripple(x, y) in page pixels from the top left of the window
-let down = null; const typing = e => e.target.closest?.('input,textarea,select,dialog,[role=dialog],[contenteditable]');
+let down = null; const typing = e => e.target.closest?.('input,textarea,select,dialog,[role=dialog],[contenteditable],.studio');
 addEventListener('pointerdown', e => { if (!e.isPrimary || e.button || typing(e)) return; if (e.pointerType === 'mouse') return touch(e.clientX, e.clientY); down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; }, { passive: true });
 addEventListener('pointerup', e => { if (down && e.isPrimary && e.timeStamp - down.t < 600 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) touch(e.clientX, e.clientY, e.timeStamp - down.t); down = null; }, { passive: true });
 addEventListener('pointercancel', () => down = null, { passive: true });

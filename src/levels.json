@@ -8,7 +8,7 @@
    "gloss": "Sharing what grows",
    "ready": true,
    "text": "When the work does well, other people should feel it.",
-   "more": "A set share of profit goes to charity, with a public record of what was given.",
+   "more": "Once there is profit, a set share will go to charity, with a public record of what was given.",
    "plan": "Planned. It starts once there is profit. The share and the causes are not chosen yet.",
    "places": [
     {
@@ -80,7 +80,7 @@
    "name": "Connectome",
    "gloss": "Seeing your own path",
    "ready": true,
-   "text": "See where you are, and the next real step.",
+   "text": "Made to show you where you are, and the next real step.", "paused": "It is paused for now.",
    "more": "A personal AI that starts from where you are and where you want to be. It is also our name for how all of this connects.",
    "places": [
     {
@@ -132,7 +132,12 @@
    "ready": true,
    "text": "More capable, more well, more whole.",
    "more": "iVive is care of self: whatever trains, rests or grows your own mind and body. It is what makes the rest possible.",
+   "idea": { "lead": "The idea behind iVive Centers:", "steps": ["A concierge gets to know you.", "A plan is tailored to you.", "You train in the facility.", "You restore, with practices for rest."], "end": "It is a concept for now. No center is open." },
    "places": [
+    {
+     "name": "iVive Centers",
+     "line": "Holistic centers for wellbeing and fitness. A concept for now."
+    },
     {
      "name": "Autonomous Prioritization Protocol",
      "line": "Not public yet"

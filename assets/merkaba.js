@@ -37,22 +37,29 @@ for (const m of sets) m.addEventListener('click', e => { const b = e.target.clos
 const field = window.field; if (!field || !window.Coins || !sets.length) return;
 const canvas = document.createElement('canvas'); canvas.id = 'portal'; canvas.setAttribute('aria-hidden', 'true');
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) return;
-let K, edgeP, faceP, quad;
+let K, edgeP, faceP, lightP, quad;
 try {
 K = Coins(gl); quad = K.quadV;
-edgeP = K.prog(`layout(location=0)in vec2 q;uniform mat4 VP;uniform vec3 A,B;uniform vec2 res;uniform float w;out float x,t;void main(){vec4 a=VP*vec4(A,1.),b=VP*vec4(B,1.);vec2 d=normalize((b.xy/b.w-a.xy/a.w)*res);t=q.x*.5+.5;x=q.y;vec4 p=mix(a,b,t);p.xy+=vec2(-d.y,d.x)*q.y*w/res*2.*p.w;gl_Position=p;}`,
-`in float x,t;uniform vec3 hue;uniform float a,b0,b1,time,run,w;out vec4 o;void main(){float d=abs(x)*w,k=exp(-d*d/2.6)+exp(-d*.24)*.2;float near=mix(b0,b1,t)+pow(mix(b0,b1,t),2.)*.6;float r=pow(.5+.5*cos(6.2832*(t-time*.2+run)),16.);o=vec4(mix(hue,vec3(1.,.97,.9),.3+.4*r)*k*(a*(.55+.9*r)+near*a*1.5)*smoothstep(1.,.7,abs(x)),0.);}`);
+edgeP = K.prog(`layout(location=0)in vec2 q;uniform mat4 VP;uniform vec3 A,B;uniform vec2 res;uniform float w;uniform vec2 dz;out float x,t,z;void main(){vec4 a=VP*vec4(A,1.),b=VP*vec4(B,1.);vec2 d=normalize((b.xy/b.w-a.xy/a.w)*res);t=q.x*.5+.5;x=q.y;vec4 p=mix(a,b,t);z=dz.y>0.?clamp((dz.x-p.w)/dz.y,-1.,1.):0.;p.xy+=vec2(-d.y,d.x)*q.y*w*(1.+.35*z)/res*2.*p.w;gl_Position=p;}`,
+`in float x,t,z;uniform vec3 hue;uniform float a,b0,b1,time,run,w;out vec4 o;void main(){float d=abs(x)*w,k=exp(-d*d/2.6)+exp(-d*.24)*.2;float near=mix(b0,b1,t)+pow(mix(b0,b1,t),2.)*.6;float r=pow(.5+.5*cos(6.2832*(t-time*.2+run)),16.);o=vec4(mix(hue,vec3(1.,.97,.9),.3+.4*r)*k*(a*(.55+.9*r)+near*a*1.5)*smoothstep(1.,.7,abs(x))*(z<0.?1.+.68*z:1.+.5*z),0.);o.a=min(1.,max(o.r,max(o.g,o.b)));}`);
 faceP = K.prog(`uniform mat4 VP;uniform vec3 T[3];out vec3 c;void main(){int i=gl_VertexID%3;c=vec3(i==0,i==1,i==2);gl_Position=VP*vec4(T[i],1.);}`,
-`in vec3 c;uniform vec3 hue;uniform float a;out vec4 o;void main(){float e=min(c.x,min(c.y,c.z));o=vec4(hue*a*(.018+.11*exp(-e*9.)),0.);}`);
+`in vec3 c;uniform vec3 hue;uniform float a,lit;out vec4 o;void main(){float e=min(c.x,min(c.y,c.z));o=vec4(hue*a*(.018+lit+.11*exp(-e*9.)),0.);o.a=min(1.,max(o.r,max(o.g,o.b)));}`);
+/* a point of light, and a logo made of light in its own colours: its white parts fall away, black ones glow white, and the lines behind it dim so it reads */
+lightP = K.prog(`layout(location=0)in vec2 q;uniform mat4 VP,M;uniform float s;out vec2 uv,p;void main(){uv=vec2(q.x*.5+.5,.5-q.y*.5);p=q;gl_Position=VP*M*vec4(q*s,0.,1.);}`,
+`in vec2 uv,p;uniform sampler2D face;uniform vec3 hue;uniform float glow,mark,pale;out vec4 o;void main(){float d=dot(p,p),g=(exp(-d*5.)*.55+exp(-d*60.)*1.4)*glow*smoothstep(1.,.6,d);vec4 t=texture(face,uv),b=textureLod(face,uv,4.2);vec3 c=t.rgb/max(t.a,.01),e=b.rgb/max(b.a,.01);
+float v=t.a*mix(1.-min(c.r,min(c.g,c.b)),max(c.r,max(c.g,c.b)),pale),k=smoothstep(.1,.5,v),n=b.a*mix(1.-min(e.r,min(e.g,e.b)),max(e.r,max(e.g,e.b)),pale),top=max(c.r,max(c.g,c.b)),tob=max(e.r,max(e.g,e.b));
+vec3 W=vec3(1.,.97,.9),own=mix(W,c/max(top,.01),smoothstep(.2,.45,top)),air=mix(W,e/max(tob,.01),smoothstep(.2,.45,tob));
+float edge=1.-smoothstep(.35,.95,n);o.rgb=hue*g+(own*k*(.62+.5*edge)+W*k*(.1+.32*edge)+air*n*.55*(1.-k))*mark*smoothstep(1.,.8,d);
+o.a=min(1.,max(max(o.r,max(o.g,o.b)),mark*.62*exp(-d*d*2.6)*smoothstep(1.,.6,d)));}`);
 } catch (e) { console.warn('merkaba:', e.message); return; }
 document.getElementById('field').after(canvas); root.classList.add('stars');
 
 const TAU = Math.PI * 2, ease = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), tall = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)'), LINE = [1, .95, .84];
 const levels = sets.map(m => ({ m, at: +m.dataset.at, d: data[m.dataset.id], text: [...m.parentElement.children].find(x => x !== m), pts: ['t', 'w'].flatMap(s => [0, 1, 2].map(k => ({ s, k, a: m.querySelector(`[data-s=${s}][data-k="${k}"]`), coin: null, open: 0, want: false }))) }));
-let W = 0, H = 0, lull = 0, bold = 1; const grown = () => Math.max(0, Math.min(1, window.growth?.() || 0));
+let W = 0, H = 0, lull = 0, bold = 1, stale = true; const grown = () => Math.max(0, Math.min(1, window.growth?.() || 0));
 /* each level's light moves like its element: earth, water, fire, air, space, light, awareness */
-const PACE = [.5, .8, 1.7, 1.3, .7, 2.2, .35], ELEM = [t => .05 * Math.sin(t * .5), t => .2 * Math.sin(t * 1.1), t => .16 * Math.sin(t * 7.3) * Math.sin(t * 3.1) + .1 * Math.sin(t * 11), t => .14 * Math.sin(t * .9) * Math.sin(t * 2.3), t => .18 * Math.sin(t * .45), t => .3 * Math.max(0, Math.sin(t * 1.4)) ** 8, t => .12 * Math.sin(t * .3)];
-const size = () => { const r = Math.min(devicePixelRatio || 1, 2); W = canvas.width = Math.round(canvas.clientWidth * r); H = canvas.height = Math.round(canvas.clientHeight * r); };
+const PACE = [.5, .8, 1.7, 1.3, .7, 2.2, .35], ELEM = [t => .05 * Math.sin(t * .5), t => .2 * Math.sin(t * 1.1), t => .1 * Math.sin(t * 1.9) + .06 * Math.sin(t * 3.1), t => .14 * Math.sin(t * .9) * Math.sin(t * 2.3), t => .18 * Math.sin(t * .45), t => .14 * Math.sin(t * 1.3), t => .12 * Math.sin(t * .3)];
+const size = () => { stale = false; const r = Math.min(devicePixelRatio || 1, 2); W = canvas.width = Math.round(canvas.clientWidth * r); H = canvas.height = Math.round(canvas.clientHeight * r); };
 const wake = ms => { lull = Math.max(lull, performance.now() + ms); field.busy = true; field.kick(); };
 for (const v of levels) for (const p of v.pts) {
   const on = () => { p.want = true; wake(800); }, off = () => { p.want = false; wake(800); };
@@ -69,55 +76,64 @@ addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) ret
 const drop = () => { held = null; root.classList.remove('spinning'); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 addEventListener('click', e => { if (moved >= 7 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); } moved = 0; }, true);
 
+/* how much a face catches the light: front faces that turn toward it glow, so the shape reads as solid */
+const lit3 = (a, b, e, m, c) => { const u = a.map((n, i) => b[i] - n), v = a.map((n, i) => e[i] - n), n = [u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0]], o = a.map((x, i) => (x + b[i] + e[i]) / 3 - m[i]), l = Math.hypot(...n) * (n[0]*o[0] + n[1]*o[1] + n[2]*o[2] < 0 ? -1 : 1) || 1, L = [0, 1, 2].map(i => -c.f[i] * .55 - c.r[i] * .6 + c.u[i] * .58), dot = (p, q) => p[0]*q[0] + p[1]*q[1] + p[2]*q[2]; return dot(n, c.f) / l > 0 ? 0 : .03 + .26 * Math.max(0, dot(n, L) / l); };
 field.seen = (c, dt) => { bold = 1 + .45 * grown();
-  if (!W) size();
+  if (stale) size();
   const VP = Float32Array.from(c.vp); for (let i = 0; i < 4; i++) { VP[i*4] += c.offX * VP[i*4+3]; VP[i*4+1] += c.offY * VP[i*4+3]; }
   gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  const woke = window.inner?.woke() || 0, now = c.clock, R = c.step / 2, flat = Math.hypot(c.f[0], c.f[2]) || 1, fwd = [-c.f[0] / flat, 0, -c.f[2] / flat], far = c.path > .02 ? c.path : 0, draws = [];
+  const woke = window.inner?.woke() || 0, now = c.clock, beat = c.beat, R = c.step / 2, flat = Math.hypot(c.f[0], c.f[2]) || 1, fwd = [-c.f[0] / flat, 0, -c.f[2] / flat], far = c.path > .02 ? c.path : 0, draws = [];
   for (const v of levels) {
     const near = c.at[v.at] || 0, here = ease((near - .3) / .6), show = Math.max(here, far), live = near > .8, hue = c.hues[v.at];
     for (const p of v.pts) p.a.classList.toggle('live', live); if (near > .02) dress(v, true); else if (far) dress(v);
     const chain = Math.max(show, .12 * (1 - far));
     /* as you arrive the axis leans toward you, so the six words stand in two clear rows; from afar the seven stand in one straight line */
-    const up = [0, 1, 2].map(i => (i === 1 ? 1 - here : 0) + here * (c.u[i] * .982 - c.f[i] * .19)), l = Math.hypot(...up), Y = up.map(n => n / l);
+    const up = [0, 1, 2].map(i => (i === 1 ? 1 - here : 0) + here * (c.u[i] * .982 - c.f[i] * .25)), l = Math.hypot(...up), Y = up.map(n => n / l);
     if (v.turn) { if (held?.v !== v) { v.fling = (v.fling || 0) * Math.exp(-dt * 1.7); v.turn += v.fling * dt; if (Math.abs(v.fling) < 1.2) v.turn += (Math.round(v.turn / third) * third - v.turn) * (1 - Math.exp(-dt * 4)); if (Math.abs(v.fling) > .02) wake(200); } }
-    const sway = (v.turn || 0) * here + .1 * Math.sin(now * .28 + v.at) * (1 - far) + far * (1 - here) * now * .12, dotY = fwd[0]*Y[0] + fwd[2]*Y[2], Z0 = fwd.map((n, i) => n - dotY * Y[i]), zl = Math.hypot(...Z0), Z1 = Z0.map(n => n / zl), X1 = [Y[1]*Z1[2] - Y[2]*Z1[1], Y[2]*Z1[0] - Y[0]*Z1[2], Y[0]*Z1[1] - Y[1]*Z1[0]];
-    const core = c.step * v.at + field.coreAt(v.at), mid = [0, c.step * v.at + field.coreAt(v.at) * here, 0], s = R * (1 + .012 * Math.sin(now * .8 + v.at)), ring = s * .943, P = (h, r, a) => mid.map((m, i) => m + Y[i] * h + r * (Math.cos(a) * Z1[i] * (1 - .5 * here) + Math.sin(a) * X1[i]));
+    const sway = (v.turn || 0) * here + (.1 + .05 * here) * Math.sin(now * .28 + v.at) * (1 - far) + far * (1 - here) * now * .12, dotY = fwd[0]*Y[0] + fwd[2]*Y[2], Z0 = fwd.map((n, i) => n - dotY * Y[i]), zl = Math.hypot(...Z0), Z1 = Z0.map(n => n / zl), X1 = [Y[1]*Z1[2] - Y[2]*Z1[1], Y[2]*Z1[0] - Y[0]*Z1[2], Y[0]*Z1[1] - Y[1]*Z1[0]];
+    const core = c.step * v.at + field.coreAt(v.at), mid = [0, c.step * v.at + field.coreAt(v.at) * here, 0], s = R * (1 + .012 * Math.sin(now * .8 + v.at)), ring = s * .943, P = (h, r, a) => mid.map((m, i) => m + Y[i] * h + r * (Math.cos(a) * Z1[i] * (1 - .12 * here) + Math.sin(a) * X1[i]));
     field.swell[v.at] += ((!window.inner?.full(v.m.dataset.id) ? 0 : v.in ? (v.at === 6 ? .6 : 1) : v.at === 6 ? .12 : .42) - field.swell[v.at]) * (1 - Math.exp(-dt * 7)); v.heart.classList.toggle('live', live); if (!live) v.spot = null;
     if (live) { const w = VP[7] * core + VP[15], x = ((VP[4] * core + VP[12]) / w * .5 + .5) * canvas.clientWidth, y = (.5 - (VP[5] * core + VP[13]) / w * .5) * canvas.clientHeight; v.spot = [x, y, 1.75 / .31998 / w * canvas.clientHeight / 2]; v.heart.style.setProperty('--d', Math.max(56, .5 / .31998 / w * canvas.clientHeight) + 'px'); v.heart.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; }
     const tipT = P(s, 0, 0), tipW = P(-s, 0, 0);
     for (const p of v.pts) { p.open += (+p.want - p.open) * (1 - Math.exp(-dt * 9)); const a = sway + [0, -TAU / 3, TAU / 3][p.k] + (p.s === 'w' ? Math.PI : 0); p.side = Math.abs(Math.sin(a)); p.at = P((p.s === 't' ? -1 : 1) * s / 3, ring, a); }
-    draws.push({ v, hue, show, here, far, chain, live, tips: { t: tipT, w: tipW }, top: live && tall.matches && v.text ? v.text.getBoundingClientRect().top : Infinity });
+    draws.push({ v, hue, mid, axis: Y, side: X1, front: Z1, show, near: ease((near - .8) / .16), here, far, chain, live, tips: { t: tipT, w: tipW }, top: live && tall.matches && v.text ? v.text.getBoundingClientRect().top : Infinity });
   }
   const won = (v, p) => window.inner && inner.has(v.m.dataset.id, p.way ||= Object.keys(inner.WAYS).find(n => inner.WAYS[n].s === p.s && inner.WAYS[n].k === p.k));
   const face = (x, y, z, k) => { const m = [...c.r, 0, ...c.u, 0, ...c.f.map(n => -n), 0, x, y, z, 1]; return K.mul(new Float32Array(m), K.model(0, 0, 0, .3 * Math.sin(now * .6 + k * 1.9), .05 * Math.sin(now * .7 + k))); };
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.bindVertexArray(quad);
   for (const d of draws) {
-    const mine = window.inner?.full(d.v.m.dataset.id), A = bold * (1 + ELEM[d.v.at](now) * (.6 + .8 * grown())) * (1 + .5 * woke + (mine ? .35 : 0)) * (d.here * .62 + (1 - d.here) * (d.far ? .2 * d.far : .05));
+    const mine = window.inner?.full(d.v.m.dataset.id), A = bold * (1 + ELEM[d.v.at](beat) * (.6 + .8 * grown())) * (1 + .5 * woke + (mine ? .35 : 0)) * (d.here * .62 + (1 - d.here) * (d.far ? .2 * d.far : .05));
     for (const s of ['t', 'w']) {
       const q = d.v.pts.filter(p => p.s === s), V = [d.tips[s], ...q.map(p => p.at)], lit = q.map(p => Math.max(p.open, won(d.v, p) ? .45 : 0)), o = [Math.max(...q.map(p => p.open)) * .5, ...lit], hue = s === 't' ? LINE : mine ? d.hue.map((n, i) => n * .55 + LINE[i] * .45) : d.hue.map(n => n * .8 + .2), side = q.map(p => p.side), rim = d.here, W8 = (i, j) => 1 - rim + rim * (i ? .25 + 2.6 * side[i-1] * side[j-1] : .3 + 1.9 * side[j-1]);      // seen from the front, the two outer triangles carry the star
       gl.useProgram(faceP.p); gl.uniformMatrix4fv(faceP.u.VP, false, VP); gl.uniform3fv(faceP.u.hue, hue);
-      for (const f of [[0,1,2],[0,2,3],[0,3,1],[1,2,3]]) { gl.uniform3fv(faceP.u.T, f.flatMap(i => V[i])); gl.uniform1f(faceP.u.a, A * (1 + 2 * Math.max(...f.map(i => o[i])))); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      gl.useProgram(edgeP.p); gl.uniformMatrix4fv(edgeP.u.VP, false, VP); gl.uniform2f(edgeP.u.res, W, H); gl.uniform1f(edgeP.u.w, 15 + 5 * d.here); gl.uniform1f(edgeP.u.time, now * PACE[d.v.at]); gl.uniform3fv(edgeP.u.hue, hue);
+      for (const f of [[0,1,2],[0,2,3],[0,3,1],[1,2,3]]) { gl.uniform3fv(faceP.u.T, f.flatMap(i => V[i])); gl.uniform1f(faceP.u.lit, d.here / (1 + 1.6 * Math.max(...f.map(i => o[i]))) * lit3(V[f[0]], V[f[1]], V[f[2]], d.mid, c)); gl.uniform1f(faceP.u.a, A * (1 + 2 * Math.max(...f.map(i => o[i])))); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      gl.useProgram(edgeP.p); gl.uniformMatrix4fv(edgeP.u.VP, false, VP); gl.uniform2f(edgeP.u.res, W, H); gl.uniform1f(edgeP.u.w, 15 + 5 * d.here); gl.uniform2f(edgeP.u.dz, VP[3]*d.mid[0] + VP[7]*d.mid[1] + VP[11]*d.mid[2] + VP[15], d.here > .02 ? R / d.here : 0); gl.uniform1f(edgeP.u.time, beat * PACE[d.v.at]); gl.uniform3fv(edgeP.u.hue, hue);
       const edge = (a, b, k, x, y, n) => { gl.uniform3fv(edgeP.u.A, a); gl.uniform3fv(edgeP.u.B, b); gl.uniform1f(edgeP.u.a, k); gl.uniform1f(edgeP.u.b0, x); gl.uniform1f(edgeP.u.b1, y); gl.uniform1f(edgeP.u.run, n / 6); gl.drawArrays(gl.TRIANGLES, 0, 6); };
       [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]].forEach(([i, j], n) => edge(V[i], V[j], A * W8(i, j), o[i], o[j], n));
       q.forEach((p, i) => { const far = d.v.pts.find(x => x.s !== s && x.k === p.k); if (p.open > .02) edge(p.at, far.at, .5 * p.open * d.here, 1, .6, i); });      // the line to its mirror, through the center
     }
   }
+  /* each word has a small star of its own round its logo, always turning, so its depth shows */
+  const fine = Math.min(1, Math.max(.6, canvas.clientWidth / 1000)) * Math.max(1, W / canvas.clientWidth * .8);
+  for (const d of draws) if (d.here > .05) d.v.pts.forEach((p, i) => { const S = .4 * d.here * (1 + .2 * p.open), a0 = beat * .5 * (i % 2 ? -1 : 1) + i, tip = (sg, k) => k < 0 ? p.at.map((m, j) => m + d.axis[j] * S * sg) : p.at.map((m, j) => m - d.axis[j] * S * sg / 3 + S * .943 * (Math.cos(a0 + k * third + (sg < 0 ? Math.PI : 0)) * d.front[j] + Math.sin(a0 + k * third + (sg < 0 ? Math.PI : 0)) * d.side[j]));
+    gl.useProgram(edgeP.p); gl.uniform1f(edgeP.u.w, 11 * fine); gl.uniform2f(edgeP.u.dz, VP[3]*p.at[0] + VP[7]*p.at[1] + VP[11]*p.at[2] + VP[15], S);
+    for (const sg of [1, -1]) { const V = [-1, 0, 1, 2].map(k => tip(sg, k)); gl.uniform3fv(edgeP.u.hue, sg > 0 ? LINE : d.hue.map(n => n * .8 + .2)); gl.uniform1f(edgeP.u.b0, 0); gl.uniform1f(edgeP.u.b1, 0); gl.uniform1f(edgeP.u.a, .75 * d.here * (1 + .5 * p.open)); for (const [x, y] of [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]]) { gl.uniform3fv(edgeP.u.A, V[x]); gl.uniform3fv(edgeP.u.B, V[y]); gl.drawArrays(gl.TRIANGLES, 0, 6); } } });
+  gl.useProgram(edgeP.p); gl.uniform2f(edgeP.u.dz, 0, 0);
   /* the six ways: each joins its own point on every star, root to crown. Brighter between two stars as their points are solved */
   if (window.inner) for (const [i, w, l] of Object.entries(inner.WAYS).map(([w, l], i) => [i, w, l])) { const P = draws.map(d => d.v.pts.find(p => p.s === l.s && p.k === l.k).at); gl.uniform3fv(edgeP.u.hue, l.c);
     for (let j = 0; j + 1 < P.length; j++) { const d = draws[j], e = draws[j + 1], on = (inner.has(d.v.m.dataset.id, w) + inner.has(e.v.m.dataset.id, w)) / 2, a = bold * (.3 + .7 * on) * Math.max(far * .5, Math.max(d.here, e.here) * .42); if (a < .01) continue; gl.uniform1f(edgeP.u.w, 11 + 8 * on); gl.uniform3fv(edgeP.u.A, P[j]); gl.uniform3fv(edgeP.u.B, P[j + 1]); gl.uniform1f(edgeP.u.a, a); gl.uniform1f(edgeP.u.b0, 0); gl.uniform1f(edgeP.u.b1, 0); gl.uniform1f(edgeP.u.run, i / 6 + j / 7); gl.drawArrays(gl.TRIANGLES, 0, 6); } }
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
   for (const d of draws) d.v.pts.forEach((p, i) => {
     const grow = Math.max(d.here, p.s === 'w' ? d.far : 0); if (grow < .02) return;
-    const s = (.42 + .1 * (d.far > d.here ? 1 : 0)) * grow * (1 + .24 * p.open), M = face(...p.at, i), D = M.map((n, j) => j < 12 ? n * s : n);
-    if (p.coin) K.draw(p.coin, VP, D, c.eye, p.s === 't' ? LINE : d.hue, { layers: d.far > d.here ? 1 : 5 });
-    if (d.live) { const w = VP[3]*M[12] + VP[7]*M[13] + VP[11]*M[14] + VP[15], q = j => (VP[j]*M[12] + VP[4+j]*M[13] + VP[8+j]*M[14] + VP[12+j]) / w, x = (q(0) * .5 + .5) * canvas.clientWidth, y = (.5 - q(1) * .5) * canvas.clientHeight, dia = .74 * s / .31998 / w * canvas.clientHeight;
-      p.a.style.setProperty('--d', Math.max(48, dia) + 'px'); p.a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; const half = (p.wide ||= p.a.firstElementChild.offsetWidth) / 2 + 8, view = document.documentElement.clientWidth; p.a.style.setProperty('--x', (Math.max(0, half - x) - Math.max(0, x + half - view)) + 'px'); const f = Math.min(1, Math.max(0, (d.top - y - dia / 2 - (p.s === 't' ? 30 : 6)) / 40)); p.a.style.setProperty('--f', f); p.a.classList.toggle('under', f < .4); }
+    const s = (.42 - .12 * d.here + .1 * d.far / (d.far + d.here + 1e-6)) * grow * ease(p.born = Math.min(1, (p.born || 0) + (p.coin ? dt / .7 : 0))) * (1 + .24 * p.open), M = face(...p.at, i), D = M.map((n, j) => j < 12 ? n * s : n);
+    const lit = (size, glow, mark) => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.useProgram(lightP.p); gl.uniformMatrix4fv(lightP.u.VP, false, VP); gl.uniformMatrix4fv(lightP.u.M, false, M); gl.uniform1f(lightP.u.s, size); gl.uniform3fv(lightP.u.hue, p.s === 't' ? LINE : d.hue.map(n => n * .75 + .25)); gl.uniform1f(lightP.u.glow, glow); gl.uniform1f(lightP.u.mark, mark); gl.uniform1f(lightP.u.pale, d.v.d[p.s][p.k][2][0][4] === 1 ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, p.coin.logo); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); };
+    if (p.coin) { lit(.3 * grow, .9 * (1 - p.open), 0); if (p.open > .02) lit(.42 * grow * (.7 + .3 * p.open), .12 * p.open, p.open); }
+    if (d.live) { const w = VP[3]*M[12] + VP[7]*M[13] + VP[11]*M[14] + VP[15], q = j => (VP[j]*M[12] + VP[4+j]*M[13] + VP[8+j]*M[14] + VP[12+j]) / w, x = (q(0) * .5 + .5) * canvas.clientWidth, y = (.5 - q(1) * .5) * canvas.clientHeight, dia = (.74 * s + (tall.matches ? .08 : .13) * d.here) / .31998 / w * canvas.clientHeight;
+      p.a.style.setProperty('--d', Math.max(48, dia) + 'px'); p.a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; const half = (p.wide ||= p.a.firstElementChild.offsetWidth) / 2 + 8, view = document.documentElement.clientWidth; p.a.style.setProperty('--x', (Math.max(0, half - x) - Math.max(0, x + half - view)) + 'px'); const f = Math.min(1, Math.max(0, (d.top - y - dia / 2 - (p.s === 't' ? 30 : 6)) / 40)); p.a.style.setProperty('--f', f * d.near); p.a.classList.toggle('under', f < .4); }
   });
   if (field.busy && performance.now() > lull) field.busy = false;
 };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); field.seen = null; root.classList.remove('stars'); });
-new ResizeObserver(() => { size(); for (const v of levels) for (const p of v.pts) p.wide = 0; field.kick(); }).observe(canvas); field.kick();
+new ResizeObserver(() => { stale = true; for (const v of levels) for (const p of v.pts) p.wide = 0; field.kick(); }).observe(canvas); field.kick();
 
 })();

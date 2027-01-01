@@ -14,10 +14,10 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [The Stewardship](https://stewardship.atdao.org/): Doctrine for AI that serves life. AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 
 ## The path, from the first level to the top
-- Giving back (sharing what grows): When the work does well, other people should feel it. A set share of profit goes to charity, with a public record of what was given.
+- Giving back (sharing what grows): When the work does well, other people should feel it. Once there is profit, a set share will go to charity, with a public record of what was given.
 - Vitality (what brings you alive): Everything here grew from one question: what brings you alive? True Vitality is the philosophy under these projects, and the places it could become. None of the places are built yet.
 - Creative works (every form of art and media): Music, film, books, live shows, and every other way people make something new. Any form of creative expression belongs here. The works below are made by Aviel, the founder.
-- Connectome (seeing your own path): See where you are, and the next real step. A personal AI that starts from where you are and where you want to be. It is also our name for how all of this connects.
+- Connectome (seeing your own path): Made to show you where you are, and the next real step. It is paused for now. A personal AI that starts from where you are and where you want to be. It is also our name for how all of this connects.
 - Eviva (care of others): What you give becomes another’s growth and another’s joy. Eviva is care of others. Here it means honest work: someone needs a thing done, and someone nearby does it well.
 - iVive (care of self): More capable, more well, more whole. iVive is care of self: whatever trains, rests or grows your own mind and body. It is what makes the rest possible.
 - Aventi (life, directly enjoyed): Play, friends, music, the thrill of the new. The top of the path is not an app. It is being there. These two help you get out of the house and make the day worth remembering.
@@ -32,6 +32,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Top Websites by Country: What the World Looks Up Most](https://atdao.org/top-websites/): The most looked-up websites in the world and in every country we can count, ranked from open Wikipedia data and updated every two weeks.
 - [Privacy: What atdao.org Counts and What It Never Does](https://atdao.org/privacy/): What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies.
 - [Antifragile Design: A Website That Grows When Touched](https://atdao.org/ideas/): Touch this page and it gains new threads. See what antifragile means, and how ideas from Daniel Schmachtenberger and Forrest Landry shape this site.
+- [Mandala Maker Online, Free: Draw With Light and Give It](https://atdao.org/mandala/): Draw a glowing mandala with one finger, free, no sign-up. Breathe with it, save it as a picture, or send it as a link that opens like a flower.
 - [Top Giving and Charity Websites: The Root Leaderboard](https://atdao.org/top-websites/giving-back/): The ten most looked-up websites for giving and helping, from open Wikipedia data, updated every two weeks. Charities, fundraisers and places to help.
 - [Top Websites for Play and Games: The Sacral Leaderboard](https://atdao.org/top-websites/vitality/): The ten most looked-up websites for play, from open Wikipedia data, updated every two weeks. Games, play and the people you play with.
 - [Top Music, Film, Book and Art Websites: Solar Plexus](https://atdao.org/top-websites/creative-works/): The ten most looked-up websites for every kind of art and media, from open Wikipedia data, updated every two weeks. Music, concerts, film, books, art and more.

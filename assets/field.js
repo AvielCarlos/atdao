@@ -2,6 +2,10 @@
    Petal counts follow the traditional lotuses (4, 6, 10, 12, 16, 2, 1000). Scrolling climbs the spine.
    Each <section data-cam="…"> names the view the camera should hold while it is on screen. */
 (() => {
+// The physics genes (src/physics.json): 1 is the strength a trait was built with. ?physics=ripple:1.25 tries a candidate on this screen only.
+const TUNE = {}; for (const s of [document.body.dataset.physics || '', new URLSearchParams(location.search).get('physics') || '']) for (const t of s.split(',')) { const [k, v] = t.split(':'); if (v && isFinite(v)) TUNE[k] = Math.max(0, Math.min(2, +v)); }
+const tuned = window.physics = k => TUNE[k] ?? 1;
+window.field = null;                             // otherwise a browser without WebGL hands other scripts the canvas itself, by its id
 const canvas = document.getElementById('field');
 if (!canvas) return;
 const root = document.documentElement;
@@ -134,7 +138,7 @@ const prog = (v, f) => { const p = gl.createProgram(), h = '#version 300 es\npre
   const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(p, n); }
   return { p, u }; };
 /* up to three ripples at once (x, y, age, strength): how far the front pushes a point on screen, and how bright it makes it. ripple.js sends them */
-const WAVE = `uniform vec4 R[3],RE;uniform float rasp,rup;vec3 wave(vec2 s){vec3 o=vec3(0.);for(int i=0;i<3;i++){vec2 e=(s-R[i].xy)*vec2(rasp,1.);float l=length(e),f=l-R[i].z*RE.x,g=exp(-f*f*RE.z)*R[i].w,c=cos(f*RE.y)*g;o.xy+=(e+vec2(-e.y,e.x)*RE.w)/max(l,.01)*c;o.y+=rup*g;o.z+=g;}o.xy*=vec2(.085/rasp,.085);return o;}`;
+const WAVE = `uniform vec4 R[3],RE;uniform float rasp,rup;vec3 wave(vec2 s){vec3 o=vec3(0.);for(int i=0;i<3;i++){vec2 e=(s-R[i].xy)*vec2(rasp,1.);float l=length(e),f=l-R[i].z*RE.x,g=exp(-f*f*RE.z)*R[i].w,c=cos(f*RE.y)*g;o.xy+=(e+vec2(-e.y,e.x)*RE.w)/max(l,.01)*c;o.y+=rup*g;o.z+=g*.5;}o.xy*=vec2(.085/rasp,.085);return o;}`;
 const LENS = `uniform vec3 pnt;uniform vec3 pull;vec3 lens(vec2 s,float j){vec2 e=(s-pnt.xy)*vec2(rasp,1.);float d=dot(e,e),f=exp(-d*5.5)*pnt.z,v=length(pull.xy);vec2 m=v>1e-4?pull.xy/v:vec2(0.),o=e*inversesqrt(d+.012)*f*(.25+.16*j);o+=m*(dot(e,m)*2.+(j-.35)*.8)*f*min(v,1.);return vec3(o/vec2(rasp,1.),f*(.35+.65*min(v,1.)));}`;
 const HEAD = WAVE + `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 C[${N_GROUPS}]; uniform vec2 off;`;
 
@@ -145,7 +149,7 @@ bgP = prog(`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Positio
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 p=(gl_FragCoord.xy/res*2.-1.);vec2 q=(p-at)*vec2(res.x/res.y,1.);float d=length(q);
 vec3 deep=hue*.045+vec3(.012,.011,.02);vec3 c=deep+hue*(.2*exp(-d*d*1.1)+.06*exp(-d*.9))*dim;
-c*=1.-.35*smoothstep(.6,1.9,length(p));float k=wave(p).z;c+=(hue*.4+.06)*k*k;o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
+c*=1.-.35*smoothstep(.6,1.9,length(p));float k=wave(p).z;c+=(hue*.4+.06)*k*k*1.6;o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
 
 lineP = prog(`layout(location=0)in vec2 q;layout(location=1)in vec3 a;layout(location=2)in vec3 b;layout(location=3)in vec2 t;layout(location=4)in vec2 g;
 ${HEAD}uniform vec2 res;uniform float px;out float d;out float w;out float gw;out float vt;out vec4 col;flat out float gi;
@@ -169,10 +173,10 @@ col.a*=smoothstep(.3,2.,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
 vec3 l=normalize(vec3(.4,.85,.3));float s=pow(abs(dot(n,normalize(l+v))),40.);
 o=vec4((col.rgb*(.035+.2*rim+.13*u*u*u)+vec3(1.,.96,.9)*s*sp)*col.a,1.);}`);
 
-dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,px,sp;out float a;out float m;${WAVE}${LENS}
+dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,beat,px,sp;out float a;out float m;${WAVE}${LENS}
 void main(){vec3 q=p.xyz;float lo=-5.,h=31.;q.y=lo+mod(q.y-lo+time*(.05+.14*p.w),h);float r=time*.03*(.4+p.w);q.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*q.xz;
 vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;vec3 k=wave(P.xy/max(w,.1));P.xy+=k.xy*w*1.6;vec3 z=lens(P.xy/max(w,.1),p.w);P.xy+=z.xy*w;gl_Position=P;gl_PointSize=clamp(px*(1.+p.w*2.)*13./w,1.,11.*px);m=(q.y+1.)/20.;
-a=smoothstep(.6,3.,w)*(1.-smoothstep(16.,44.,w))*(.35+.65*sin(time*(.3+p.w)+p.x*9.)*.5+.3)*(1.+2.*k.z+1.1*z.z);}`,
+a=smoothstep(.6,3.,w)*(1.-smoothstep(16.,44.,w))*(.35+.65*sin(beat*(.3+p.w)+p.x*9.)*.5+.3)*(1.+2.*k.z+1.1*z.z);}`,
 `in float a,m;uniform vec3 H[7];uniform float dim;out vec4 o;void main(){vec2 c=gl_PointCoord*2.-1.;float d=dot(c,c);if(d>1.)discard;
 float x=clamp(m,0.,.999)*6.;int i=int(x);vec3 h=mix(H[i],H[min(i+1,6)],fract(x));o=vec4(mix(h,vec3(1.),.35)*exp(-d*3.5)*a*.55*dim,1.);}`);
 } catch (err) { console.warn('field:', err.message); root.classList.add('no-gl'); return; }
@@ -198,24 +202,25 @@ const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.ge
 let dimAll = 1;
 /* How a ripple moves at each level, root to crown: speed, rings, sharpness, swirl, lift, fading. Earth is slow and heavy, water runs in rings, fire leaps up,
    air turns, space rings on, mind is a quick fine line, and the crown opens wide and slowly. */
-const ELEMENTS = [[1.15, 6, 13, 0, -.25, 1.5], [1.35, 15, 9, .12, 0, 1], [2.2, 11, 24, 0, .6, 1.5], [1.6, 6, 7, .95, .12, 1], [1.6, 21, 12, .2, 0, .85], [2.5, 26, 34, -.35, 0, 1.3], [1.15, 7, 6, .5, .2, .8]]; let el = [1.7, 9, 20, 0, 0, 1.15];
+const ELEMENTS = [[1.15, 6, 13, 0, -.25, 1.5], [1.35, 15, 9, .12, 0, 1], [2.2, 11, 24, 0, .6, 1.5], [1.6, 6, 7, .95, .12, 1], [1.6, 21, 12, .2, 0, .85], [2.5, 26, 34, -.35, 0, 1.3], [1.15, 7, 6, .5, .2, .8]]; let el = [1.7, 9, 20, 0, 0, 1.15], goal = el;
 const waves = new Float32Array(12), start = new Float32Array(3);
 const share = window.field = { zoom: 0, swell: null, coreAt: i => i === 6 ? 1.05 : .5, busy: false, seen: null, kick: () => kick(), gl, layer: null, web: null, until: 0, pace: null, still: () => paused, height: () => canvas.clientHeight, WAVE, LENS, pnt: [0, 0, 0], pull: [0, 0, 0], over: 0, setWave: u => { if (u.pnt) { gl.uniform3fv(u.pnt, share.pnt); gl.uniform3fv(u.pull, share.pull); } gl.uniform4fv(u.R, waves); gl.uniform1f(u.rasp, W / H); if (!('RE' in u)) { const p = gl.getParameter(gl.CURRENT_PROGRAM); u.RE = gl.getUniformLocation(p, 'RE'); u.rup = gl.getUniformLocation(p, 'rup'); } gl.uniform4f(u.RE, el[0], el[1], el[2], el[3]); gl.uniform1f(u.rup, el[4]); },
-  send: (x, y, force) => { el = ELEMENTS[window.senses?.level?.()] || el; waves.copyWithin(4, 0, 8); waves.set([x, y, 0, force], 0); start.copyWithin(1, 0, 2); start[0] = force; },
+  send: (x, y, force) => { goal = ELEMENTS[window.senses?.level?.()] || goal; let n = 0; for (let i = 1; i < 3; i++) if (waves[i * 4 + 3] < waves[n * 4 + 3]) n = i; if (waves[n * 4 + 3] > .12) return; if (!waves[3] && !waves[7] && !waves[11]) el = goal.slice(); waves.set([x, y, 0, 1e-6], n * 4); start[n] = force; },      // three at once: a fourth waits rather than cutting one off in full light
   push: (x, y) => { let a = 0, b = 0; for (let i = 0; i < 12; i += 4) { const g = waves[i + 3]; if (g < .004) continue; const p = (x - waves[i]) * W / H, q = y - waves[i + 1], l = Math.hypot(p, q), f = l - waves[i + 2] * el[0], n = Math.exp(-f * f * el[2]) * g * .085, k = Math.cos(f * el[1]) * n / Math.max(l, .01); a += (p - q * el[3]) * k; b += (q + p * el[3]) * k + n * el[4]; } return [a, b]; } };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 const formOf = (f, i) => i === 0 || f === -5 ? 0 : f >= 0 ? [1, 3, 4, 5, 6, 7, 8][f] : f === -2 ? 8 : 9;                        // which form mind.js takes in each view
-let marks = [];
-const measure = () => { marks = sections.map(s => { const r = s.el.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
-const weights = f => Array.from({ length: 7 }, (_, i) => f >= 0 ? (i === f ? 1 : .13) : f === -5 ? (i === 6 ? 1.5 : 3.1) : f === -1 ? 1.2 : f === -2 ? [1.5,1.4,1.3,1.1,.95,.9,.36][i] : f === -4 || f === -6 ? [.3,.12,.05,.05,.05,.05,.05][i] : .1);
+let marks = [], ends = [];
+// a level arrives at marks and holds until ends. Upright screens show the figure above the words, so there it has to arrive with the top of its section, not the middle
+const measure = () => { const tall = innerWidth < innerHeight; marks = []; ends = []; for (const s of sections) { const r = s.el.getBoundingClientRect(), top = r.top + scrollY, mid = top + r.height / 2, up = tall && s.v.f >= 0, at = up ? Math.min(mid, top + innerHeight * .5) : mid; marks.push(at); ends.push(up ? Math.max(at, top + r.height - innerHeight * .5) : at); } };
+const weights = f => Array.from({ length: 7 }, (_, i) => f >= 0 ? (i === f ? 1 : .045) : f === -5 ? (i === 6 ? 1.5 : 3.1) : f === -1 ? 1.2 : f === -2 ? [1.5,1.4,1.3,1.1,.95,.9,.36][i] : f === -4 || f === -6 ? [.3,.12,.05,.05,.05,.05,.05][i] : .1);
 const hueOf = f => f >= 0 ? HUE[f] : f === -5 ? [.34,.24,.56] : f === -1 ? [.42,.3,.72] : f === -2 ? [.52,.36,.8] : f === -4 || f === -6 ? [.6,.4,.18] : [.7,.22,.3];
 const floorOf = f => ({ '-6': 1.25, '-4': 1.25, '-3': 1, '-2': .5, 0: .5 })[f] ?? .3, domeOf = f => ({ '-4': 1.15, '-3': .4, '-2': 0, '-1': .45, 0: .12 })[f] ?? 0;
-const spineOf = f => f === -5 ? 2.2 : f === -4 || f === -6 ? .3 : f === -2 ? .12 : f < 0 ? .85 : .4;
+const spineOf = f => f === -5 ? 2.2 : f === -4 || f === -6 ? .3 : f === -2 ? .12 : f < 0 ? .85 : .16;
 function target() {
   const y = scrollY + innerHeight / 2; let i = 0;
   if (!marks.length) return null;
   while (i < marks.length - 1 && y > marks[i + 1]) i++;
-  const j = Math.min(i + 1, marks.length - 1), raw = j === i ? 0 : Math.min(1, Math.max(0, (y - marks[i]) / (marks[j] - marks[i])));
+  const j = Math.min(i + 1, marks.length - 1), raw = j === i ? 0 : Math.min(1, Math.max(0, (y - ends[i]) / (marks[j] - ends[i])));
   const t = ease(Math.min(1, Math.max(0, (raw - .12) / .76))), a = sections[i].v, b = sections[j].v, o = {};
   for (const k of ['y', 'd', 'pitch', 'yaw', 'roll', 'x']) o[k] = lerp(a[k], b[k], t);
   const wa = weights(a.f), wb = weights(b.f), ha = hueOf(a.f), hb = hueOf(b.f);
@@ -243,10 +248,12 @@ function viewProj(c, aspect) {
 }
 
 /* ---------- loop ---------- */
-let scale = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.6 : 1.75), W = 0, H = 0, cur = null, clock = 40, last = 0, slow = 0, px = 0, py = 0, mx = 0, my = 0, raf = 0, step = 0;
+let scale = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.6 : 1.75), W = 0, H = 0, cur = null, clock = 40, beat = 40, body = 0, woven = 0, last = 0, slow = 0, px = 0, py = 0, mx = 0, my = 0, raf = 0, step = 0;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = calm.matches; try { const s = localStorage.getItem('motion'); if (s) paused = s === 'off'; } catch {}
-const size = () => { W = canvas.width = Math.round(canvas.clientWidth * scale); H = canvas.height = Math.round(canvas.clientHeight * scale); measure(); };
+let stale = true;
+const size = () => { stale = true; };                                   // setting a canvas's size empties it, so it waits for the next drawing and is never seen blank
+const fitted = () => { if (!stale) return; stale = false; const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale); if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; } measure(); };
 
 /* the names beside the lotuses, while the whole spine is in view */
 function label(vp, ox, oy) {
@@ -262,14 +269,14 @@ function draw() {
   if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
   dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
   c.yaw += px * .16; c.pitch += py * .08;
-  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? .42 * cur.up * (1 - cur.path) * (1 - z) : 0;
+  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0;
   if (stops) label(vp, offX, offY);
-  share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
+  share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
   const M = [], C = [];
   for (let k = 0; k < N_GROUPS; k++) { M.push(null); C.push(null); }
   const breathe = i => 1 + .025 * Math.sin(clock * .8 - i * .9);
   for (let i = 0; i < 7; i++) {
-    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (share.layer ? .86 : 1) * (1 - .5 * cur.turn) * dimAll * (ready[i] ? 1 : .3), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 : 1;
+    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (1 - .14 * body) * (1 - .3 * cur.turn) * dimAll * (ready[i] ? 1 : .3), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 - .2 * (cur.at[6] || 0) : 1;
     M[G.lotus(i)] = model(y, clock * .11 * dir + i, 0, s); C[G.lotus(i)] = [...h, a * dense];
     M[G.inner(i)] = model(y + .04, -clock * .15 * dir + i, 0, s); C[G.inner(i)] = [...h.map(v => v * .8 + .15), a * .7 * dense];
     M[G.solid(i)] = model(y + (share.coreAt(i)) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s * (1 + .38 * (share.swell?.[i] || 0))); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core * (1 + .9 * (share.swell?.[i] || 0))];
@@ -287,28 +294,30 @@ function draw() {
   for (const [P, v] of [[meshP, meshV], [lineP, lineV]]) {
     gl.useProgram(P.p); share.setWave(P.u); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, ms); gl.uniform4fv(P.u.C, cs); gl.uniform2f(P.u.off, offX, offY); gl.bindVertexArray(v);
     if (P === meshP) { gl.uniform3fv(P.u.eye, eye); gl.drawArrays(gl.TRIANGLES, 0, nTris); }
-    else { gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.px, scale); gl.uniform1f(P.u.time, clock); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nLines); }
+    else { gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.px, scale); gl.uniform1f(P.u.time, beat); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nLines); }
   }
-  gl.useProgram(dustP.p); share.setWave(dustP.u); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll); gl.uniform3fv(dustP.u.H, HUE.flat());
+  gl.useProgram(dustP.p); share.setWave(dustP.u); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.beat, beat); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll * .55); gl.uniform3fv(dustP.u.H, HUE.flat());
   gl.bindVertexArray(dustV); gl.drawArrays(gl.POINTS, 0, DUST);
-  share.layer?.(share.view, cur.form, dimAll * (1 - share.zoom) * (1 + .45 * cur.turn), cur.h, cur.y, step);
-  share.web?.(share.view, dimAll * (1 - share.zoom), cur.h, step);
+  share.layer?.(share.view, cur.form, body * dimAll * (1 - share.zoom) * (1 + .2 * cur.turn), cur.h, cur.y, step);
+  share.web?.(share.view, dimAll * (1 - share.zoom), cur.h, step, woven);
 }
 const fitFor = c => { const a = W / H; return { fit: c.path > .5 ? 1.12 : c.d > 12 ? Math.max(1, .62 / a) : Math.max(1, .86 / a), up: c.d > 12 && c.pitch < 1 ? 0 : c.pitch > 1.2 ? 0 : 1 }; };
 
 function frame(now) {
-  raf = 0;
+  raf = 0; fitted();
   const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; step = dt;
-  const goal = target(); if (!goal) return;
-  Object.assign(goal, fitFor(goal));
-  if (!cur) cur = goal;
+  const aim = target(); if (!aim) return;
+  Object.assign(aim, fitFor(aim));
+  if (!cur) cur = aim;
   const k = calm.matches ? 1 : 1 - Math.exp(-dt * 5.5); let move = 0;
-  for (const key in goal) if (Array.isArray(goal[key])) cur[key] = cur[key].map((v, i) => lerp(v, goal[key][i], k));
-    else { move += Math.abs(goal[key] - cur[key]); cur[key] = lerp(cur[key], goal[key], k); }
-  if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt * (share.pace ? share.pace(dt) : 1); }
-  for (let i = 0; i < 3; i++) if (waves[i * 4 + 3]) { const t = waves[i * 4 + 2] += dt, g = start[i] * Math.exp(-t * el[5]) * Math.min(1, t * 9); waves[i * 4 + 3] = t > 3.4 ? 0 : Math.max(g, 1e-6); }
-  { const q = share.pnt, v = share.pull, k2 = 1 - Math.exp(-dt * 9); if (share.to) for (const i of [0, 1]) { const d = (share.to[i] - q[i]) * (i ? 1 : W / H) * k2; v[i] += (d / Math.max(dt, .008) * .55 - v[i]) * (1 - Math.exp(-dt * 6)); q[i] += (share.to[i] - q[i]) * k2; } q[2] += ((share.over && !paused ? .6 + .75 * Math.min(1, window.growth?.() || 0) : 0) - q[2]) * (1 - Math.exp(-dt * 4)); }
-  draw(); share.seen?.(share.view, dt);
+  for (const key in aim) if (Array.isArray(aim[key])) cur[key] = cur[key].map((v, i) => lerp(v, aim[key][i], k));
+    else { move += Math.abs(aim[key] - cur[key]); cur[key] = lerp(cur[key], aim[key], k); }
+  if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt * (share.pace ? share.pace(dt) : 1); beat += dt; }
+  const soft = 1 - Math.exp(-dt * 2.2); if (share.layer) body += (1 - body) * soft; if (share.web) woven += (1 - woven) * soft;      // parts that finish loading late rise into view
+  for (let i = 0; i < 6; i++) if (el[i] !== goal[i]) { if (el === goal) break; el[i] += (goal[i] - el[i]) * (1 - Math.exp(-dt * 3)); }
+  for (let i = 0; i < 3; i++) if (waves[i * 4 + 3]) { const t = waves[i * 4 + 2] += dt * tuned('spread'), g = start[i] * Math.exp(-t * el[5] * tuned('spread')) * ease(Math.min(1, t * 4)) * ease(Math.min(1, Math.max(0, (3.4 - t) / .8))); waves[i * 4 + 3] = t > 3.4 ? 0 : Math.max(g, 1e-6); }
+  { const q = share.pnt, v = share.pull, k2 = 1 - Math.exp(-dt * 9); if (share.to) for (const i of [0, 1]) { const d = (share.to[i] - q[i]) * (i ? 1 : W / H) * k2; v[i] += (d / Math.max(dt, .008) * .55 - v[i]) * (1 - Math.exp(-dt * 6)); q[i] += (share.to[i] - q[i]) * k2; } q[2] += ((share.over && !paused ? (.6 + .75 * Math.min(1, window.growth?.() || 0)) * tuned('open') : 0) - q[2]) * (1 - Math.exp(-dt * 4)); }
+  draw(); try { share.seen?.(share.view, dt); } catch (e) { console.warn('field:', e.message); share.seen = null; root.classList.remove('stars', 'portals'); document.getElementById('portal')?.remove(); }      // a fault in what is drawn on top must not stop the picture beneath
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
   if (!paused || move > .002 || share.busy || now < share.until) kick();
 }

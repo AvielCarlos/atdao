@@ -1,6 +1,6 @@
 /* What a touch feels and sounds like, and the light it throws on the page. The "senses" gene in src/genes.json.
    Feel: on phones that allow it, two or three fading taps, like the ripple itself. Light: panels, buttons and headings catch it as it passes.
-   Sound: made here, with no recordings, and on, softly, from the first touch unless someone turns it off or asks their device for less motion. Each level has its own note, and the web's growth adds to the chord.
+   Sound: made here, with no recordings, and off until someone turns it on. Nothing on the site needs sound to be found or solved. Each level has its own note, and the web's growth adds to the chord.
    Hints: a ripple echoes back from anything hidden (.spark:not(.lit), [data-hint]), from its own side and distance; the pointer hears it come closer.
    With motion paused or reduced there is no vibration and no moving light; sound still follows its own button. */
 (() => {
@@ -12,7 +12,7 @@ const HUES = ['#ff6a6a', '#ff9a4d', '#ffd257', '#54e39a', '#58b4ff', '#8b8dff', 
 const hueAt = el => { const c = getComputedStyle(el).getPropertyValue('--c').trim(); return c && c !== plain ? c : HUES[here()]; };
 
 /* ---------- sound ---------- */
-let on = false, ac = null, out = null, sleep = 0; on = !calm.matches; try { const s = localStorage.getItem('sound'); if (s) on = s === 'on'; } catch {}
+let on = false, found = false, ac = null, out = null, sleep = 0; try { const s = localStorage.getItem('sound'); on = s === 'on'; found = !!s; } catch {}
 function wake() {
   const A = window.AudioContext || window.webkitAudioContext; if (!on || !A) return null;
   if (!ac) {
@@ -34,17 +34,18 @@ const RING = [.75, 1.05, .7, 1, 1.35, .85, 1.5];                                
 const root = () => 130.81 * SCALE[here()];
 
 /* ---------- light on the page ---------- */
+const lit = new WeakMap();                                                     // a part still glowing finishes first, so quick taps never make it strobe
 function shine(x, y, force) {
   const speed = innerHeight * .85, hit = [];
   for (const el of document.querySelectorAll('.pane,.btn,.copy h1,.copy h2,.wrap>h2')) {
-    const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight || lit.get(el) > performance.now()) continue;
     const nx = Math.max(r.left, Math.min(r.right, x)), ny = Math.max(r.top, Math.min(r.bottom, y)); hit.push({ el, r, nx, ny, d: Math.hypot(nx - x, ny - y) });
   }
   hit.sort((a, b) => a.d - b.d); hit.length = Math.min(hit.length, 9); const hues = hit.map(h => hueAt(h.el));
   hit.forEach(({ el, r, nx, ny, d }, i) => {
-    const delay = d / speed * 1000, time = { duration: 1100, delay, easing: 'ease-out' }, lit = Math.max(.25, 1 - d / innerHeight * .7) * Math.min(1, force);
-    if (/^H/.test(el.tagName)) el.animate({ textShadow: ['0 0 0 transparent', `0 0 22px ${hues[i]}`, '0 0 0 transparent'], offset: [0, .25, 1] }, time);
-    else { el.style.setProperty('--hue', hues[i]); el.style.setProperty('--tx', (nx - r.left | 0) + 'px'); el.style.setProperty('--ty', (ny - r.top | 0) + 'px'); el.animate({ opacity: [0, lit, 0], offset: [0, .22, 1] }, { ...time, pseudoElement: '::after' }); }
+    const delay = d / speed * 1000, time = { duration: 1900, delay, easing: 'ease-in-out' }, glow = Math.max(.25, 1 - d / innerHeight * .7) * .5 * Math.min(1, force); lit.set(el, performance.now() + delay + 1900);
+    if (/^H/.test(el.tagName)) el.animate({ textShadow: ['0 0 0 transparent', `0 0 22px color-mix(in srgb,${hues[i]} 60%,transparent)`, '0 0 0 transparent'], offset: [0, .4, 1] }, time);
+    else { el.style.setProperty('--hue', hues[i]); el.style.setProperty('--tx', (nx - r.left | 0) + 'px'); el.style.setProperty('--ty', (ny - r.top | 0) + 'px'); el.animate({ opacity: [0, glow, 0], offset: [0, .4, 1] }, { ...time, pseudoElement: '::after' }); }
   });
   return hit.map(h => h.d / speed);
 }
@@ -90,7 +91,11 @@ addEventListener('scroll', () => { if (!on || !ac || performance.now() - then < 
 let over = null; addEventListener('pointerover', e => { if (!on || !ac || e.pointerType !== 'mouse') return; const a = e.target.closest?.('a,button,summary'); if (a && a !== over) { const pan = e.clientX / innerWidth * 1.6 - .8; bowl(root() * 4, .018, pan, 0, .7); if (a.host && a.host !== location.host) bowl(root() * 6, .012, pan, .08, .7); } over = a; }, { passive: true });
 const buttons = document.querySelectorAll('[data-sound]'), label = () => buttons.forEach(b => { const t = on ? 'Turn sound off' : 'Turn sound on'; if (b.dataset.sound === 'icon') { b.setAttribute('aria-label', t); b.title = t; b.classList.toggle('mute', !on); } else b.textContent = t; });
 if (window.AudioContext || window.webkitAudioContext) {
-  buttons.forEach(b => { b.hidden = false; b.addEventListener('click', () => { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} label(); if (on) { last = here(); const r = root(); [1, 1.5, 2].forEach((k, i) => bowl(r * k * 2, .1, 0, i * .12)); } else ac?.suspend(); }); });
+  /* the switch is something to find: a silent bell at the throat. Ringing it turns sound on, and from then on the speaker stays at the top of every page */
+  const bell = document.querySelector('[data-bell]'), show = () => buttons.forEach(b => b.hidden = !found); show();
+  if (bell) { bell.hidden = false; bell.classList.toggle('rung', found && on); bell.addEventListener('click', () => { const first = !found; found = true; if (!on) buttons[0].click(); else bowl(root() * 2, .12); show(); bell.classList.add('rung');
+    if (first) { const p = document.createElement('p'); p.className = 'kept'; p.setAttribute('role', 'status'); document.body.append(p); p.textContent = 'You found its voice. The speaker at the top turns it off.'; setTimeout(() => p.remove(), 6000); } }); }
+  buttons.forEach(b => { b.addEventListener('click', () => { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} label(); if (on) { last = here(); const r = root(); [1, 1.5, 2].forEach((k, i) => bowl(r * k * 2, .1, 0, i * .12)); } else ac?.suspend(); }); });
   label();
 }
 addEventListener('visibilitychange', () => { if (document.hidden) ac?.suspend(); });

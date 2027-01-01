@@ -43,4 +43,24 @@ One look and flow for atdao.org and every site connected to it. Each site keeps 
 
 ## Touch
 
-A touch anywhere sends a ripple through the whole page, and leaves it a little richer than before (`assets/ripple.js`, drawn into the view of `assets/field.js`). A site that takes it up keeps these rules: it only listens, so it never holds up a tap, a scroll or a link; words move by a few pixels at most and come back; with motion paused or reduced nothing travels; what it gains is kept in the visitor's own tab and never sent. A touch is also felt, seen and heard (`assets/senses.js`): short fading vibrations on phones that allow them, light along the panels it passes, and a bowl-like note for each level. Sound begins softly at the first touch, echoes as a hint from anything hidden (`data-hint`), is turned off by the speaker button in the header, and starts silent under reduced motion. It is made in the browser, never a recording. Each level's ripple moves like its element. Answers open further as a person returns, stays and takes part (`assets/grow.js`, `growth()`), from counts kept only in their browser. A drag draws a line of light around the lotus (`assets/draw.js`); up and down swipes still scroll, and anything with its own dragging carries `data-own-drag`. The ideas and credits are on https://atdao.org/ideas/.
+A touch anywhere sends a ripple through the whole page, and leaves it a little richer than before (`assets/ripple.js`, drawn into the view of `assets/field.js`). A site that takes it up keeps these rules: it only listens, so it never holds up a tap, a scroll or a link; words move by a few pixels at most and come back; with motion paused or reduced nothing travels; what it gains is kept in the visitor's own tab and never sent. A touch is also felt, seen and heard (`assets/senses.js`): short fading vibrations on phones that allow them, light along the panels it passes, and a bowl-like note for each level. Sound starts off for everyone and plays only once someone turns it on; then it echoes as a hint from anything hidden (`data-hint`). Nothing may need sound to be found or solved. It is made in the browser, never a recording. Each level's ripple moves like its element. Answers open further as a person returns, stays and takes part (`assets/grow.js`, `growth()`), from counts kept only in their browser. A drag draws a line of light around the lotus (`assets/draw.js`); up and down swipes still scroll, and anything with its own dragging carries `data-own-drag`. The ideas and credits are on https://atdao.org/ideas/.
+
+## Placement
+
+Avi: "ensure the spacing, formatting, and placement of everything is perfect before implimenting anything, every time please".
+
+Before anything is shown or published, look at every page it touches on a phone, a tablet, a laptop and a wide screen, at rest and with everything that opens opened. Then run the measure:
+
+    NODE_PATH=$(npm root -g) node tests/test_layout.js          every page, seven sizes, about 40 seconds
+    NODE_PATH=$(npm root -g) node tests/test_layout.js about/   one page
+
+The site check on every pull request runs it too. It fails on sideways scroll, text on text, words cut off or off the side, text under 13px, floating buttons over words, buttons too small to tap, and uneven gaps in a row. It can't judge balance, contrast over moving light or beauty. Eyes do that, and they come first.
+
+## Quiet
+
+One thing to notice at a time. Everything else waits until someone reaches for it: a hover, a touch, a tap on "Go deeper". A new piece takes the place of something, or goes behind a reach. It never adds to what shows at rest.
+
+- The home page's limits are in `src/calm.json`, and `tests/test_quiet.py` fails when a level, the first screen or the page goes past them.
+- At rest: one figure, a heading, one line, the ways in and one way onward. Labels, particles and side stories rest faint and wake where someone touches.
+- Never hide what someone needs in order to choose honestly: what is planned, paused or not public yet stays in plain sight.
+- Hidden finds are extras. Nothing anyone needs sits behind one.

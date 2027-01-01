@@ -34,7 +34,8 @@ for key, t in T.items():
     ids = set(re.findall(r'\bid="([^"]+)"', s))
     for h in re.findall(r'(?:href|src)="([^"]+)"', s):
         if re.match(r"https?:|mailto:", h): continue
-        path, _, anchor = h.partition("#")
+        path, _, anchor = h.partition("#"); path, _, ver = path.partition("?")
+        ok(bool(ver) == bool(re.search(r"assets/[a-z-]+\.(css|js)$", path)), f"{key}: {h} needs a version, so old and new files never mix")
         target = (f.parent / path) if path else f
         if target.is_dir(): target = target / "index.html"
         ok(target.exists(), f"{key}: broken link {h}")

@@ -168,7 +168,7 @@ function draw(now) { if (r.space) return drawSpace(now);
   const sz = Rm * IN * (.74 + (over === -1 && hover ? .12 : 0) + .05 * near) * (1 + (calm ? 0 : .03 * Math.sin(t * 1.6))) * (1 + p * p * p * 9), A = t * (calm ? 0 : .35 + .5 * p) + .5, B = .5 + t * (calm ? 0 : .17), ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B);
   const pt = ([x, y, z]) => { [x, z] = [x * ca - z * sa, x * sa + z * ca]; [y, z] = [y * cb - z * sb, y * sb + z * cb]; const m = 3.2 / (3.2 + z); return [x * m * sz, y * m * sz]; }, lines = SHAPE[k].map(e => e.map(pt));
   for (const [wd, al, col] of [[6, k > 4 ? .05 : .13, hue], [1.3, k > 4 ? .5 : .9, '#fff6e6']]) { g.globalAlpha = al * (1 - p * p * .85) * (glow === -1 && nudges > 2 && r.core && path()[0] === -1 ? 1.4 : 1); g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); for (const [a, b] of lines) { g.moveTo(...a); g.lineTo(...b); } g.stroke(); }
-  if (p) { const q = g.createRadialGradient(0, 0, 0, 0, 0, c); q.addColorStop(0, '#fff6e6'); q.addColorStop(1, 'transparent'); g.globalAlpha = .75 * Math.sin(p * Math.PI); g.fillStyle = q; g.fillRect(-c, -c, size, size); }
+  if (p) { const q = g.createRadialGradient(0, 0, 0, 0, 0, c); q.addColorStop(0, '#fff6e6'); q.addColorStop(1, 'transparent'); g.globalAlpha = .4 * Math.sin(p * Math.PI); g.fillStyle = q; g.fillRect(-c, -c, size, size); }
   g.restore();
 }
 function tick() {
@@ -185,6 +185,6 @@ cv.addEventListener('pointerdown', e => { slid = 0; if (r.space) { pull = { x: e
 cv.addEventListener('pointermove', e => { if (!pull) return; if (r.space) { const n = performance.now(), dx = e.clientX - pull.x, dy = e.clientY - pull.y, sp2 = Math.hypot(dx, dy) / Math.max(8, n - pull.t); pull.x = e.clientX; pull.y = e.clientY; pull.t = n; turn(-dx / size * 2.6, dy / size * 2.6, sp2); return; } const a = turnOf(e); let d = a - pull.a; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; pull.a = a; pull.sum += d; if (Math.abs(pull.sum) > TAU / 14) { slid = 1; press(pull.i, pull.sum < 0); pull.sum -= Math.sign(pull.sum) * TAU / 12; } });
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => pull = null);
 cv.addEventListener('click', e => { if (r.space) return; if (slid) { slid = 0; return; } const w = where(e); if (w !== null) press(w); if (e.pointerType === 'touch') { over = -1; hover = false; } });
-box.addEventListener('close', () => { if (box.open) return; cancelAnimationFrame(raf); done = 0; document.dispatchEvent(new CustomEvent('inner:closed')); }); addEventListener('resize', () => { if (box.open) fit(); });
+box.addEventListener('close', () => { if (box.open) return; cancelAnimationFrame(raf); done = 0; document.dispatchEvent(new CustomEvent('inner:closed')); }); addEventListener('resize', () => { if (box.open) { fit(); draw(performance.now()); } });
 window.inner = { WAYS, css, has, full, count6, play, open, woke: () => opened.size / 42, next: l => ways.find(w => !has(l, w)), _: { store, LEVEL, KIND, GIVE, SHAPE, ids, name, chord, tone, carry, hueOf: k => getComputedStyle(document.getElementById(k)).getPropertyValue('--c').trim() || '#fff', opened, keep, get at() { return at; }, path: () => path(), need: () => need(), space: () => !!r.space, size: () => size } };
 })();
