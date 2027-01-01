@@ -268,7 +268,7 @@ function draw() {
   if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
   dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
   c.yaw += px * .16; c.pitch += py * .08;
-  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? .42 * cur.up * (1 - cur.path) * (1 - z) : 0;
+  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? (root.classList.contains('stars') ? .28 : .42) * cur.up * (1 - cur.path) * (1 - z) : 0;
   if (stops) label(vp, offX, offY);
   share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
   const M = [], C = [];
