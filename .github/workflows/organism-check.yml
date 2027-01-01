@@ -2,7 +2,7 @@ name: Connectome check
 
 on:
   pull_request:
-    paths: [organism/**, tests/test_organism.mjs, .github/workflows/organism-check.yml]
+    paths: [organism/**, votes/**, tests/test_organism.mjs, tests/test_center.mjs, tests/sim_center.mjs, tests/test_votes.mjs, .github/workflows/organism-check.yml]
 
 permissions:
   contents: read
@@ -12,5 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: What it may do, how it learns, and that pages survive being moved and put back
-        run: node tests/test_organism.mjs
+        run: node tests/test_organism.mjs && node tests/test_center.mjs && node tests/sim_center.mjs && node tests/test_votes.mjs

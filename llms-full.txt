@@ -189,7 +189,7 @@ Fragile things break under stress. Robust things stay the same. Antifragile thin
 A rivalrous thing leaves less for others when you use it, like a loaf of bread. An anti-rivalrous thing is worth more when more people use it, like a language.
 
 ### Does the site keep a record of my touches?
-The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. Apart from the rough totals we count, none of it is sent to us, and you can clear it on the privacy page.
+The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. Apart from the rough totals we count and votes and ideas you choose to send, none of it is sent to us, and you can clear it on the privacy page.
 
 ### Are these authors part of Ascension Technologies?
 No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own.
