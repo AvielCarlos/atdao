@@ -14,7 +14,7 @@ const DUST = `uniform float gone;uniform vec3 hue;float h(vec2 p){return fract(s
 float cloud(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 vec3 dissolve(vec3 c,vec2 p){if(gone<=0.)return c;float k=cloud(p*15.)*.55+cloud(p*41.)*.45-gone*1.08;if(k<0.)discard;return mix(hue*1.3+.25,c,smoothstep(0.,.16,k));}`;   // turns to light as gone goes from 0 to 1
 const coinP = prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 t;uniform mat4 VP,M;uniform vec3 eye;out vec3 N,E;out vec2 uv,q;void main(){vec4 W=M*vec4(p,1.);N=mat3(M)*n;E=eye-W.xyz;uv=t;q=p.xy;gl_Position=VP*W;}`,
-`in vec3 N,E;in vec2 uv,q;uniform sampler2D face;${DUST}out vec4 o;void main(){vec3 n=normalize(N),v=normalize(E),l=normalize(v+vec3(0.,.62,0.));float f=max(dot(n,l),0.),s=pow(max(dot(n,normalize(l+v)),0.),60.),rim=pow(1.-max(dot(n,v),0.),2.5);
+`in vec3 N,E;in vec2 uv,q;uniform sampler2D face;${DUST}out vec4 o;void main(){vec3 n=normalize(N),v=normalize(E),l=normalize(v+vec3(0.,.62,0.));float f=max(dot(n,l),0.),s=pow(max(dot(n,normalize(l+v)),0.),60.),rim=pow(max(0.,1.-max(dot(n,v),0.)),2.5);
 vec3 b=uv.x<0.?mix(hue,vec3(1.),.25):texture(face,uv).rgb;o=vec4(dissolve(b*(.56+.42*f)+s*.2+hue*rim*.55,q),1.);}`);
 const logoP = prog(`layout(location=0)in vec2 q;uniform mat4 VP,M;uniform vec2 s;out vec2 uv,p;void main(){uv=vec2(q.x*.5+.5,.5-q.y*.5);p=q*s.x;gl_Position=VP*M*vec4(p,s.y,1.);}`,
 `in vec2 uv,p;uniform sampler2D face;uniform float tint;${DUST}out vec4 o;void main(){vec4 t=texture(face,uv);if(t.a<.5)discard;o=vec4(dissolve(t.rgb/max(t.a,.01)*tint,p),1.);}`);

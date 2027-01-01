@@ -153,7 +153,7 @@ void main(){vec2 p=(gl_FragCoord.xy/res*2.-1.);vec2 q=(p-at)*vec2(res.x/res.y,1.
 vec3 deep=hue*.045+vec3(.012,.011,.02);vec3 c=deep*.7+hue*(.15*exp(-d*d*1.5)+.035*exp(-d*.9))*dim;
 /* light leaves the center: mist it passes through, and six soft beams that turn slowly */
 vec2 m=q*1.1+vec2(beat*.012,-beat*.008);float w=mist(m),v=mist(m*1.35+w*1.7);vec3 kin=mix(hue.brg,hue.gbr,.35)*.8+hue*.35;
-c+=(hue*pow(v,2.)*.34+kin*pow(w,3.)*.2)*exp(-d*.95)*dim*fog;float a=atan(q.y,q.x)+beat*.01;c+=hue*pow(.5+.5*cos(a*6.+v*1.6),3.)*exp(-d*1.7)*smoothstep(.0,.5,d)*.055*dim;
+c+=(hue*pow(v,2.)*.34+kin*pow(w,3.)*.2)*exp(-d*.95)*dim*fog;float a=atan(q.y,q.x)+beat*.01;c+=hue*pow(max(0.,.5+.5*cos(a*6.+v*1.6)),3.)*exp(-d*1.7)*smoothstep(.0,.5,d)*.055*dim;
 c*=1.-.5*smoothstep(.55,1.75,length(p));float k=wave(p).z;c+=(hue*.4+.06)*k*k*1.6;o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
 
 lineP = prog(`layout(location=0)in vec2 q;layout(location=1)in vec3 a;layout(location=2)in vec3 b;layout(location=3)in vec2 t;layout(location=4)in vec2 g;
@@ -168,13 +168,13 @@ P.xy+=vec2(-dir.y,dir.x)*q.y*r/res*2.*P.w*.5;gl_Position=P;vt=mix(t.x,t.y,q.x);g
 col=C[i];col.a*=(1.+1.3*mix(wa.z,wb.z,q.x))*smoothstep(.2,1.6,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
 `in float d,w,gw,vt;in vec4 col;flat in float gi;uniform float time,film;out vec4 o;
 void main(){float x=abs(d),fine=mix(w,w*.72,film),core=1.-smoothstep(max(fine-.7,0.),fine+.7,x),glow=exp(-x*x/(gw*gw))*mix(.16,.07,film);
-float k=gi>20.5&&gi<21.5?7.:1.;float pulse=pow(.5+.5*cos(6.2832*(vt*k-time*(k>2.?.32:.09))),k>2.?18.:8.);
+float k=gi>20.5&&gi<21.5?7.:1.;float pulse=pow(max(0.,.5+.5*cos(6.2832*(vt*k-time*(k>2.?.32:.09)))),k>2.?18.:8.);
 float e=.5+pulse*(k>2.?2.6:.75);o=vec4((mix(col.rgb,vec3(1.),core*(.1+.42*pulse))*core*mix(.72,1.05+.9*pulse,film)+col.rgb*glow)*e*col.a,1.);}`);
 
 meshP = prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 g;${HEAD}uniform vec3 eye;out vec3 vn;out vec3 ve;out float u;out vec4 col;flat out float sp;flat out float g0;
 void main(){int i=int(g.x);g0=g.x;sp=i>13?.22:.03;vec4 W=M[i]*vec4(p,1.);vn=mat3(M[i])*n;ve=eye-W.xyz;u=g.y;vec4 P=VP*W;P.xy+=off*P.w;vec3 k=wave(P.xy/max(P.w,.1));P.xy+=k.xy*P.w;gl_Position=P;col=C[i];col.a*=1.+k.z;
 col.a*=smoothstep(.3,2.,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
-`in vec3 vn,ve;in float u;in vec4 col;flat in float sp;flat in float g0;uniform float skinned;out vec4 o;void main(){vec3 v=normalize(ve),n=normalize(vn);float f=abs(dot(n,v)),rim=pow(1.-f,2.4);
+`in vec3 vn,ve;in float u;in vec4 col;flat in float sp;flat in float g0;uniform float skinned;out vec4 o;void main(){vec3 v=normalize(ve),n=normalize(vn);float f=abs(dot(n,v)),rim=pow(max(0.,1.-f),2.4);
 vec3 l=normalize(vec3(.4,.85,.3));float s=pow(abs(dot(n,normalize(l+v))),40.);
 /* glass with a skin thin enough to split light, lit from the heart of the flower */
 vec3 skin=.5+.5*cos(6.2832*(f*1.2+u*.4+vec3(0.,.33,.67))),tint=mix(col.rgb,col.rgb*.45+skin*.7,min(1.,(.24+.6*rim)*skinned));float heart=exp(-u*4.)*step(.001,u)*(1.-step(13.5,g0));
@@ -204,7 +204,7 @@ const VIEWS = { hero: { y: mid - .2, d: 17.5, pitch: .34, yaw: -.5, roll: -.2, x
   above: { oy: -.3, y: STEP * 6, d: 11.5, pitch: 1.55, yaw: 8.2, roll: 0, x: 0, f: -2 }, rest: { y: -1, d: 15, pitch: .62, yaw: 9.4, roll: 0, x: 0, f: -3 },
   ground: { y: -1.5, d: 11.6, pitch: .5, yaw: -.35, roll: 0, x: -.48, f: -4 } };
 VIEWS.path = { y: mid + 1.75, d: 50, pitch: .2, yaw: -.5, roll: 0, x: .3, f: -5 }; VIEWS.floor = { ...VIEWS.ground, f: -6 };      // the whole spine at once, and the ground without its domes
-for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8.6, pitch: [.42,.5,.44,.52,.46,.4,.36][i], yaw: .4 + i * .85, roll: 0, x: i % 2 ? -.44 : .44, f: i };
+for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8.6, pitch: [.42,.5,.44,.52,.46,.4,.36][i], yaw: .4 + i * .85, roll: 0, x: i % 2 ? -.44 : .44, f: i, oy: i === 6 ? -.11 : 0 };
 const ready = [...(document.body.dataset.ready || '1111111')].map(Number), stops = document.querySelector('.stops'), marksAt = stops ? [...stops.children] : [], phone = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
 const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, dim: +(el.dataset.dim || document.body.dataset.dim || 1), v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
 let dimAll = 1;
@@ -276,7 +276,7 @@ function draw() {
   const aspect = W / H, tall = aspect < .95, c = { ...cur };
   if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
   dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
-  if (!tall || c.pitch > 1.2) c.oy = cur.oy; else c.oy = 0; c.yaw += px * .16; c.pitch += py * .08;
+  c.oy = cur.oy; c.yaw += px * .16; c.pitch += py * .08;
   const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = c.oy + (tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0);
   if (stops) label(vp, offX, offY);
   share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };

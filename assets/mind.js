@@ -47,7 +47,7 @@ q+=.016*vec3(sin(time*.9+s.x*40.),cos(time*.8+s.y*50.),sin(time*.7+s.y*30.))+mid
 float r=time*.07+mid*(.5+s.y)*1.1,c=cos(r),d=sin(r);q.xz=mat2(c,-d,d,c)*q.xz;q.y+=cy;vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;
 vec3 wv=wave(P.xy/max(w,.1));P.xy+=wv.xy*w*1.4;vec3 lz=lens(P.xy/max(w,.1),s.x);P.xy+=lz.xy*w;vec2 e=(P.xy/w-hit.xy)*vec2(asp,1.);float l=length(e),f=exp(-l*l*5.)*hit.z;P.xy+=(normalize(e+1e-4)*(.3+.5*s.x)+vec2(sin(s.y*40.),.6+s.y)*.22)*f*vec2(1./asp,1.)*w;
 vec2 g=(P.xy/w-near.xy)*vec2(asp,1.);float warm=exp(-dot(g,g)*9.)*near.z;
-gl_Position=P;float run=pow(.5+.5*cos(6.2832*(ph-beat*.13)),12.);gl_PointSize=clamp(px*(.85+s.y*s.y*1.5)*(10./w)*(1.+.7*run+.5*warm),1.1*px,5.*px);
+gl_Position=P;float run=pow(max(0.,.5+.5*cos(6.2832*(ph-beat*.13))),12.);gl_PointSize=clamp(px*(.85+s.y*s.y*1.5)*(10./w)*(1.+.7*run+.5*warm),1.1*px,5.*px);
 a=smoothstep(.8,3.2,w)*(.34+.3*s.y+1.1*run+.45*f+.6*warm+.35*mid+.9*wv.z+.8*lz.z);a*=mix(1.,.1,smoothstep(.36,.66,abs(P.x/w-off.x))*hit.w);m=.3*s.x+.45*run+.3*f;}`));
 gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `in float a,m;uniform vec3 hue;uniform float light;out vec4 o;void main(){vec2 c=gl_PointCoord*2.-1.;float d=dot(c,c);if(d>1.)discard;o=vec4(mix(hue,vec3(1.,.97,.9),m)*exp(-d*3.)*a*light,1.);}`));
 gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));

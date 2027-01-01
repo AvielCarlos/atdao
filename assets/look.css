@@ -8,7 +8,7 @@ body{font-size:17px;line-height:1.65}
 
 /* type */
 h1,h2{letter-spacing:-.018em;line-height:1.02;padding-bottom:.2em;margin-bottom:-.2em}
-:is(h1,h2,.say){background:linear-gradient(175deg,#fffdf9 20%,color-mix(in srgb,var(--c) 42%,#f3eaf6) 96%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none!important}
+:is(h1,h2,.say){background:linear-gradient(175deg,#fffdf9 20%,color-mix(in srgb,var(--c) 42%,#f3eaf6) 96%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none!important}#center h2{background:none;color:#fbf5fa}
 .ask-need h2,.sr{background:none;color:inherit}
 h1,.path h1{font-size:clamp(39px,7vw,88px)}.sub h1{font-size:clamp(39px,5.3vw,67px)}
 h2{font-size:clamp(39px,5.3vw,67px)}.pane h2{font-size:clamp(29px,3.7vw,51px)}h3{font-size:22px}
@@ -31,7 +31,7 @@ h2{font-size:clamp(39px,5.3vw,67px)}.pane h2{font-size:clamp(29px,3.7vw,51px)}h3
 .center li,.center ul,details.q,th,td,.dir li+li,.ranks li,.lands li,.seats li+li,.kin,.chakra dl{border-color:rgba(255,244,230,.1)}
 
 /* buttons: a pearl, and a drop of glass */
-.btn{min-height:51px;padding:12px 29px;border:0;background:linear-gradient(rgba(255,250,255,.1),rgba(255,250,255,.03)),rgba(18,11,27,.5);box-shadow:var(--rim);transition:box-shadow var(--t2) var(--open),translate var(--t2) var(--open),background var(--t1)}
+.btn{min-height:51px;padding:10px 29px;border:0;background:linear-gradient(rgba(255,250,255,.1),rgba(255,250,255,.03)),rgba(18,11,27,.5);box-shadow:var(--rim);transition:box-shadow var(--t2) var(--open),translate var(--t2) var(--open),background var(--t1)}
 .btn:hover{transform:none;translate:0 -2px;box-shadow:var(--rim),0 10px 39px -10px color-mix(in srgb,var(--c) 75%,transparent)}
 .btn.main{background:radial-gradient(130% 170% at 50% -30%,#fff 30%,#f6eef7 62%,color-mix(in srgb,var(--c) 42%,#eadff2));box-shadow:0 0 51px -12px color-mix(in srgb,var(--c) 80%,transparent),inset 0 -1px 0 rgba(80,40,110,.16)}
 .btn.main:hover{background:radial-gradient(130% 170% at 50% -30%,#fff 50%,#fbf6fb 74%,color-mix(in srgb,var(--c) 30%,#f2e9f8));box-shadow:0 10px 67px -6px var(--c)}
@@ -60,14 +60,14 @@ details.q summary{padding:22px 0;font-size:22px;transition:color var(--t1)}detai
 @supports(interpolate-size:allow-keywords){@media(prefers-reduced-motion:no-preference){:root{interpolate-size:allow-keywords}details:is(.q,.deeper,.whyso)::details-content{height:0;opacity:0;overflow:clip;transition:height var(--t2) var(--open),opacity var(--t2),content-visibility var(--t2) allow-discrete}details:is(.q,.deeper,.whyso)[open]::details-content{height:auto;opacity:1}}}
 
 /* pages of words: the title keeps you company while you read */
-.band{padding-block:clamp(51px,8vw,118px)}.tight{padding-block:clamp(29px,4vw,51px)}.sub{padding-block:clamp(51px,11vh,118px) 51px}.grid{gap:var(--s3) clamp(29px,4vw,51px);margin-top:var(--s3)}
+.band{padding-block:clamp(51px,8vw,88px)}.tight{padding-block:clamp(29px,4vw,51px)}.sub{padding-block:clamp(51px,11vh,88px) 51px}.grid{gap:var(--s3) clamp(29px,4vw,51px);margin-top:var(--s3)}
 @media(min-width:901px){.two>:first-child{position:sticky;top:calc(var(--top) + 29px)}}
 .crumb a{text-decoration:none;color:var(--soft)}.crumb a:hover{color:var(--ink)}
 
 /* above: first the words, then the whole flower beneath them */
-.gather{min-height:118svh;align-items:flex-start;padding-block:clamp(51px,10svh,118px) 0}/* the words keep their own dark while the flower travels past */
+.gather{min-height:118svh;align-items:flex-start;padding-block:clamp(51px,10svh,88px) 0}/* the words keep their own dark while the flower travels past */
 :is(.gather,.join) .wrap::before{inset:-51px 0 -51px;background:radial-gradient(closest-side,rgba(9,6,14,.8),rgba(9,6,14,.6) 50%,transparent)}
-.join{min-height:calc(100svh + 51px);padding-block:clamp(51px,10svh,118px) 0}
+.join{min-height:calc(100svh + 51px);padding-block:clamp(51px,10svh,88px) 0}
 
 /* foot: seven colors of one light */
 footer{position:relative;border:0;background:linear-gradient(rgba(9,6,14,.5),rgba(9,6,14,.9) 51px);padding-block:var(--s5) var(--s4)}
@@ -78,7 +78,7 @@ footer h3{font:400 22px/1.3 Marcellus,serif;margin-bottom:10px}footer li a{paddi
 /* fields, lists and boards */
 :is(.field,.ask) :is(input,textarea,select),.pick select{border:0;box-shadow:inset 0 0 0 1px rgba(255,244,230,.36)}:is(.field,.ask,.pick) :is(input,textarea,select):focus-visible{outline:0;box-shadow:inset 0 0 0 1.5px var(--c),0 0 29px -6px var(--c)}
 .logo{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 6px 22px -6px rgba(0,0,0,.8)}.board h1{font-size:clamp(39px,4.7vw,67px)}.seatpage h1{font-size:clamp(39px,4.5vw,67px)}.head3 h2{font-size:clamp(29px,3.2vw,39px)}
-thead th{font-size:15px}
+thead th,.merk .two h3{font-size:17px}
 
 @media(min-width:901px){.path .copy{width:min(620px,50%)}}
 @media(max-width:900px){:root{--top:67px}.brand{font-size:19px}body #story-open{top:10.5px}
@@ -86,7 +86,7 @@ thead th{font-size:15px}
 .menu summary{border:0;box-shadow:var(--rim);background:rgba(255,250,255,.05);position:relative;z-index:2;padding:0 17px}
 .menu div{position:fixed;inset:0;width:auto;height:100dvh;border:0;border-radius:0;padding:var(--top) 29px 29px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;background:radial-gradient(90% 60% at 50% 45%,rgba(70,38,110,.55),transparent),rgba(10,6,16,.975);z-index:1}
 .menu div a{font:400 39px/1.2 Marcellus,serif;padding:10px 20px}.menu[open] summary{font-size:0}.menu[open] summary::after{content:'Close';font-size:17px}html:has(.menu[open]){overflow:hidden}html:has(.menu[open]) :is(#story-open,.kept){visibility:hidden}.top:has(.menu[open]){z-index:40}.menu[open]~*,.top:has(.menu[open]) .brand{position:relative;z-index:0}
-footer .cols>:first-child{margin-bottom:10px}.center{min-height:130svh}body .spark{top:calc(56svh - 50px)}.places a{padding:15px 0}.gather{min-height:112svh}.join{min-height:92svh}}
+footer .cols>:first-child{margin-bottom:10px}.center{min-height:130svh}body .spark{top:calc(56svh - 50px)}@media(min-width:600px){.center{align-items:flex-start;min-height:118svh;padding-top:calc(56svh - 51px)}body .spark{top:calc(56svh - 101px)}}@media(max-width:480px){.center .places a{flex-direction:column;align-items:flex-start;gap:5px}}.places a{padding:15px 0}.gather{min-height:112svh}.join{min-height:92svh}}
 @media(max-width:400px){.top .brand{font-size:17px}}@media(max-width:600px){footer li a{text-wrap:balance}}
 
 /* arrival: each part rises a little and clears, once, in order from the first */

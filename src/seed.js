@@ -16,6 +16,15 @@
   const EASE = 'cubic-bezier(.16,1,.3,1)', size = (n, base = 17) => base * R3 ** (n / 2), space = (n, base = 17) => base * R3 ** n, time = (n, base = .35) => base * R3 ** n;
   // sound: three times the length sounds a third of the pitch. Six steps of three, folded into one octave about the heart, give seven notes that mirror each other
   const NOTES = [3 / 4, 27 / 32, 8 / 9, 1, 9 / 8, 32 / 27, 4 / 3], HEART = 130.81 * 4 / 3, note = level => HEART * NOTES[level];
-  const api = { R3, reach, turn, centers, place, rings, star, solid, INNER, size, space, time, EASE, NOTES, HEART, note };
+  // three meanings, as amounts. Each takes a trait k (1 = as built) that the rounds may vary inside GENES, and each keeps one thing that never varies
+  const GENES = { give: { now: 1, next: 1.25, low: .6, high: 1.4 }, balance: { now: 1, next: .75, low: 0, high: 1.2 }, align: { now: 1, next: 1.25, low: .6, high: 1.7 } };
+  const held = (name, k = GENES[name].now) => Math.min(GENES[name].high, Math.max(GENES[name].low, k));
+  // giving (the Cross): the center keeps less so the others have more. What it gives up is exactly what arrives: center + all arms = 1
+  const giving = (arms = 4, k) => { const g = .55 * held('give', k); return { center: 1 - g, each: g / arms }; };
+  // balance (the Tao): two halves trade light over one slow breath, and always add up to 2
+  const BREATH = 4 * time(3), balance = (seconds, k) => { const d = .42 * held('balance', k) * Math.sin(seconds * TAU / BREATH); return [1 + d, 1 - d]; };
+  // alignment (the Hexagram): how far out of line things still are, from 1 to 0, and it always arrives. Heard, it is two notes a hair apart sliding into one
+  const align = (seconds, k) => (1 - Math.min(1, Math.max(0, seconds / (time(3) * held('align', k))))) ** 4, detune = (seconds, k) => 1 + .012 * align(seconds, k);
+  const api = { R3, reach, turn, centers, place, rings, star, solid, INNER, size, space, time, EASE, NOTES, HEART, note, GENES, BREATH, giving, balance, align, detune };
   if (typeof module !== 'undefined') module.exports = api; else root.seed = api;
 })(this);
