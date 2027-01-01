@@ -13,7 +13,7 @@ h1,h2{letter-spacing:-.018em;line-height:1.02;padding-bottom:.2em;margin-bottom:
 h1,.path h1{font-size:clamp(39px,7vw,88px)}.sub h1{font-size:clamp(39px,5.3vw,67px)}
 h2{font-size:clamp(39px,5.3vw,67px)}.pane h2{font-size:clamp(29px,3.7vw,51px)}h3{font-size:22px}
 .lead{font-size:clamp(17px,1.75vw,22px);line-height:1.6;margin-top:var(--s3);color:#e9e1ea}
-.center p.what{font-size:clamp(17px,1.6vw,22px);line-height:1.5;margin-top:var(--s2)}
+.center :is(p.what,p.plan){font-size:clamp(17px,1.6vw,22px);line-height:1.5;margin-top:var(--s2)}
 .say{font-size:clamp(22px,2.9vw,39px);line-height:1.28}
 .grid p,.grid li{color:var(--soft)}
 
@@ -36,6 +36,8 @@ h2{font-size:clamp(39px,5.3vw,67px)}.pane h2{font-size:clamp(29px,3.7vw,51px)}h3
 .btn.main{background:radial-gradient(130% 170% at 50% -30%,#fff 30%,#f6eef7 62%,color-mix(in srgb,var(--c) 42%,#eadff2));box-shadow:0 0 51px -12px color-mix(in srgb,var(--c) 80%,transparent),inset 0 -1px 0 rgba(80,40,110,.16)}
 .btn.main:hover{background:radial-gradient(130% 170% at 50% -30%,#fff 50%,#fbf6fb 74%,color-mix(in srgb,var(--c) 30%,#f2e9f8));box-shadow:0 10px 67px -6px var(--c)}
 .btn.main:disabled{box-shadow:none}
+/* giving: a pressed button dims by what it sends out */
+.btn:active:not(:disabled){filter:brightness(.8);box-shadow:0 0 88px 4px color-mix(in srgb,var(--c) 80%,transparent);transition-duration:var(--t1)}
 .row{gap:10px;margin-top:var(--s3)}
 
 /* levels */
