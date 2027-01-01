@@ -25,6 +25,7 @@ const go = () => { const all = [...document.querySelectorAll('main :is(.center .
   const io = new IntersectionObserver(es => { let i = 0; for (const { target: x, isIntersecting: on, boundingClientRect: r } of es) if (on || r.top < 0) { io.unobserve(x); x.style.setProperty('--i', on ? Math.min(i++, 6) : 0); x.classList.add('came'); x.classList.remove('wait'); setTimeout(() => x.classList.remove('came'), 2600); } }, { rootMargin: '0px 0px -7% 0px' });
   for (const x of all) { x.classList.add('wait'); io.observe(x); } };
 if (document.readyState === 'complete') go(); else addEventListener('load', go);
+})();
 /* away: a mouse that has been here and leaves lets the page rest a little darker. Never for touch, never while someone uses the keyboard, and never before the mouse really moved: browsers send one still mouse event of their own as a page loads (FAMILY.md, "Away") */
 (() => {
 const body = document.body, page = document.documentElement; let keys = false, seen = false, wait = 0, at = '';
