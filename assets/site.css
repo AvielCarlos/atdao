@@ -129,6 +129,7 @@ footer .cols{grid-template-columns:1fr 1fr}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.btn:hover{transition:none;transform:none}}
 @media print{#field,.top,.rail{display:none}body{color:#000}}
 .join .wrap{position:relative}
+.join .helped{max-width:min(46rem,calc(100% - 40px));margin-top:clamp(56px,8vw,110px)}.helped h2{font-size:clamp(1.5rem,2.6vw,2rem)}.join .helped .note{margin-inline:auto}.join .helped::before{content:none}
 .join .wrap::before{content:'';position:absolute;z-index:-1;inset:-90px 0;background:radial-gradient(closest-side,rgba(10,6,14,.9),rgba(10,6,14,.72) 55%,transparent)}
 .tight{padding-block:clamp(36px,6vw,80px)}
 .dir.flat{padding:0}.dir.flat a{grid-template-columns:12px minmax(0,1fr);gap:2px 16px;padding:13px 0}.dir.flat span{grid-column:2}
@@ -210,3 +211,6 @@ button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:
 @media(max-width:900px),(max-aspect-ratio:95/100){.path .copy{width:auto}.map{display:block;min-height:calc(100svh - 72px)}.stops b{font-size:1.2rem}.stops a{padding-left:24px}.stops a::before{width:15px}}
 q{quotes:'“' '”'}
 .kept{position:fixed;width:max-content;max-width:calc(100vw - 32px);left:50%;bottom:calc(76px + env(safe-area-inset-bottom));translate:-50% 0;z-index:30;padding:11px 20px;border-radius:99px;background:#170f20;border:1px solid var(--line)}
+/* when a mouse leaves the page, the page rests a little darker until it is back (the "away" part of assets/site.js) */
+body::after{content:'';position:fixed;inset:0;z-index:90;pointer-events:none;background:#06040a;opacity:0;transition:opacity .6s ease-out}body.away::after{opacity:.3;transition:opacity 1.2s ease-in-out}
+@media print,(prefers-contrast:more){body::after{content:none}}

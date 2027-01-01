@@ -144,7 +144,7 @@ Seven: Find Great Service, Event Beautification Victoria, Find Great Leads, Aven
 No. Those are separate American organizations. This is Ascension Technologies Inc. of Victoria, BC, Canada.
 
 ### How can I take part?
-Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can start with the open code on GitHub.
+Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can say hello there and tell us what they make.
 
 ### What is a personal AI operating system?
 It is one place where an AI keeps track of your goals, your time and what matters to you, and helps you act on them. A chatbot waits for a question. A personal AI operating system remembers the direction you are heading and suggests the next step.
@@ -165,7 +165,7 @@ Internet of Opportunities. It is Connectome’s map of things a person could do 
 Sensitive or irreversible actions need your approval. You decide what it remembers and which paths matter most.
 
 ### Is Connectome open source?
-The web app’s code is public on GitHub, and contributions are welcome.
+Not at the moment. Its code is private. You can still shape it: try it, then tell us on Telegram what would make it better.
 
 ### What does a DAO contributor do?
 Whatever helps the community reach its goal: writing code, testing, design, research, writing, translating, moderating or voting on proposals. Most people start with one small, useful thing.
@@ -189,7 +189,7 @@ Fragile things break under stress. Robust things stay the same. Antifragile thin
 A rivalrous thing leaves less for others when you use it, like a loaf of bread. An anti-rivalrous thing is worth more when more people use it, like a language.
 
 ### Does the site keep a record of my touches?
-The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. None of it is sent to us, and you can clear it on the privacy page.
+The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. Apart from the rough totals we count, none of it is sent to us, and you can clear it on the privacy page.
 
 ### Are these authors part of Ascension Technologies?
 No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own.
@@ -236,8 +236,11 @@ Chakras come from yoga and tantra, where they are a map for meditation. They are
 ### Does atdao.org use cookies?
 No.
 
-### Does atdao.org count visits?
-No.
+### Can you tell who I am?
+No. We see totals, such as how many visits lasted a minute. We can’t see a list of people or follow one person around.
+
+### Is this true of the other projects too?
+This page is about atdao.org only. Each project has its own site and its own way of working.
 
 ### Who is Aviel Carlos?
 Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries.
