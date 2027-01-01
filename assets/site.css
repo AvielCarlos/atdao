@@ -162,7 +162,7 @@ footer .connectome-sites{list-style:none;margin:0;padding:0}
 body[data-genes~=draw]{touch-action:pan-y pinch-zoom}html.zoomed body[data-genes]{touch-action:auto}
 /* the light a touch throws on panels and buttons, moved by assets/senses.js */
 .pane,.btn{position:relative}.pane::after,.btn::after{content:'';position:absolute;inset:-1px;border-radius:inherit;border:1px solid var(--hue,var(--c));background:radial-gradient(circle 320px at var(--tx,50%) var(--ty,50%),color-mix(in srgb,var(--hue,var(--c)) 34%,transparent),transparent);opacity:0;pointer-events:none}
-.fine button~button{margin-left:0}[data-sound][hidden]{display:none}
+.fine button~button{margin-left:0}.ear{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:50%}.ear[hidden]{display:none}.ear .x,.ear.mute .w{display:none}.ear.mute .x{display:inline}.ear.mute{color:var(--soft)}@media(max-width:900px){.top .wrap{gap:6px}}@media(max-width:400px){.top .brand{font-size:1rem;gap:9px}.top .menu summary{padding:0 12px}}[data-sound][hidden]{display:none}
 button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:pointer}button.btn.main{color:#150d1d}
 
 /* the path on the home page */

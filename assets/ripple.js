@@ -12,7 +12,10 @@ const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(web)); } c
 
 /* ---------- the words and panels ---------- */
 const PICK = '.copy>*,.wrap>h2,.wrap>p,.wrap>.row,.pane,.stack>*,.grid>*,.cols>*,.fine,.stage,.brand,nav.links,.menu,.rail a', SKIP = '.orbs,.orbs *,.stops *';
+// the words move the way the level's element does: [length in ms, steps, sideways turn, lift]
+const MOVES = [[1250, [1, -.25, .06], 0, -.5], [1300, [1, -.75, .45], .25, 0], [700, [1, -.3, .1], 0, .9], [1400, [1, .35, -.25], .9, .2], [1100, [1, -.6, .3], .15, 0], [620, [1, -.5, .2], -.3, 0], [1600, [1, .45, .12], .4, .3]];
 function sway(x, y, force) {
+  const [long, [k1, k2, k3], side, lift] = MOVES[window.senses?.level?.() ?? 1];
   const speed = innerHeight * .85, far = Math.hypot(innerWidth, innerHeight), out = [];
   for (const el of document.querySelectorAll(PICK)) {
     if (el.matches(SKIP) || el.querySelector('.orbs') || out.some(o => o.el.contains(el))) continue;
@@ -21,8 +24,8 @@ function sway(x, y, force) {
     out.push({ el, dx: cx - x, dy: cy - y }); if (out.length > 31) break;
   }
   for (const { el, dx, dy } of out) {
-    const d = Math.hypot(dx, dy) || 1, a = 9 * force * (1 - .65 * d / far), at = k => `${(dx / d * a * k).toFixed(2)}px ${(dy / d * a * k).toFixed(2)}px`;
-    el.animate({ translate: ['0px 0px', at(1), at(-.45), at(.16), '0px 0px'], offset: [0, .22, .5, .76, 1], easing: 'ease-in-out' }, { duration: 950, delay: d / speed * 1000, composite: 'add' });
+    const d = Math.hypot(dx, dy) || 1, a = 7 * force * (1 - .65 * d / far), at = k => `${((dx - dy * side) / d * a * k).toFixed(2)}px ${(((dy + dx * side) / d - lift) * a * k).toFixed(2)}px`;
+    el.animate({ translate: ['0px 0px', at(k1), at(k2), at(k3), '0px 0px'], offset: [0, .22, .5, .76, 1], easing: 'ease-in-out' }, { duration: long, delay: d / speed * 1000, composite: 'add' });
   }
 }
 
@@ -74,7 +77,7 @@ glow=born*((.09+.19*smoothstep(-.3,.9,mix(f,h,q.x)))*(1.-.22*a.w)+1.5*exp(-age*1
 
 /* ---------- the touch ---------- */
 function touch(x, y, held = 0) {                                              // a longer press sends a stronger one
-  const quiet = still(), force = (.8 + .35 * Math.min(1, web.n / 30)) * (1 + .35 * Math.min(1, (+held || 0) / 500)), nx = x / innerWidth * 2 - 1, ny = 1 - y / (field?.height?.() || innerHeight) * 2;
+  const quiet = still(), force = Math.min(1.75, (.7 + .25 * Math.min(1, web.n / 30)) * (1 + .35 * Math.min(1, (+held || 0) / 500)) * (1 + .6 * (window.growth?.() || 0))), nx = x / innerWidth * 2 - 1, ny = 1 - y / (field?.height?.() || innerHeight) * 2;
   weave(nx, ny); web.n++; keep();
   if (!quiet) { field?.send?.(nx, ny, force); sway(x, y, force); }
   window.senses?.(x, y, force, web.n);

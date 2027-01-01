@@ -134,7 +134,7 @@ const prog = (v, f) => { const p = gl.createProgram(), h = '#version 300 es\npre
   const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(p, n); }
   return { p, u }; };
 /* up to three ripples at once (x, y, age, strength): how far the front pushes a point on screen, and how bright it makes it. ripple.js sends them */
-const WAVE = `uniform vec4 R[3];uniform float rasp;vec3 wave(vec2 s){vec3 o=vec3(0.);for(int i=0;i<3;i++){vec2 e=(s-R[i].xy)*vec2(rasp,1.);float l=length(e),f=l-R[i].z*1.7,g=exp(-f*f*20.)*R[i].w;o.xy+=e/max(l,.01)*cos(f*9.)*g;o.z+=g;}o.xy*=vec2(.085/rasp,.085);return o;}`;
+const WAVE = `uniform vec4 R[3],RE;uniform float rasp,rup;vec3 wave(vec2 s){vec3 o=vec3(0.);for(int i=0;i<3;i++){vec2 e=(s-R[i].xy)*vec2(rasp,1.);float l=length(e),f=l-R[i].z*RE.x,g=exp(-f*f*RE.z)*R[i].w,c=cos(f*RE.y)*g;o.xy+=(e+vec2(-e.y,e.x)*RE.w)/max(l,.01)*c;o.y+=rup*g;o.z+=g;}o.xy*=vec2(.085/rasp,.085);return o;}`;
 const HEAD = WAVE + `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 C[${N_GROUPS}]; uniform vec2 off;`;
 
 let bgP, lineP, meshP, dustP;
@@ -195,10 +195,13 @@ for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8
 const ready = [...(document.body.dataset.ready || '1111111')].map(Number), stops = document.querySelector('.stops'), marksAt = stops ? [...stops.children] : [], phone = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
 const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, dim: +(el.dataset.dim || document.body.dataset.dim || 1), v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
 let dimAll = 1;
+/* How a ripple moves at each level, root to crown: speed, rings, sharpness, swirl, lift, fading. Earth is slow and heavy, water runs in rings, fire leaps up,
+   air turns, space rings on, mind is a quick fine line, and the crown opens wide and slowly. */
+const ELEMENTS = [[1.15, 6, 13, 0, -.25, 1.5], [1.35, 15, 9, .12, 0, 1], [2.2, 11, 24, 0, .6, 1.5], [1.6, 6, 7, .95, .12, 1], [1.6, 21, 12, .2, 0, .85], [2.5, 26, 34, -.35, 0, 1.3], [1.15, 7, 6, .5, .2, .8]]; let el = [1.7, 9, 20, 0, 0, 1.15];
 const waves = new Float32Array(12), start = new Float32Array(3);
-const share = window.field = { zoom: 0, busy: false, seen: null, kick: () => kick(), gl, layer: null, web: null, until: 0, pace: null, still: () => paused, height: () => canvas.clientHeight, WAVE, setWave: u => { gl.uniform4fv(u.R, waves); gl.uniform1f(u.rasp, W / H); },
-  send: (x, y, force) => { waves.copyWithin(4, 0, 8); waves.set([x, y, 0, force], 0); start.copyWithin(1, 0, 2); start[0] = force; },
-  push: (x, y) => { let a = 0, b = 0; for (let i = 0; i < 12; i += 4) { const g = waves[i + 3]; if (g < .004) continue; const p = (x - waves[i]) * W / H, q = y - waves[i + 1], l = Math.hypot(p, q), f = l - waves[i + 2] * 1.7, k = Math.cos(f * 9) * Math.exp(-f * f * 20) * g * .085 / Math.max(l, .01); a += p * k; b += q * k; } return [a, b]; } };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
+const share = window.field = { zoom: 0, busy: false, seen: null, kick: () => kick(), gl, layer: null, web: null, until: 0, pace: null, still: () => paused, height: () => canvas.clientHeight, WAVE, setWave: u => { gl.uniform4fv(u.R, waves); gl.uniform1f(u.rasp, W / H); if (!('RE' in u)) { const p = gl.getParameter(gl.CURRENT_PROGRAM); u.RE = gl.getUniformLocation(p, 'RE'); u.rup = gl.getUniformLocation(p, 'rup'); } gl.uniform4f(u.RE, el[0], el[1], el[2], el[3]); gl.uniform1f(u.rup, el[4]); },
+  send: (x, y, force) => { el = ELEMENTS[window.senses?.level?.()] || el; waves.copyWithin(4, 0, 8); waves.set([x, y, 0, force], 0); start.copyWithin(1, 0, 2); start[0] = force; },
+  push: (x, y) => { let a = 0, b = 0; for (let i = 0; i < 12; i += 4) { const g = waves[i + 3]; if (g < .004) continue; const p = (x - waves[i]) * W / H, q = y - waves[i + 1], l = Math.hypot(p, q), f = l - waves[i + 2] * el[0], n = Math.exp(-f * f * el[2]) * g * .085, k = Math.cos(f * el[1]) * n / Math.max(l, .01); a += (p - q * el[3]) * k; b += (q + p * el[3]) * k + n * el[4]; } return [a, b]; } };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 const formOf = (f, i) => i === 0 || f === -5 ? 0 : f >= 0 ? [1, 3, 4, 5, 6, 7, 8][f] : f === -2 ? 8 : 9;                        // which form mind.js takes in each view
 let marks = [];
@@ -302,7 +305,7 @@ function frame(now) {
   for (const key in goal) if (Array.isArray(goal[key])) cur[key] = cur[key].map((v, i) => lerp(v, goal[key][i], k));
     else { move += Math.abs(goal[key] - cur[key]); cur[key] = lerp(cur[key], goal[key], k); }
   if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt * (share.pace ? share.pace(dt) : 1); }
-  for (let i = 0; i < 3; i++) if (waves[i * 4 + 3]) { const t = waves[i * 4 + 2] += dt, g = start[i] * Math.exp(-t * 1.15) * Math.min(1, t * 9); waves[i * 4 + 3] = t > 3.4 ? 0 : Math.max(g, 1e-6); }
+  for (let i = 0; i < 3; i++) if (waves[i * 4 + 3]) { const t = waves[i * 4 + 2] += dt, g = start[i] * Math.exp(-t * el[5]) * Math.min(1, t * 9); waves[i * 4 + 3] = t > 3.4 ? 0 : Math.max(g, 1e-6); }
   draw(); share.seen?.(share.view, dt);
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
   if (!paused || move > .002 || share.busy || now < share.until) kick();

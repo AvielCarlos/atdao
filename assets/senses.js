@@ -1,6 +1,7 @@
 /* What a touch feels and sounds like, and the light it throws on the page. The "senses" gene in src/genes.json.
    Feel: on phones that allow it, two or three fading taps, like the ripple itself. Light: panels, buttons and headings catch it as it passes.
-   Sound: made here, with no recordings, and off until someone presses Turn sound on. Each level has its own note, and the web's growth adds to the chord.
+   Sound: made here, with no recordings, and on, softly, from the first touch unless someone turns it off or asks their device for less motion. Each level has its own note, and the web's growth adds to the chord.
+   Hints: a ripple echoes back from anything hidden (.spark:not(.lit), [data-hint]), from its own side and distance; the pointer hears it come closer.
    With motion paused or reduced there is no vibration and no moving light; sound still follows its own button. */
 (() => {
 if (!(document.body.dataset.genes || '').split(' ').includes('senses')) return;
@@ -11,24 +12,25 @@ const HUES = ['#ff6a6a', '#ff9a4d', '#ffd257', '#54e39a', '#58b4ff', '#8b8dff', 
 const hueAt = el => { const c = getComputedStyle(el).getPropertyValue('--c').trim(); return c && c !== plain ? c : HUES[here()]; };
 
 /* ---------- sound ---------- */
-let on = false, ac = null, out = null, sleep = 0; try { on = localStorage.getItem('sound') === 'on'; } catch {}
+let on = false, ac = null, out = null, sleep = 0; on = !calm.matches; try { const s = localStorage.getItem('sound'); if (s) on = s === 'on'; } catch {}
 function wake() {
   const A = window.AudioContext || window.webkitAudioContext; if (!on || !A) return null;
   if (!ac) {
-    ac = new A(); out = ac.createGain(); out.gain.value = 1.3; const soft = ac.createDynamicsCompressor(), room = ac.createConvolver(), wet = ac.createGain(), n = ac.sampleRate * 2.6 | 0, b = ac.createBuffer(2, n, ac.sampleRate);
+    ac = new A(); out = ac.createGain(); out.gain.setValueAtTime(.45, ac.currentTime); out.gain.linearRampToValueAtTime(1.3, ac.currentTime + 25); const soft = ac.createDynamicsCompressor(), room = ac.createConvolver(), wet = ac.createGain(), n = ac.sampleRate * 2.6 | 0, b = ac.createBuffer(2, n, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let low = 0; for (let i = 0; i < n; i++) { low += .25 * ((Math.random() * 2 - 1) - low); d[i] = low * (1 - i / n) ** 3; } }      // a soft room
     room.buffer = b; wet.gain.value = .5; out.connect(soft); out.connect(room).connect(wet).connect(soft); soft.connect(ac.destination);
   }
   if (ac.state !== 'running') ac.resume().catch(() => {});
   clearTimeout(sleep); sleep = setTimeout(() => ac.suspend(), 9000); return ac;
 }
-function bowl(hz, loud, pan = 0, wait = 0, long = 2.6) {                       // a struck bowl: a few partials, slightly out of step, the high ones gone first
+function bowl(hz, loud, pan = 0, wait = 0, long = 2.6) { const ring = RING[here()];                       // a struck bowl: a few partials, slightly out of step, the high ones gone first
   const a = wake(); if (!a) return; const t = a.currentTime + wait + .01, side = a.createStereoPanner ? a.createStereoPanner() : a.createGain(); if (side.pan) side.pan.value = Math.max(-.8, Math.min(.8, pan)); side.connect(out);
   for (const [k, g, d] of [[1, 1, 1], [1.004, .5, .9], [2.01, .34, .6], [2.98, .16, .36]]) {
-    const o = a.createOscillator(), v = a.createGain(), end = t + long * d; o.frequency.value = hz * k; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(loud * g, t + .014); v.gain.exponentialRampToValueAtTime(.0001, end);
+    const o = a.createOscillator(), v = a.createGain(), end = t + long * d * ring; o.frequency.value = hz * k; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(loud * g, t + .014); v.gain.exponentialRampToValueAtTime(.0001, end);
     o.connect(v).connect(side); o.start(t); o.stop(end + .02); if (k === 1) o.onended = () => setTimeout(() => side.disconnect(), 900);
   }
 }
+const RING = [.75, 1.05, .7, 1, 1.35, .85, 1.5];                                // how long each level's element rings
 const root = () => 130.81 * SCALE[here()];
 
 /* ---------- light on the page ---------- */
@@ -55,22 +57,40 @@ window.senses = (x, y, force = 1, count = 0) => {
   const base = root(), up = 1 - y / innerHeight, step = STEPS[Math.max(0, Math.min(4, Math.round(up * 4)))], more = Math.min(3, Math.floor(count / 6));
   bowl(base, .2 * force, pan * .4, 0, 3.4); bowl(base * step * 2, .12 * force, pan);
   for (let i = 0; i < more; i++) bowl(base * STEPS[i + 1] * 2, .045, pan * (i % 2 ? -1 : 1), .09 * (i + 1), 2);      // the more the web has grown, the fuller the answer
+  echo(x, y);
   passes.filter(t => t > .12).slice(0, 4).forEach((t, i) => bowl(base * STEPS[2 + i] * 2, .03, pan * (i % 2 ? -.8 : .8), t, 1.2));       // what the ripple passes rings
 };
 
-window.senses.level = here;
+window.senses.level = here; window.senses.sound = () => on; window.senses.note = (hz, loud = .06, pan = 0, wait = 0, long = 1.2) => { if (on) bowl(hz, Math.min(.2, loud), pan, wait, long); };
 window.senses.pluck = (x, y) => {                                            // small plucked notes along a drawn line, higher toward the top
   if (on) bowl(root() * 2 * STEPS[Math.max(0, Math.min(6, Math.floor((1 - y / innerHeight) * 7)))], .07, x / innerWidth * 1.6 - .8, 0, 1.1);
   if (coarse.matches && !still() && navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(7); } catch {}
 };
 
+/* ---------- hints ---------- */
+const hidden = () => [...document.querySelectorAll('.spark:not(.lit),[data-hint]')].map(el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }).filter(h => h.w);
+function echo(x, y) {
+  const all = hidden(); if (!all.length) return; const base = root() * 4, seen = all.filter(h => h.y > 0 && h.y < innerHeight && h.x > 0 && h.x < innerWidth);
+  for (const h of seen.slice(0, 2)) { const wait = .45 + Math.hypot(h.x - x, h.y - y) / innerHeight * .9, pan = h.x / innerWidth * 1.6 - .8; bowl(base * 1.5, .05, pan, wait, .9); bowl(base * 2, .035, pan, wait + .13, 1.1); }
+  if (!seen.length) { const near = all.reduce((a, b) => Math.abs(a.y) < Math.abs(b.y) ? a : b), up = near.y < 0; [0, 1].forEach(i => bowl(base * (up === !!i ? 1.5 : 1), .016, 0, .7 + i * .16, .8)); }      // out of sight: two faint notes, rising for above and falling for below
+}
+let near = 1e9, heard = 0;
+addEventListener('pointermove', e => {
+  if (!on || !ac || e.pointerType !== 'mouse' || e.buttons || performance.now() - heard < 240) return; heard = performance.now();
+  let best = 1e9, at = null; for (const h of hidden()) { const d = Math.hypot(h.x - e.clientX, h.y - e.clientY); if (d < best) { best = d; at = h; } }
+  if (best < 190 && best < near - 22) bowl(root() * 4 * (1 + Math.floor((190 - best) / 48) * .25), .012 + .03 * (1 - best / 190), at.x / innerWidth * 1.6 - .8, 0, .6);      // warmer
+  near = best;
+}, { passive: true });
+addEventListener('atdao:spark', () => { if (on) [1, 5 / 4, 3 / 2, 2, 5 / 2].forEach((k, i) => bowl(root() * 2 * k, .09, (i - 2) * .25, .1 + i * .11, 2.6)); });
+addEventListener('toggle', e => { if (on && ac && e.target.matches?.('details')) [1, 1.5].forEach((k, i) => bowl(root() * 4 * (e.target.open ? k : 2.5 - k), .03, 0, i * .09, .8)); }, true);
+
 /* ---------- the rest of the page, when sound is on ---------- */
 let last = -1, then = 0;
 addEventListener('scroll', () => { if (!on || !ac || performance.now() - then < 250) return; then = performance.now(); const l = here(); if (last >= 0 && l !== last) bowl(65.4 * 2 * SCALE[l], .07, 0, 0, 3); last = l; }, { passive: true });
-let over = null; addEventListener('pointerover', e => { if (!on || !ac || e.pointerType !== 'mouse') return; const a = e.target.closest?.('a,button,summary'); if (a && a !== over) bowl(root() * 4, .018, e.clientX / innerWidth * 1.6 - .8, 0, .7); over = a; }, { passive: true });
-const buttons = document.querySelectorAll('[data-sound]'), label = () => buttons.forEach(b => { b.textContent = on ? 'Turn sound off' : 'Turn sound on'; });
+let over = null; addEventListener('pointerover', e => { if (!on || !ac || e.pointerType !== 'mouse') return; const a = e.target.closest?.('a,button,summary'); if (a && a !== over) { const pan = e.clientX / innerWidth * 1.6 - .8; bowl(root() * 4, .018, pan, 0, .7); if (a.host && a.host !== location.host) bowl(root() * 6, .012, pan, .08, .7); } over = a; }, { passive: true });
+const buttons = document.querySelectorAll('[data-sound]'), label = () => buttons.forEach(b => { const t = on ? 'Turn sound off' : 'Turn sound on'; if (b.dataset.sound === 'icon') { b.setAttribute('aria-label', t); b.title = t; b.classList.toggle('mute', !on); } else b.textContent = t; });
 if (window.AudioContext || window.webkitAudioContext) {
-  buttons.forEach(b => { b.hidden = false; b.addEventListener('click', () => { on = !on; try { on ? localStorage.setItem('sound', 'on') : localStorage.removeItem('sound'); } catch {} label(); if (on) { last = here(); const r = root(); [1, 1.5, 2].forEach((k, i) => bowl(r * k * 2, .1, 0, i * .12)); } else ac?.suspend(); }); });
+  buttons.forEach(b => { b.hidden = false; b.addEventListener('click', () => { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} label(); if (on) { last = here(); const r = root(); [1, 1.5, 2].forEach((k, i) => bowl(r * k * 2, .1, 0, i * .12)); } else ac?.suspend(); }); });
   label();
 }
 addEventListener('visibilitychange', () => { if (document.hidden) ac?.suspend(); });

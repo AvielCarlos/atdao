@@ -29,6 +29,9 @@ SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to
 HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load while their server is down
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
 GENES = json.loads((ROOT / "src/genes.json").read_text())   # which traits of the living figure are switched on, by page
+EAR = '''<button type="button" class="ear" data-sound="icon" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>''' if "senses" in GENES["everywhere"] else ""
+GROWN = "So that it can answer you more fully as you return, it keeps the number of days you have visited, your minutes of use and how many things you have done. In European time zones these last only until you close the tab. " if "grow" in GENES["everywhere"] else ""
+FORGET = '<p><button type="button" class="btn" data-forget hidden>Forget me and start fresh</button></p><p role="status" data-forgot></p>' if "grow" in GENES["everywhere"] else ""
 SOUND = '<button type="button" data-sound hidden>Turn sound on</button>' if "senses" in GENES["everywhere"] else ""
 import topics
 LV = [v for v in topics.levels() if v["ready"]]     # the path, root to crown
@@ -74,10 +77,10 @@ FAQ = {
 "ideas": [
  ("What does antifragile mean?", "Fragile things break under stress. Robust things stay the same. Antifragile things gain from it, the way a muscle does. Nassim Nicholas Taleb coined the word for his 2012 book Antifragile."),
  ("What does anti-rivalrous mean?", "A rivalrous thing leaves less for others when you use it, like a loaf of bread. An anti-rivalrous thing is worth more when more people use it, like a language."),
- ("Does the site keep a record of my touches?", "Only in this browser tab, so the web can follow you from page to page. It is never sent to us, and it is gone when you close the tab."),
+ ("Does the site keep a record of my touches?", "The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. None of it is sent to us, and you can clear it on the privacy page."),
  ("Are these authors part of Ascension Technologies?", "No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own."),
  ("Can I turn the motion off?", "Yes. Use Pause motion at the foot of any page, or the reduced motion setting on your device. A touch then adds its threads quietly, with no ripple and no vibration."),
- ("Does the site make sound?", "Only if you press Turn sound on, at the foot of any page. Each level has its own note, made in your browser as you touch. There are no recordings."),
+ ("Does the site make sound?", "Yes, softly, from your first touch. Each level has its own note, and quiet echoes point toward what is hidden. The speaker button at the top of every page turns it off, and the site remembers. It starts silent if your device asks for reduced motion."),
 ],
 "chakras": [
  ("How many petals does each chakra have?", "Root 4, sacral 6, solar plexus 10, heart 12, throat 16, third eye 2 and crown 1,000. The first six add up to 50, one petal for each letter of the Sanskrit alphabet as the tradition counts it."),
@@ -145,7 +148,7 @@ def nav(depth, key):
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a>
 <nav class="links" aria-label="Main">{links}{tg}</nav>
-<details class="menu"><summary>Menu</summary><div>{links}{tg}</div></details></div></header>'''
+{EAR}<details class="menu"><summary>Menu</summary><div>{links}{tg}</div></details></div></header>'''
 
 def footer(depth):
     proj = "".join(f'<li><a href="{e(p["url"])}">{e(p["name"])}</a></li>' for p in P)
@@ -217,7 +220,7 @@ def page(key, body, dim=1):
     css, js = EXTRA.get(key, ("", []))
     css = f'\n<link rel="stylesheet" href="{up}assets/{css}">' if css else ""
     if key in TP: css += "\n<script>try{if(sessionStorage.getItem('bloom'))document.documentElement.classList.add('bloom-in')}catch{}</script>"
-    count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in ["ripple.js"] * ("ripple" in GENES["everywhere"]) + ["senses.js"] * ("senses" in GENES["everywhere"]) + ["draw.js"] * ("draw" in GENES["everywhere"]) + js) + count
+    count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in ["grow.js"] * ("grow" in GENES["everywhere"]) + ["ripple.js"] * ("ripple" in GENES["everywhere"]) + ["senses.js"] * ("senses" in GENES["everywhere"]) + ["draw.js"] * ("draw" in GENES["everywhere"]) + js) + count
     doc = f'''<!DOCTYPE html>
 <html lang="{LANG}">
 <head>
@@ -424,15 +427,15 @@ older = f'''<section class="band" id="older-voices" data-cam="5" data-side="0"><
 <p>{e(VOICES["use"])}</p><p class="note">{e(VOICES["credit"])}</p></div></div></section>
 ''' if "story" in GENES.get("home", []) else ""
 page("ideas", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>Touch this page. It grows.</h1>
-<p class="lead">A ripple crosses everything you can see, then fades. What it leaves behind is a new set of threads, tied to the ones already there. The more it is touched, the more it can hold. Drag to draw with light. Turn the sound on and it rings.</p>
-<div class="row"><a class="btn main" href="#how">See the ideas behind it</a>{SOUND.replace("<button", '<button class="btn"')}</div></div></div></section>
+<p class="lead">A ripple crosses everything you can see, then fades. What it leaves behind is a new set of threads, tied to the ones already there. The more it is touched, the more it can hold. Drag to draw with light, and listen: what is hidden echoes back.</p>
+<div class="row"><a class="btn main" href="#how">See the ideas behind it</a></div></div></div></section>
 <section class="band" id="how" data-cam="3" data-side="0"><div class="wrap pane"><h2>From an idea to something you can feel</h2><div class="grid">
-<div><h3>It gains from being disturbed</h3><p>Every touch is answered with a little more than the last: more threads, and a stronger ripple. That is antifragility in miniature.</p></div>
+<div><h3>It gains from being disturbed</h3><p>Every touch is answered with a little more than the last. The more you come back, stay and take part, the further things open. That is antifragility in miniature.</p></div>
 <div><h3>Nothing is thrown away</h3><p>The ripple’s light becomes the web. Living systems work in closed loops like this, where the end of one thing feeds the next.</p></div>
 <div><h3>No one loses</h3><p>What your touch adds takes nothing from anyone. We want the projects here to work the same way.</p></div>
 <div><h3>It begins where you are</h3><p>The ripple starts under your finger, and nowhere else. The moment of contact comes first, and the pattern grows out of it. Drag, and your line is drawn all around the lotus, then folds into its heart.</p></div>
-<div><h3>The same for everyone</h3><p>Any page, any screen, any visitor: the same touch gets the same kind of answer. You can see it, hear it if you like, and feel it on phones that allow it.</p></div>
-<div><h3>No sudden jumps</h3><p>It rises and settles smoothly. It never holds up a link, and you can pause it whenever you like.</p></div></div></div></section>
+<div><h3>The same for everyone</h3><p>Any page, any screen, any visitor: the same touch gets the same kind of answer. You can see it, hear it, and feel it on phones that allow it.</p></div>
+<div><h3>No sudden jumps</h3><p>Each level moves like its element: earth is heavy, water runs in rings, fire leaps, air turns. It settles smoothly. It never holds up a link, and you can pause it whenever you like.</p></div></div></div></section>
 <section class="band" id="civilization-emerging" data-cam="4" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Civilization Emerging</h2><p style="color:var(--soft)">Daniel Schmachtenberger</p></div><div class="stack">
 <p>Civilization Emerging gathers Daniel Schmachtenberger’s public talks and essays on how a global civilization could last. One question on its front page is how to make a world that is anti-fragile while powerful technology spreads into more and more hands.</p>
 <p>His 2017 essay on the roots of existential risk gives a demanding answer: <q>Anti-fragility in the presence of decentralized exponential technology requires anti-rivalry.</q> Win-lose games multiplied by that kind of power end themselves. He also asks for closed loops, which do not use up one place and pile up waste in another.</p>
@@ -466,7 +469,7 @@ counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div
 page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>We count visits, never people</h1>
 <p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
 {counted}
-<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound on and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}None of this is sent to us. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p></div></div></section>''', .6)
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{GROWN}None of this is sent to us. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):
