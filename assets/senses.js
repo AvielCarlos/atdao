@@ -1,6 +1,6 @@
 /* What a touch feels and sounds like, and the light it throws on the page. The "senses" gene in src/genes.json.
    Feel: on phones that allow it, two or three fading taps, like the ripple itself. Light: panels, buttons and headings catch it as it passes.
-   Sound: made here, with no recordings, and on, softly, from the first touch unless someone turns it off or asks their device for less motion. Each level has its own note, and the web's growth adds to the chord.
+   Sound: made here, with no recordings, and off until someone turns it on. Nothing on the site needs sound to be found or solved. Each level has its own note, and the web's growth adds to the chord.
    Hints: a ripple echoes back from anything hidden (.spark:not(.lit), [data-hint]), from its own side and distance; the pointer hears it come closer.
    With motion paused or reduced there is no vibration and no moving light; sound still follows its own button. */
 (() => {
@@ -12,7 +12,7 @@ const HUES = ['#ff6a6a', '#ff9a4d', '#ffd257', '#54e39a', '#58b4ff', '#8b8dff', 
 const hueAt = el => { const c = getComputedStyle(el).getPropertyValue('--c').trim(); return c && c !== plain ? c : HUES[here()]; };
 
 /* ---------- sound ---------- */
-let on = false, ac = null, out = null, sleep = 0; on = !calm.matches; try { const s = localStorage.getItem('sound'); if (s) on = s === 'on'; } catch {}
+let on = false, ac = null, out = null, sleep = 0; try { on = localStorage.getItem('sound') === 'on'; } catch {}
 function wake() {
   const A = window.AudioContext || window.webkitAudioContext; if (!on || !A) return null;
   if (!ac) {

@@ -35,7 +35,7 @@ const FORMS = {
   /* receiving: a window with its lamp left on, and shutters that open for you */
   'The Trevor Project': { hue: [1, .5, .16], tilt: .16, sway: .6, parts: [
     ...[[[-.5, -.6, 0], [-.5, .6, 0]], [[.5, -.6, 0], [.5, .6, 0]], [[-.5, .6, 0], [.5, .6, 0]], [[-.62, -.6, .05], [.62, -.6, .05]], [[0, -.6, 0], [0, .6, 0]], [[-.5, .05, 0], [.5, .05, 0]]].map(([a, b], i) => ({ mesh: line(a, b, i === 3 ? .06 : .035), pose: () => at(0, 0, 0) })),
-    ...[-1, 1].map(s => ({ mesh: surf(8, 8, (u, v) => [s * -.46 * u, (v - .5) * 1.1, .012 * cos(v * 50)]), pose: t => pose(at(s * .5, 0, 0), ry(s * (2.1 + .35 * sin(t * .7)))) })), spark(t => [0, -.24 + .02 * sin(t), -.16], .19, [1, .82, .5], { light: t => 1.3 + .15 * sin(t * 1.3) })] },
+    ...[-1, 1].map(s => ({ mesh: surf(8, 8, (u, v) => [s * -.46 * u, (v - .5) * 1.1, .012 * cos(v * 50)]), pose: t => pose(at(s * .5, 0, 0), ry(s * (2.1 + .35 * sin(t * .7)))) })), spark(t => [0, -.24 + .02 * sin(t), -.16], .19, [1, .82, .5], { light: t => 2 + .15 * sin(t * 1.3) })] },
   /* connecting: three rings, each held by the other two */
   'Rotary International': { hue: [1, .74, .2], tilt: .35, turn: .25, parts: all(3, i => ({ mesh: arc(u => { const a = .74 * cos(u * TAU), b = .46 * sin(u * TAU); return [[a, b, 0], [0, a, b], [b, 0, a]][i]; }, .055, 72), hue: [[.3, .5, 1], null, [1, .9, .6]][i], pose: t => [rx, ry, rz][i](.09 * sin(t * .8 + i * 2)) })) },
   /* donating: a heart, and the small drops that keep it going */
