@@ -56,6 +56,27 @@
    "low": 0.3,
    "high": 1.6,
    "what": "How strongly the glass petals split light into neighboring colors."
+  },
+  "give": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.6,
+   "high": 1.4,
+   "what": "How much of its light the center gives away. What it gives up is exactly what arrives."
+  },
+  "balance": {
+   "now": 1,
+   "next": 0.75,
+   "low": 0,
+   "high": 1.2,
+   "what": "How deeply two halves trade light as they rest. Together they never change."
+  },
+  "align": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.6,
+   "high": 1.7,
+   "what": "How long it takes for every line to agree once something is finished. It always arrives."
   }
  }
 }

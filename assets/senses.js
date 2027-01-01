@@ -64,6 +64,14 @@ window.senses = (x, y, force = 1, count = 0) => {
 };
 
 window.senses.level = here; window.senses.sound = () => on; window.senses.note = (hz, loud = .06, pan = 0, wait = 0, long = 1.2) => { if (on) bowl(hz, Math.min(.2, loud), pan, wait, long); };
+/* the three meanings, heard: giving is the center's note falling as four others take it up, balance is a mirrored pair trading loudness, and alignment is two notes a hair apart sliding into one. k is how strongly it shows */
+window.senses.meaning = (what, level, k = 1) => {
+  if (!on || !k || !navigator.userActivation?.hasBeenActive) return; const low = 130.81, give = Math.min(.95, .55 * k);
+  if (what === 'give') { bowl(low * SCALE[3], .15 * (1 - give), 0, 0, 1.2); bowl(low * SCALE[3], .15 * give, 0, 0, .5); [0, 2, 4, 6].forEach((i, n) => bowl(low * 2 * SCALE[i], .3 * give / 4, (n - 1.5) * .4, .35 + n * .2, 3.1)); }
+  if (what === 'balance') { const i = level === 3 ? 2 : level, far = i < 3 ? -.4 : .4; bowl(low * SCALE[i], .07 * k, far, 0, 3.1); bowl(low * SCALE[6 - i], .07 * k, -far, 1.82, 3.1); }
+  if (what === 'align') { const a = wake(); if (!a) return; const t = a.currentTime + .03, long = 1.82 * k, v = a.createGain(), hz = low * SCALE[3]; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.1, t + .12); v.gain.setValueAtTime(.1, t + long); v.gain.exponentialRampToValueAtTime(.0001, t + long + 2.6); v.connect(out);
+    for (const off of [1, 0]) { const o = a.createOscillator(); o.frequency.setValueAtTime(hz * (1 + .012 * off), t); if (off) for (let n = 1; n <= 20; n++) o.frequency.linearRampToValueAtTime(hz * (1 + .012 * (1 - n / 20) ** 4), t + long * n / 20); o.connect(v); o.start(t); o.stop(t + long + 2.7); if (!off) o.onended = () => setTimeout(() => v.disconnect(), 900); } }
+};
 window.senses.pluck = (x, y) => {                                            // small plucked notes along a drawn line, higher toward the top
   if (on) bowl(root() * 2 * STEPS[Math.max(0, Math.min(6, Math.floor((1 - y / innerHeight) * 7)))], .07, x / innerWidth * 1.6 - .8, 0, 1.1);
   if (coarse.matches && !still() && navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(7); } catch {}
