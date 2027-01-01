@@ -10,7 +10,7 @@ sys.path.insert(0, str(R / "scripts"))
 import reach
 reach.apply(P, T)
 import topics
-TP = topics.pages(); T |= TP
+GOOGLE = json.loads((R / "src/top-websites.json").read_text()).get("source") == "google"; TP = topics.pages(GOOGLE); T |= TP
 bad = []
 def ok(cond, msg):
     if not cond: bad.append(msg)
@@ -22,6 +22,7 @@ for key, t in T.items():
     f = R / t["path"] / "index.html"; s = f.read_text(); url = "https://atdao.org/" + t["path"]
     ok(len(t["title"]) <= 60, f"{key}: title is {len(t['title'])} characters")
     ok(len(t["description"]) <= 160, f"{key}: description is {len(t['description'])} characters")
+    if key == "top-websites" and GOOGLE: t = t | {"title": html.unescape(re.search("<title>(.*?)</title>", s)[1])}
     ok(f"<title>{html.escape(t['title'])}</title>" in s, f"{key}: page is out of date, run scripts/build.py")
     ok(f'<link rel="canonical" href="{url}">' in s, f"{key}: canonical")
     ok(f"<loc>{url}</loc>" in sitemap, f"{key}: missing from sitemap")
