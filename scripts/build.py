@@ -35,7 +35,7 @@ GROWN = "So that it can answer you more fully as you return, it keeps the number
 FORGET = '<p><button type="button" class="btn" data-forget hidden>Forget me and start fresh</button></p><p role="status" data-forgot></p>' if "grow" in GENES["everywhere"] else ""
 SOUND = '<button type="button" data-sound hidden>Turn sound on</button>' if "senses" in GENES["everywhere"] else ""
 import topics
-LV = [v for v in topics.levels() if v["ready"]]     # the path, root to crown
+LV = [v | {"text": v["text"] + (" " + v["paused"] if "paused" in v and SEEN.get(v["id"], {}).get("offline") else "")} for v in topics.levels() if v["ready"]]     # the path, root to crown. "paused" is added only while that site is offline
 SEAT = {x["project"]: v for v in LV for x in v["places"] if "project" in x}
 for p in P: p["hue"] = CH[SEAT[p["id"]]["at"]]["hue"] if p["id"] in SEAT else "#e6c08a"
 TOP = json.loads(Path(os.environ.get("TOP_DATA", ROOT / "src/top-websites.json")).read_text())   # kept up to date by scripts/top_websites.py
