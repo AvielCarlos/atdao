@@ -64,3 +64,9 @@ One thing to notice at a time. Everything else waits until someone reaches for i
 - At rest: one figure, a heading, one line, the ways in and one way onward. Labels, particles and side stories rest faint and wake where someone touches.
 - Never hide what someone needs in order to choose honestly: what is planned, paused or not public yet stays in plain sight.
 - Hidden finds are extras. Nothing anyone needs sits behind one.
+
+## Away
+
+Avi: "when a mouse is not hovering over the site on desktop/laptop, please slightly dim the site".
+
+Copy two pieces: the `body::after` and `body.away::after` lines from `assets/site.css`, and the last block of `assets/site.js`. A dark sheet of 30% fades in over 1.2 seconds once a mouse has left, and out over 0.6 seconds when it is back. It only ever changes opacity, so nothing flashes. It never shows on touch, while someone uses the keyboard, before a mouse has been seen, in print, or for people who ask for more contrast. `tests/test_away.js` proves each of these.
