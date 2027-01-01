@@ -42,7 +42,8 @@ GOOGLE = TOP.get("source") == "google"       # Google search counts, or people o
 TP = topics.pages(GOOGLE)                          # the leaderboard of each level
 T.update(TP)
 COUNT = os.environ.get("COUNT_SITE", "" if PREVIEW else json.loads((ROOT / "src/measure.json").read_text())["site"])   # empty means no counting at all
-TODAY = date.today().isoformat()
+NOT_SENT = "Apart from the rough totals we count, none of it is sent to us" if COUNT else "None of it is sent to us"
+TODAY = os.environ.get("BUILD_DAY") or date.today().isoformat()   # the site watch sets BUILD_DAY to see whether anything but the date changed
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
 GITHUB = "https://github.com/AvielCarlos"
 VITALITY = "https://vitality.atdao.org/"
@@ -77,7 +78,7 @@ FAQ = {
 "ideas": [
  ("What does antifragile mean?", "Fragile things break under stress. Robust things stay the same. Antifragile things gain from it, the way a muscle does. Nassim Nicholas Taleb coined the word for his 2012 book Antifragile."),
  ("What does anti-rivalrous mean?", "A rivalrous thing leaves less for others when you use it, like a loaf of bread. An anti-rivalrous thing is worth more when more people use it, like a language."),
- ("Does the site keep a record of my touches?", "The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. None of it is sent to us, and you can clear it on the privacy page."),
+ ("Does the site keep a record of my touches?", "The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. " + NOT_SENT + ", and you can clear it on the privacy page."),
  ("Are these authors part of Ascension Technologies?", "No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own."),
  ("Can I turn the motion off?", "Yes. Use Pause motion at the foot of any page, or the reduced motion setting on your device. A touch then adds its threads quietly, with no ripple and no vibration."),
  ("Does the site make sound?", "Yes, softly, from your first touch. Each level has its own note, and quiet echoes point toward what is hidden. The speaker button at the top of every page turns it off, and the site remembers. It starts silent if your device asks for reduced motion."),
@@ -209,7 +210,13 @@ BODY = """
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
 EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js"] + (["inner.js", "merkaba.js", "stars.js"] if "stars" in GENES.get("home", []) else ["portal.js"]) + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
+# The third measure, next to time and returns. assets/count.js shows it, once in a visit. It earns nothing, and it can be ignored.
+HELPED = '''<section class="band" data-helped data-cam="all" data-side="0" hidden><div class="wrap pane"><h2>Did this help you, or help you help someone?</h2><div class="row"><button type="button" class="btn" value="yes">Yes</button><button type="button" class="btn" value="no">Not really</button></div><p class="note" role="status">Answer only if you like. We count the answers, never who gave them.</p></div></section>
+'''
 def page(key, body, dim=1):
+    if COUNT and key != "privacy":
+        head, join, tail = body.rpartition('<section class="band join"')
+        body = head + HELPED + join + tail if join else body + "\n" + HELPED.strip()
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
     t = T[key]; depth = t["path"].count("/"); up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
@@ -369,6 +376,11 @@ page("home", f'''{voices}{SKY}{rail}
 <div class="row"><a class="btn main" href="{TELEGRAM}">Join the community</a><a class="btn" href="{href(0, "contribute/")}">See how contributing works</a></div></div></section>''')
 
 # ---------- connectome ----------
+def fresh():
+    """New pages the site watch found on the other sites, newest first. Nothing at all when there are none."""
+    name = {p["id"]: p["name"] for p in P} | {"vitality": "Vitality"}
+    new = sorted(((n["on"], name[i], n) for i, s in SEEN.items() if i in name and not s.get("offline") for n in s.get("latest", []) if PLAIN_URL.fullmatch(n["url"])), key=lambda x: (x[0], x[1]), reverse=True)[:8]
+    return '<h3 id="new">New on our sites</h3><ul class="src">' + "".join(f'<li><a href="{e(n["url"])}">{e(n["title"])}</a>, on {e(site)}</li>' for _, site, n in new) + "</ul>" if new else ""
 crumb = f'<p class="crumb"><a href="{href(1, "")}">Ascension Technologies</a></p>'
 APP = next(p for p in P if p["id"] == "connectome")["url"]
 page("connectome", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>A personal AI operating system for your life</h1>
@@ -384,8 +396,8 @@ page("connectome", f'''<section class="sub hero" data-cam="3" data-side=".45"><d
 <tr><th scope="row">iVive</th><td>Vitality: health, skill, learning and recovery</td></tr><tr><th scope="row">Eviva</th><td>Contribution: service, mentoring and meaningful work</td></tr>
 <tr><th scope="row">Aventi</th><td>Experience: events, travel, play and connection. It is also <a href="https://aventi.app/">its own app</a></td></tr><tr><th scope="row">Rest</th><td>The recovery that keeps the other three going</td></tr></tbody></table></div></div></section>
 <section class="band" id="sites" data-cam="above" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The whole thing is Connectome</h2><p>A connectome is a map of connections. Aura keeps one for a person. Our sites keep one for the family of projects.</p></div>
-<div class="stack"><p>atdao.org looks in on every project site four times a day. When a site changes its headline, moves or goes offline, this one follows.</p>
-<p>It then shares what it saw as <a href="sites.json">one open list</a>. Any site in the family can read that list, so news can travel from each site to all the others.</p></div></div></section>
+<div class="stack"><p>atdao.org looks in on every project site four times a day. When a site changes its headline, adds a page, moves or goes offline, this one follows. It also checks that every site links back.</p>
+<p>It then shares what it saw as <a href="sites.json">one open list</a>. Any site in the family can read that list, so news can travel from each site to all the others.</p>{fresh()}</div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Questions about Connectome</h2><div>{faq_html("connectome")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>Take the next real step</h2><div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a><a class="btn" href="{href(1, "contribute/")}">Help build it</a></div></div></section>''')
 
@@ -465,20 +477,20 @@ page("ideas", f'''<section class="sub hero" data-cam="3" data-side=".45"><div cl
 
 # ---------- privacy ----------
 counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">
-<p>We want this site to be worth your time and worth coming back to, so we count three things:</p>
-<ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li></ul>
+<p>We want this site to be worth your time and worth coming back to, so we count a few things:</p>
+<ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li><li>how far down a page someone went, in quarters, and roughly how many times they touched or opened something</li><li>the answer to “Did this help you, or help you help someone?”, if you give one</li></ul>
 <p>We also count page views, the site that sent you, and whether a visit led on to one of the projects. We don’t record which link you chose.</p></div></div></section>
 <section class="band" id="kept" data-cam="5" data-side="0"><div class="wrap pane"><h2>Where it is kept</h2><div class="grid">
-<div><h3>In your browser</h3><p>The days you visited in the last 28, and the length of your current visit. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
+<div><h3>In your browser</h3><p>The days you visited in the last 28, the length of your current visit, and whether it has already shown you our one question. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
 <div><h3>At GoatCounter</h3><p>The totals are kept by <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, a counting service with no ads. It also totals browser types, languages and countries. It uses your internet address to avoid counting you twice, holds the match in memory for up to 8 hours and does not store the address.</p></div>
 <div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div></div></div></section>
 <section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
 <p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>
-<p>If your device is set to a European time zone, nothing about your visits is kept in your browser. We only count time on each page.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
+<p>If your device is set to a European time zone, our counting keeps nothing in your browser. It only counts what happens on each page by itself: time, how far down, touches and your answer.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
 page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>We count visits, never people</h1>
 <p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
 {counted}
-<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"If you solve a point on a star or light a hidden star on the home page, it remembers which, until you begin again or press the button below. In European time zones that lasts only until you close the tab. " if SKY else ""}{GROWN}None of this is sent to us. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"If you solve a point on a star or light a hidden star on the home page, it remembers which, until you begin again or press the button below. In European time zones that lasts only until you close the tab. " if SKY else ""}{GROWN}{NOT_SENT}. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):
@@ -572,7 +584,7 @@ llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension T
 (OUT / "llms-full.txt").write_text(llms + "\n" + "".join(f"## {p['name']}\n{p['what']}\n" + "".join(f"- {f}\n" for f in p["facts"]) + f"- Website: {p['url']}\n\n" for p in P) + "## The seven chakras: petals, shapes and geometry\n\n" + "".join(f"- {c['name']} ({c['sanskrit']}): {c['petals']:,} petals; shape: {c['shape'].lower()}; element: {c['element'].lower()}; seed sound: {c['seed']}; lotus colour in the 1577 text: {c['old'].lower()}; solid in our figure (a modern pairing): {c['solid']}\n" for c in CH) + "\n## Questions and answers\n\n" + "".join(f"### {q}\n{a}\n\n" for k in FAQ for q, a in FAQ[k]))
 def seen(id, name, kind, url):
     s = SEEN.get(id, {})
-    return {"id": id, "name": name, "kind": kind, "url": url, "now": s.get("title", ""), "offline": bool(s.get("offline"))}
+    return {"id": id, "name": name, "kind": kind, "url": url, "now": s.get("title", ""), "offline": bool(s.get("offline")), "about": s.get("about") or "", "latest": [{"title": n["title"], "url": n["url"], "on": n["on"]} for n in s.get("latest", []) if PLAIN_URL.fullmatch(n["url"])]}
 family = [{"id": "atdao", "name": "Ascension Technologies", "kind": "Home of the seven projects", "url": SITE, "now": T["home"]["title"], "offline": False}] + [seen(p["id"], p["name"], p["kind"], p["url"]) for p in P] + [seen("vitality", "Vitality", "Sister site: the philosophy the projects grew from", VITALITY)]
 (OUT / "connectome/sites.json").write_text(json.dumps({"name": "Connectome: the Ascension Technologies sites", "home": SITE, "sites": family}, ensure_ascii=False, indent=1) + "\n")
 shutil.copy(ROOT / "src/link.js", OUT / "connectome/link.js")

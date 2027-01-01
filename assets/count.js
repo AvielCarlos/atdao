@@ -1,9 +1,10 @@
 /* Counts visits, never people. Main measures: active time on a page, active time in a visit, and days someone comes back.
+   Beside them: depth (how far down, in quarters), acts (things touched or opened) and helped (one optional question).
    Same fields as organism/mind.js: time, session, nth, freedom. What visitors are told: /privacy/.
    It sends steps ("home stayed 60 seconds"), not exact times. Averages come from how many visits reach each step. */
 (() => {
 const me = document.currentScript, page = document.body.dataset.page || 'other', DAY = 864e5, BREAK = 18e5;
-const TIME = [10, 30, 60, 120, 300, 600], SESSION = [...TIME, 1200, 1800];
+const TIME = [10, 30, 60, 120, 300, 600], SESSION = [...TIME, 1200, 1800], DEPTH = [25, 50, 75, 100], ACTS = [1, 3, 10, 30];
 let store = null; try { store = localStorage; store.getItem('count'); } catch {}
 const get = k => { try { return store?.getItem(k); } catch { return null; } }, put = (k, v) => { try { store?.setItem(k, v); } catch {} };
 
@@ -17,7 +18,7 @@ const off = () => get('count') === 'off';
 const live = location.hostname === 'atdao.org' || self.COUNT_TEST;
 if (!live || off() || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || (navigator.webdriver && !self.COUNT_TEST)) return;
 
-/* Europe asks for permission before anything is kept in a browser, so there nothing is: only time on the page is counted. */
+/* Europe asks for permission before anything is kept in a browser, so there nothing is: each page is counted by itself. */
 let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
 const keep = store && !/^(Europe\/|Atlantic\/(Azores|Canary|Faroe|Faeroe|Madeira|Reykjavik)|Asia\/(Nicosia|Famagusta)|$)/.test(zone);
 
@@ -41,6 +42,32 @@ if (keep) {
   put('visit', JSON.stringify(visit));
 }
 
+/* depth and acts. Acts weigh the same as in assets/grow.js: a touch 1, an opened answer 2, a found spark 8. */
+let deep = 0, acts = 0, touched = 0;
+const reach = (steps, was, is, say) => steps.forEach(n => { if (was < n && is >= n) tell(say(n)); });
+const act = n => { if (off()) return; const a = acts; acts += n; reach(ACTS, a, acts, k => `acts ${page} ${k}`); };
+document.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-helped]') || e.timeStamp - touched < 1500 && touched) return; touched = e.timeStamp; act(1); }, { passive: true });
+document.addEventListener('toggle', e => { if (e.target.open && e.target.matches?.('details')) act(2); }, true);
+addEventListener('atdao:spark', () => act(8));
+
+/* helped: shown once in a visit, and seen counts as shown. Where nothing is kept, only the first page of a visit asks. */
+const ask = document.querySelector('[data-helped]'), first = !document.referrer.startsWith(location.origin + '/');
+if (ask && (visit ? !visit.h : first)) {
+  ask.hidden = false;
+  const seen = new IntersectionObserver(x => {
+    if (!x.some(e => e.isIntersecting) || off()) return;
+    seen.disconnect(); tell('asked ' + page);
+    if (visit) { visit.h = 1; put('visit', JSON.stringify(visit)); }
+  }, { threshold: .5 });
+  seen.observe(ask);
+  ask.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || ask.dataset.done) return;
+    ask.dataset.done = 1; if (!off()) tell(`helped ${page} ${b.value}`);
+    const said = ask.querySelector('[role=status]'); said.textContent = b.value === 'yes' ? 'Thank you. We will do more of what helped.' : 'Thank you for saying so. This is how we find what to make better.';
+    said.tabIndex = -1; said.focus({ preventScroll: true }); ask.querySelector('.row').remove();
+  });
+}
+
 let here = 0, active = now, last = now;
 const wake = () => { active = Date.now(); };
 ['scroll', 'pointerdown', 'pointermove', 'keydown', 'touchstart'].forEach(e => addEventListener(e, wake, { passive: true }));
@@ -49,10 +76,11 @@ setInterval(() => {
   if (document.hidden || dt > 5000 || off()) return;
   if (t - active > 3e4 && ![...document.querySelectorAll('audio,video')].some(m => !m.paused && !m.muted)) return;
   const a = here; here += dt / 1000;
+  if (here >= 3) { const d = Math.min(100, Math.ceil((scrollY + innerHeight + 2) / document.documentElement.scrollHeight * 100)); if (d > deep) { const was = deep; deep = d; reach(DEPTH, was, deep, k => `depth ${page} ${k}`); } }
   TIME.forEach(s => { if (a < s && here >= s) tell(`time ${page} ${s}`); });
   if (!visit) return;
   try { const v = JSON.parse(get('visit')); if (v && v.s > visit.s) visit = v; } catch {}         // another tab may have moved it on
-  const b = visit.s; visit = { s: b + dt / 1000, at: t };
+  const b = visit.s; visit = { ...visit, s: b + dt / 1000, at: t };
   SESSION.forEach(s => { if (b < s && visit.s >= s) tell(`session ${s}`); });
   put('visit', JSON.stringify(visit));
 }, 1000);
