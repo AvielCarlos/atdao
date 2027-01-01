@@ -1,8 +1,8 @@
 /* the star tetrahedron round each lotus (assets/merkaba.js) */
 .merk{margin-top:22px}.merk .core{max-width:34em}.merk .core b{font:400 1.25rem/1.3 Marcellus,serif;display:block;margin-bottom:2px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:14px}.two h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;color:var(--soft,#c9bcc9)}
+.merk .two{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:14px}.merk .two h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;color:var(--soft,#c9bcc9)}
 .merk .two h3{font:inherit;font-size:.94rem;font-weight:600;line-height:1.3}
-.two i{width:14px;height:12px;flex:none;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%)}.two .t i{background:#fff3dc;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.merk .two i{width:14px;height:12px;flex:none;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%)}.merk .two .t i{background:#fff3dc;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .pt{display:block;width:100%;min-height:44px;padding:5px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.pt b{display:block;font-weight:600}.pt small{opacity:.75}
 :is(.stars,.hold) .merk .pt{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;opacity:0;pointer-events:none;overflow:hidden}:is(.stars,.hold) .merk .two{position:relative;margin-top:10px}
 .stars .merk .pt.live{position:fixed;z-index:4;width:var(--d);height:var(--d);opacity:var(--f,1);overflow:visible;pointer-events:auto;border-radius:50%;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
@@ -19,7 +19,7 @@
 #point .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}#point .row button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff4d;background:none;color:inherit;font:inherit;cursor:pointer}#point .row .go{background:#fff3dc;color:#1a1222;border-color:#fff3dc}
 #bold{position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:30;display:flex;align-items:center;margin:0;padding:3px;border:1px solid #ffffff33;border-radius:99px;background:#150f1de6;font-size:.88rem}#bold span{padding:0 6px 0 14px;color:#cfc3cf}
 #bold button{min-height:44px;padding:0 13px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;cursor:pointer}#bold [aria-pressed=true]{background:#fff3dc;color:#1a1222}
-@media(max-width:600px){#bold{bottom:74px}.stars .pt.live b{font-size:.95rem}.two{gap:10px 14px}#point{padding:20px}}
+@media(max-width:600px){#bold{bottom:74px}.stars .pt.live b{font-size:.95rem}.merk .two{gap:10px 14px}#point{padding:20px}}
 .stops{overflow:hidden}
 .spinning,.spinning *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}.stars .heart{cursor:pointer}
 /* while a point is touched its site's sculpture shows, and its name stands beside the word in plain text */

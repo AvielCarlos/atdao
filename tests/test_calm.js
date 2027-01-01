@@ -7,7 +7,8 @@ const R = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 'te
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const run = async (name, ms, steps, each, at) => {
     const c = await b.newContext({ viewport: { width: 900, height: 600 } }), p = await c.newPage(), eye = await c.newPage(), cdp = await c.newCDPSession(p), bad = []; p.on('pageerror', e => bad.push(e.message));
-    await p.addInitScript(() => { let now = 1000, q = [], n = 0; performance.now = () => now; window.requestAnimationFrame = f => (q.push([++n, f]), n); window.cancelAnimationFrame = i => { q = q.filter(x => x[0] !== i); };
+    await p.addInitScript(() => { addEventListener('click', e => { if (e.target.closest?.('a')) e.preventDefault(); }, true); let now = 1000,      /* clicks may land on a link, and must not leave the page */
+      q = [], n = 0; performance.now = () => now; window.requestAnimationFrame = f => (q.push([++n, f]), n); window.cancelAnimationFrame = i => { q = q.filter(x => x[0] !== i); };
       window.__step = dt => { now += dt; for (const a of document.getAnimations()) { a.pause(); const t = (a.currentTime ?? 0) + dt; if (t >= a.effect.getComputedTiming().endTime) try { a.finish(); } catch {} else a.currentTime = t; } const r = q; q = []; for (const [, f] of r) f(now); }; });
     await p.goto(`http://localhost:${srv.address().port}/`); if (at) await p.evaluate(s => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector(s).scrollIntoView({ block: 'center' }); }, at);
     const seen = []; for (let k = 0; k < steps; k++) { await each?.(p, k); await p.evaluate(d => __step(d), ms); const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });

@@ -20,7 +20,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 .wrap{width:min(1240px,100% - 2*clamp(18px,5vw,64px));margin-inline:auto}
 
 .top{position:sticky;top:0;z-index:20}
-.top::before{content:'';position:absolute;inset:0 0 -26px;background:linear-gradient(rgba(10,6,14,.86) 40%,rgba(10,6,14,0));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 66%,transparent);mask:linear-gradient(#000 66%,transparent);pointer-events:none}
+.top::before{content:'';position:absolute;inset:0 0 -26px;background:linear-gradient(rgba(10,6,14,.95) 62%,rgba(10,6,14,0));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 66%,transparent);mask:linear-gradient(#000 66%,transparent);pointer-events:none}
 .top .wrap{position:relative;display:flex;align-items:center;gap:28px;height:72px}
 .brand{display:flex;align-items:center;gap:11px;margin-right:auto;text-decoration:none;font:400 1.13rem/1 Marcellus,serif;min-height:44px}
 .brand svg{width:26px;height:26px}
@@ -63,7 +63,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 .list{padding-block:40px 80px}
 .gather h2{text-shadow:0 2px 40px #0c0812,0 0 90px #0c0812}
 .dir{list-style:none;margin:0;padding:6px clamp(18px,3vw,36px);text-align:left}
-.dir a{display:grid;grid-template-columns:16px minmax(0,15rem) minmax(0,1fr) auto;gap:18px;align-items:center;padding:15px 0;text-decoration:none}
+.dir a{display:grid;grid-template-columns:16px minmax(0,17rem) minmax(0,1fr) auto;gap:18px;align-items:center;padding:15px 0;text-decoration:none}
 .dir li+li{border-top:1px solid var(--line)}
 .dir a::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c)}
 .dir b{font:400 1.24rem/1.2 Marcellus,serif}
@@ -166,6 +166,35 @@ body[data-genes~=draw]{touch-action:pan-y pinch-zoom}html.zoomed body[data-genes
 .fine button~button{margin-left:0}.ear{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:50%}.ear[hidden]{display:none}.ear .x,.ear.mute .w{display:none}.ear.mute .x{display:inline}.ear.mute{color:var(--soft)}@media(max-width:900px){.top .wrap{gap:6px}}@media(max-width:400px){.top .brand{font-size:1rem;gap:9px}.top .menu summary{padding:0 12px}}[data-sound][hidden]{display:none}
 button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:pointer}button.btn.main{color:#150d1d}
 
+.fine>a{display:inline-flex;align-items:center;min-height:44px}
+/* on small screens the story's light sits in the header, where it covers no words */
+@media(max-width:900px){body #story-open{margin:0;inset:13px calc(clamp(18px,5vw,64px) + 82px) auto auto;z-index:21;border-color:transparent;background:none}body:has(.top .ear:not([hidden])) #story-open{right:calc(clamp(18px,5vw,64px) + 132px)}}
+@media(max-width:430px){body:has(.top .ear:not([hidden])) .brand{font-size:0;gap:0}}
+@media(min-width:901px) and (max-width:1100px){body #story-open{margin:0;inset:auto auto 8px 2px;border-color:transparent;background:none}}
+/* placement: no lone last words, room behind words that cross the light, one size for panel titles */
+.lead,.places span,.dir span,.what,.now{text-wrap:balance}.places span{display:block;line-height:1.45;margin-top:2px}.seat:has(.bell:not([hidden])){gap:20px}.pane h2{font-size:clamp(2rem,3.7vw,3.2rem)}
+.gather .wrap{position:relative}.gather .wrap::before,.list .more::before{content:'';position:absolute;z-index:-1;inset:-70px 0 -60px;background:radial-gradient(closest-side,rgba(10,6,14,.84),rgba(10,6,14,.66) 55%,transparent)}
+.list .more{position:relative;width:fit-content;margin:18px auto 0}.list .more::before{inset:-22px -70px}
+@media(max-width:900px){footer .cols{grid-template-columns:repeat(3,1fr)}footer .cols>:first-child{grid-column:1/-1;max-width:34em}}
+@media(max-width:600px){footer .cols{grid-template-columns:1fr 1fr}}
+.chakra .crest h2{font-size:clamp(2rem,2.9vw,2.55rem)}.two h2+h3,.two h2~h3{margin-top:22px}
+.chart tbody th span{display:block;padding-left:19px}
+@media(min-width:760px) and (max-width:1000px){.chart{min-width:0;font-size:.94rem}.chart :is(th,td){padding-right:10px}}
+/* quiet by default: one thing to notice at a time, the rest on reach (the rule is in FAMILY.md, its limits in src/calm.json) */
+.deeper>summary,.ask-need>summary,.whyso>summary{list-style:none;cursor:pointer}.deeper>summary::-webkit-details-marker,.ask-need>summary::-webkit-details-marker,.whyso>summary::-webkit-details-marker{display:none}
+.deeper>summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--soft)}.deeper>summary:hover{color:var(--ink)}.deeper>summary::after{content:'+';font:300 1.35rem/1 'Instrument Sans'}.deeper[open]>summary::after{content:'\2212'}
+.deeper p{margin:0 0 14px}.deeper .lead-in{margin-bottom:6px}.deeper .steps{margin-bottom:8px}.deeper .steps li{padding:3px 0 3px 6px}.deeper .steps+.lead-in{margin-bottom:16px;color:var(--soft)}.deeper .why{color:#e0d7de}.stars .deeper~.two h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ask-need>summary h2{font:inherit;letter-spacing:0;margin:0}.ask-need>summary{width:fit-content}.ask-need>.picks{margin-top:18px}.route.live:not(.answered) :is(.says,ol,.whyso){display:none}
+.answered .picks [aria-pressed=false],.routed .up{display:none}.route~.begin{display:none}.stops>a{display:flex;align-items:center;gap:12px}.stops>a b{line-height:1}.stops span{opacity:0;transition:opacity .3s}.stops a:is(:hover,:focus-visible) span{opacity:1}.rail{transition:opacity .4s,visibility .4s}body:has(.stops.on) .rail{opacity:0;visibility:hidden}
+.up p{opacity:0;transition:opacity .4s;color:var(--soft)}.up a:is(:hover,:focus-visible)+p{opacity:1}@media(hover:none){.up p{display:none}}
+/* the silent bell: sound stays off, and its switch stays away, until someone finds this (assets/senses.js) */
+.bell{position:absolute;left:-17px;top:50%;translate:0 -50%;width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}.bell[hidden]{display:none}.seat{position:relative}
+.bell::before,.bell::after{content:'';position:absolute;inset:10px;border:1px solid var(--c);border-radius:50%;opacity:.3}.bell::after{inset:3px;opacity:.14}
+.bell:is(:hover,:focus-visible)::before{opacity:.9}.bell:is(:hover,:focus-visible)::after{opacity:.5}
+@media(prefers-reduced-motion:no-preference){.bell::before,.bell::after{animation:toll 7s ease-in-out infinite}.bell::after{animation-delay:.9s}.bell.rung::before,.bell.rung::after{animation-duration:2.4s}@keyframes toll{0%,100%{scale:.7;opacity:0}45%{opacity:.55}90%{scale:1.15;opacity:0}}}
+.merk .deeper~.two{margin-top:0}.stars .merk{margin-top:14px}.merk+.up{margin-top:6px}
+.list .more{text-align:center}.more a{display:inline-flex;align-items:center;min-height:44px}
+
 /* the path on the home page */
 .stops{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.stops.on{opacity:1;visibility:visible}.no-gl :is(.stops,.map){display:none}
 .stops a{position:absolute;left:0;top:0;pointer-events:auto;text-decoration:none;display:block;padding:5px 12px 5px 30px;min-height:44px;line-height:1.25;white-space:nowrap;text-shadow:0 1px 14px #0c0812,0 0 30px #0c0812}
@@ -180,4 +209,4 @@ button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:
 .dir small q{quotes:"“" "”"}.dir small{display:block;font-size:.94rem;margin-top:3px}.dir small.off{color:#ffd9a0}.places [id],.dir [id]{scroll-margin-top:30vh}
 @media(max-width:900px),(max-aspect-ratio:95/100){.path .copy{width:auto}.map{display:block;min-height:calc(100svh - 72px)}.stops b{font-size:1.2rem}.stops a{padding-left:24px}.stops a::before{width:15px}}
 q{quotes:'“' '”'}
-.kept{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));translate:-50% 0;z-index:30;padding:11px 20px;border-radius:99px;background:#170f20;border:1px solid var(--line)}
+.kept{position:fixed;width:max-content;max-width:calc(100vw - 32px);left:50%;bottom:calc(76px + env(safe-area-inset-bottom));translate:-50% 0;z-index:30;padding:11px 20px;border-radius:99px;background:#170f20;border:1px solid var(--line)}

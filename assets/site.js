@@ -12,6 +12,9 @@ if (rail.length) {
   }), { rootMargin: '-50% 0px -50% 0px' });
   rail.forEach(a => { const s = document.querySelector(a.hash); if (s) io.observe(s); });
 }
+/* something that opens below the edge of the screen looks as if nothing happened, so what was opened comes into view */
+let pressed = null; addEventListener('click', e => { pressed = e.target.closest?.('summary')?.parentElement; }, true);      // a key press on a summary is a click too
+document.querySelector('main').addEventListener('toggle', e => { const d = e.target; if (!d.open || d !== pressed) return; pressed = null; const r = d.getBoundingClientRect(), by = Math.min(r.bottom + 24 - innerHeight, r.top - 96); if (by > 0) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, true);
 const menu = document.querySelector('.menu');
 menu?.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
 })();
