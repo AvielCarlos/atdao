@@ -1,4 +1,4 @@
-/* Counts what assets/count.js sends. Runs on Cloudflare Workers with a D1 database (schema.sql).
+/* Counts what assets/count.js sends. Runs on Cloudflare Workers with a D1 database (tables.txt).
    It keeps one number for each thing on each day, and nothing about who did it: no address, no browser, no cookie, no code made from them.
    POST /count  the name of one thing, as plain text, such as "atdao.org/about/" or "atdao time home 30"
    There is no way to read the totals from outside. The owner reads them in Cloudflare (README.md). */
