@@ -172,7 +172,7 @@ button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:
 @media(max-width:430px){body:has(.top .ear:not([hidden])) .brand{font-size:0;gap:0}}
 @media(min-width:901px) and (max-width:1100px){body #story-open{margin:0;inset:auto auto 8px 2px;border-color:transparent;background:none}}
 /* placement: no lone last words, room behind words that cross the light, one size for panel titles */
-.lead,.places span,.dir span,.what,.now{text-wrap:balance}.pane h2{font-size:clamp(2rem,3.7vw,3.2rem)}
+.lead,.places span,.dir span,.what,.now{text-wrap:balance}.places span{display:block;line-height:1.45;margin-top:2px}.seat:has(.bell:not([hidden])){gap:20px}.pane h2{font-size:clamp(2rem,3.7vw,3.2rem)}
 .gather .wrap{position:relative}.gather .wrap::before,.list .more::before{content:'';position:absolute;z-index:-1;inset:-70px 0 -60px;background:radial-gradient(closest-side,rgba(10,6,14,.84),rgba(10,6,14,.66) 55%,transparent)}
 .list .more{position:relative;width:fit-content;margin:18px auto 0}.list .more::before{inset:-22px -70px}
 @media(max-width:900px){footer .cols{grid-template-columns:repeat(3,1fr)}footer .cols>:first-child{grid-column:1/-1;max-width:34em}}
