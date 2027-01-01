@@ -1,5 +1,5 @@
 /* the story on the home page (assets/story.js) */
-.spark{position:absolute;z-index:5;width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation;animation:drift 9s ease-in-out infinite alternate,dawn 1.4s ease-out}
+.spark{left:calc(var(--x) - 28px);top:var(--y);position:absolute;z-index:5;width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation;animation:drift 9s ease-in-out infinite alternate,dawn 1.4s ease-out}
 .spark::before,.spark::after{content:'';position:absolute;inset:0;margin:auto;border-radius:50%}
 .spark::before{width:12px;height:12px;background:#fff;box-shadow:0 0 10px 3px var(--c),0 0 34px 10px color-mix(in srgb,var(--c) 55%,transparent);animation:glint 7s ease-in-out infinite}
 .spark::after{width:34px;height:34px;border:1px solid var(--c);opacity:0;scale:.5;transition:.35s}
@@ -46,3 +46,5 @@
 @media(max-width:900px){#story-open{left:auto;right:12px;bottom:12px;width:46px;height:46px;padding:0;justify-content:center;background:#140d1c}#story-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#story-open .seven{display:none}#story-open::before{content:'';width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px #d9b8ff}}
 #story .voice{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}#story .voice h3{font-size:1.15rem;color:var(--c)}#story .voice p{margin-top:6px;font-size:1.06rem}#story .voice a{display:inline-flex;align-items:center;min-height:44px;color:var(--soft);font-size:.95rem}
 @media(min-width:901px){#story-open{left:10px;width:46px;padding:0 17.5px;gap:22px;overflow:hidden;white-space:nowrap;transition:opacity .4s,visibility .4s,width .4s}#story-open .seven{display:none}#story-open::before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px #d9b8ff}#story-open:is(:hover,:focus-visible){width:138px}}
+/* on tall screens the star fills the upper half, so a spark waits in the open space under it, clear of its points */
+@media(max-width:900px),(max-aspect-ratio:95/100){.spark{left:calc(var(--side) - 28px);top:58svh}}
