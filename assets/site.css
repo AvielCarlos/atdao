@@ -179,7 +179,6 @@ button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:
 @media(max-width:600px){footer .cols{grid-template-columns:1fr 1fr}}
 .chakra .crest h2{font-size:clamp(2rem,2.9vw,2.55rem)}.two h2+h3,.two h2~h3{margin-top:22px}
 .chart tbody th span{display:block;padding-left:19px}
-.scroll{background:linear-gradient(90deg,#120b19 30%,transparent) 0 0/40px 100% no-repeat local,linear-gradient(270deg,#120b19 30%,transparent) 100% 0/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(255,244,230,.2),transparent) 0 0/14px 100% no-repeat,radial-gradient(farthest-side at 100% 50%,rgba(255,244,230,.2),transparent) 100% 0/14px 100% no-repeat}
 @media(min-width:760px) and (max-width:1000px){.chart{min-width:0;font-size:.94rem}.chart :is(th,td){padding-right:10px}}
 /* quiet by default: one thing to notice at a time, the rest on reach (the rule is in FAMILY.md, its limits in src/calm.json) */
 .deeper>summary,.ask-need>summary,.whyso>summary{list-style:none;cursor:pointer}.deeper>summary::-webkit-details-marker,.ask-need>summary::-webkit-details-marker,.whyso>summary::-webkit-details-marker{display:none}
