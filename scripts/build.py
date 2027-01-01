@@ -38,7 +38,7 @@ GOOGLE = TOP.get("source") == "google"       # Google search counts, or people o
 TP = topics.pages(GOOGLE)                          # the leaderboard of each level
 T.update(TP)
 COUNT = os.environ.get("COUNT_SITE", "" if PREVIEW else json.loads((ROOT / "src/measure.json").read_text())["site"])   # empty means no counting at all
-TODAY = date.today().isoformat()
+TODAY = os.environ.get("BUILD_DAY") or date.today().isoformat()   # the site watch sets BUILD_DAY to see whether anything but the date changed
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
 GITHUB = "https://github.com/AvielCarlos"
 VITALITY = "https://vitality.atdao.org/"
@@ -345,6 +345,11 @@ page("home", f'''{voices}{rail}
 <div class="row"><a class="btn main" href="{TELEGRAM}">Join the community</a><a class="btn" href="{href(0, "contribute/")}">See how contributing works</a></div></div></section>''')
 
 # ---------- connectome ----------
+def fresh():
+    """New pages the site watch found on the other sites, newest first. Nothing at all when there are none."""
+    name = {p["id"]: p["name"] for p in P} | {"vitality": "Vitality"}
+    new = sorted(((n["on"], name[i], n) for i, s in SEEN.items() if i in name and not s.get("offline") for n in s.get("latest", []) if PLAIN_URL.fullmatch(n["url"])), key=lambda x: (x[0], x[1]), reverse=True)[:8]
+    return '<h3 id="new">New on our sites</h3><ul class="src">' + "".join(f'<li><a href="{e(n["url"])}">{e(n["title"])}</a>, on {e(site)}</li>' for _, site, n in new) + "</ul>" if new else ""
 crumb = f'<p class="crumb"><a href="{href(1, "")}">Ascension Technologies</a></p>'
 APP = next(p for p in P if p["id"] == "connectome")["url"]
 page("connectome", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>A personal AI operating system for your life</h1>
@@ -360,8 +365,8 @@ page("connectome", f'''<section class="sub hero" data-cam="3" data-side=".45"><d
 <tr><th scope="row">iVive</th><td>Vitality: health, skill, learning and recovery</td></tr><tr><th scope="row">Eviva</th><td>Contribution: service, mentoring and meaningful work</td></tr>
 <tr><th scope="row">Aventi</th><td>Experience: events, travel, play and connection. It is also <a href="https://aventi.app/">its own app</a></td></tr><tr><th scope="row">Rest</th><td>The recovery that keeps the other three going</td></tr></tbody></table></div></div></section>
 <section class="band" id="sites" data-cam="above" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The whole thing is Connectome</h2><p>A connectome is a map of connections. Aura keeps one for a person. Our sites keep one for the family of projects.</p></div>
-<div class="stack"><p>atdao.org looks in on every project site four times a day. When a site changes its headline, moves or goes offline, this one follows.</p>
-<p>It then shares what it saw as <a href="sites.json">one open list</a>. Any site in the family can read that list, so news can travel from each site to all the others.</p></div></div></section>
+<div class="stack"><p>atdao.org looks in on every project site four times a day. When a site changes its headline, adds a page, moves or goes offline, this one follows. It also checks that every site links back.</p>
+<p>It then shares what it saw as <a href="sites.json">one open list</a>. Any site in the family can read that list, so news can travel from each site to all the others.</p>{fresh()}</div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Questions about Connectome</h2><div>{faq_html("connectome")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>Take the next real step</h2><div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a><a class="btn" href="{href(1, "contribute/")}">Help build it</a></div></div></section>''')
 
@@ -512,7 +517,7 @@ llms = f"# Ascension Technologies\n\n> {T['home']['description']}\n\nAscension T
 (OUT / "llms-full.txt").write_text(llms + "\n" + "".join(f"## {p['name']}\n{p['what']}\n" + "".join(f"- {f}\n" for f in p["facts"]) + f"- Website: {p['url']}\n\n" for p in P) + "## The seven chakras: petals, shapes and geometry\n\n" + "".join(f"- {c['name']} ({c['sanskrit']}): {c['petals']:,} petals; shape: {c['shape'].lower()}; element: {c['element'].lower()}; seed sound: {c['seed']}; lotus colour in the 1577 text: {c['old'].lower()}; solid in our figure (a modern pairing): {c['solid']}\n" for c in CH) + "\n## Questions and answers\n\n" + "".join(f"### {q}\n{a}\n\n" for k in FAQ for q, a in FAQ[k]))
 def seen(id, name, kind, url):
     s = SEEN.get(id, {})
-    return {"id": id, "name": name, "kind": kind, "url": url, "now": s.get("title", ""), "offline": bool(s.get("offline"))}
+    return {"id": id, "name": name, "kind": kind, "url": url, "now": s.get("title", ""), "offline": bool(s.get("offline")), "about": s.get("about") or "", "latest": [{"title": n["title"], "url": n["url"], "on": n["on"]} for n in s.get("latest", []) if PLAIN_URL.fullmatch(n["url"])]}
 family = [{"id": "atdao", "name": "Ascension Technologies", "kind": "Home of the seven projects", "url": SITE, "now": T["home"]["title"], "offline": False}] + [seen(p["id"], p["name"], p["kind"], p["url"]) for p in P] + [seen("vitality", "Vitality", "Sister site: the philosophy the projects grew from", VITALITY)]
 (OUT / "connectome/sites.json").write_text(json.dumps({"name": "Connectome: the Ascension Technologies sites", "home": SITE, "sites": family}, ensure_ascii=False, indent=1) + "\n")
 shutil.copy(ROOT / "src/link.js", OUT / "connectome/link.js")
