@@ -6,7 +6,10 @@ const PAGE = /^atdao\.org\/(?:[a-z0-9-]{1,40}\/){0,3}$/, KEY = '[a-z0-9-]{1,60}'
 const STEP = new RegExp(`^atdao (?:time ${KEY} (?:10|30|60|120|300|600)|session (?:10|30|60|120|300|600|1200|1800)|nth (?:\\d|1\\d|2[0-7])|depth ${KEY} (?:25|50|75|100)|acts ${KEY} (?:1|3|10|30)|from (?:search|ai|social|ours|elsewhere|direct)|(?:asked|freedom) ${KEY}|helped ${KEY} (?:yes|no))$`);
 /* Each site may send only its own names. To add one, give it a line here. */
 const LINKS = /^(?:links\.atdao\.org\/|links helped (?:yes|no)|links helped by (?:talk|safety|health|food|rights|learn|give))$/, HOME = 'https://atdao.org';
-const SITES = new Map([[HOME, t => PAGE.test(t) || STEP.test(t)], ['https://links.atdao.org', t => LINKS.test(t)]]);
+/* The other arms send their own page views, "finished" for the one thing each site is for, and the answer to one question. */
+const ARMS = { stewardship: '(?:(?:governance|ideas|index|log|proposals|signup)\\.html)?', vitality: '(?:(?:about|canon|guest-list|hostels|practice|take-part|test|villages)\\/)?', relics: '' };
+const arm = ([name, pages]) => { const may = new RegExp(`^(?:${name}\\.atdao\\.org\\/${pages}|${name} (?:finished|helped (?:yes|no)))$`); return [`https://${name}.atdao.org`, t => may.test(t)]; };
+const SITES = new Map([[HOME, t => PAGE.test(t) || STEP.test(t)], ['https://links.atdao.org', t => LINKS.test(t)], ...Object.entries(ARMS).map(arm)]);
 export const known = (t, site = HOME) => t.length <= 140 && !!SITES.get(site)?.(t);
 export const NAMES = 2000, PER_DAY = 40000;      // most different things, and most counts, in one day. Each count writes two rows, and the free plan allows 100,000 a day
 
