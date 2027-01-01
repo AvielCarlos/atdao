@@ -17,5 +17,5 @@ const act = (n = 1) => { me.acts += n; keep(); };                             //
 window.growth.act = act;
 let last = 0; addEventListener('click', () => { const t = performance.now(); if (t - last > 1500) { last = t; act(); } }, { passive: true });
 addEventListener('toggle', e => { if (e.target.open) act(2); }, true); addEventListener('atdao:spark', () => act(8));
-document.querySelectorAll('[data-forget]').forEach(b => { b.hidden = false; b.addEventListener('click', () => { me = { days: 1, last: day, mins: 0, acts: 0 }; try { box.removeItem(KEY); sessionStorage.removeItem('web'); } catch {} document.querySelector('[data-forgot]').textContent = 'Done. The site has forgotten you, and starts fresh.'; }); });
+document.querySelectorAll('[data-forget]').forEach(b => { b.hidden = false; b.addEventListener('click', () => { me = { days: 1, last: day, mins: 0, acts: 0 }; try { box.removeItem(KEY); sessionStorage.removeItem('web'); for (const k of ['atdao.balance', 'atdao.stars']) box.removeItem(k); } catch {} document.querySelector('[data-forgot]').textContent = 'Done. The site has forgotten you, and starts fresh.'; }); });
 })();
