@@ -124,7 +124,7 @@ const library = () => { show('#d9b8ff', 'Buddhist, Christian and Muslim', 'Older
 
 /* ---------- on the page ---------- */
 const dots = () => { const s = $('span', 'seven'); s.setAttribute('aria-hidden', 'true'); TALE.forEach(t => { const i = $('i'); i.dataset.of = t.id; i.style.setProperty('--c', hue(t)); s.append(i); }); return s; };
-TALE.forEach(t => { const b = t.spark = $('button', 'spark'); b.type = 'button'; b.style.left = `calc(${t.spot[0]}% - 28px)`; b.style.top = t.spot[1] + 'svh'; b.style.animationDelay = -Math.random() * 9 + 's'; b.onclick = () => chapter(t); });
+TALE.forEach(t => { const b = t.spark = $('button', 'spark'); b.type = 'button'; b.style.setProperty('--x', t.spot[0] + '%'); b.style.setProperty('--y', t.spot[1] + 'svh'); b.style.setProperty('--side', t.spot[0] < 50 ? '14%' : '86%'); b.style.animationDelay = -Math.random() * 9 + 's'; b.onclick = () => chapter(t); });
 const open = $('button'), label = $('span'); open.id = 'story-open'; open.type = 'button'; open.append(dots(), label); open.onclick = book;
 const begin = $('button', 'begin'), line1 = $('span'); begin.type = 'button'; begin.append(dots(), line1); begin.onclick = book;
 const paint = () => { TALE.forEach(t => { const on = found.has(t.id); t.spark.classList.toggle('lit', on); t.spark.setAttribute('aria-label', on ? `Spark found: ${t.title}` : `A hidden spark on ${t.el.querySelector('h2').textContent}. Opens part of the story.`);
