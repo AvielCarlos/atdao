@@ -4,8 +4,9 @@ import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqli
 import worker from '../forms/worker.js'; import { LISTS, LIMITS } from '../forms/lists.js'; import { SCHEMA } from '../forms/schema.js';
 const db = new DatabaseSync(':memory:'); SCHEMA.forEach(s => db.exec(s));
 const st = (sql, a = []) => ({ bind: (...b) => st(sql, b), go() { const s = db.prepare(sql), v = /\?\d/.test(sql) ? [Object.fromEntries(a.map((x, i) => [i + 1, x]))] : a; return /^\s*SELECT/i.test(sql) ? { results: s.all(...v).map(r => ({ ...r })) } : { meta: { changes: Number(s.run(...v).changes) } }; }, async run() { return this.go(); }, async first() { return this.go().results[0] ?? null; } });
-let clock = Date.parse('2027-02-01T10:00:00Z'); const env = { CLOCK: () => clock, DB: { prepare: st, async batch(l) { return l.map(s => s.go()); } } };
-const call = (path, init = {}, ip = '203.0.113.5') => worker.fetch(new Request('https://f.test' + path, { ...init, headers: { 'CF-Connecting-IP': ip, ...init.headers } }), env);
+let clock = Date.parse('2027-02-01T10:00:00Z'); const waits = [], mail = []; let post = async () => new Response('{}'); globalThis.fetch = async (u, i) => { mail.push({ u, auth: i.headers.Authorization, ...JSON.parse(i.body) }); return post(); };
+const env = { CLOCK: () => clock, DB: { prepare: st, async batch(l) { return l.map(s => s.go()); } } };
+const call = (path, init = {}, ip = '203.0.113.5') => worker.fetch(new Request('https://f.test' + path, { ...init, headers: { 'CF-Connecting-IP': ip, ...init.headers } }), env, { waitUntil: p => waits.push(p) });
 const join = async (b, { origin, ip } = {}) => { const r = await call('/join', { method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b), headers: { Origin: origin ?? LISTS[b.list]?.site ?? 'https://evil.test' } }, ip); return { s: r.status, h: r.headers, ...(await r.json()) }; };
 const people = () => db.prepare('SELECT * FROM person ORDER BY id').all(), n = () => people().length;
 const guest = { list: 'vitality', email: 'Jo@Example.com', agree: true, name: ' Jo  ', places: ['Vitality Hostel, Oaxaca'], stay: 'A few weeks', alive: '', found: 'A friend' };
@@ -34,4 +35,11 @@ const before = n(), way = '/leave?c=' + p.code; let t = await (await call(way)).
 t = await (await call(way, { method: 'POST' })).text(); assert.match(t, /You have left/); assert.equal(n(), before - 1); assert(!people().some(x => x.code === p.code));
 for (const c of ['', p.code, "' OR 1=1", 'f'.repeat(48)]) assert.match(await (await call('/leave?c=' + encodeURIComponent(c), { method: 'POST' })).text(), /not on this list/); assert.equal(n(), before - 1);
 assert.equal((await call('/join')).status, 404); assert.equal((await call('/')).status, 404); assert.equal((await call('/join', { method: 'OPTIONS', headers: { Origin: 'https://relics.atdao.org' } })).headers.get('Access-Control-Allow-Origin'), 'https://relics.atdao.org');
+
+// Notices to ourselves: only with the secret, only for someone new, only where a list asks, never who it was, and never in the way of a sign-up.
+await Promise.all(waits); assert.equal(mail.length, 0, 'no secret, no email'); env.RESEND_KEY = 'k'; clock += 864e5;
+const fresh = { ...guest, email: 'ana@example.com', name: 'Ana', alive: 'Singing at dawn', places: ['Vitality Village, Chiang Mai', 'Vitality Hostel, Oaxaca'] };
+await join(fresh); await join(fresh); await join({ ...fresh, email: 'bad' }); await join({ ...fresh, email: 'bot@example.com', website: 'x' }); await join({ list: 'newsletter', email: 'ana@example.com', agree: true }); await Promise.all(waits);
+assert.equal(mail.length, 1); const [m] = mail; assert.equal(m.u, 'https://api.resend.com/emails'); assert.equal(m.auth, 'Bearer k'); assert.deepEqual(m.to, ['vitality@atdao.org']); assert.equal(m.subject, 'New on the Vitality guest list: Vitality Village, Chiang Mai and Vitality Hostel, Oaxaca'); assert.match(m.text, /A few weeks/); assert.doesNotMatch(JSON.stringify(m), /Ana|ana@|Singing/);
+const errors = console.error; console.error = () => {}; for (const [i, f] of [async () => { throw new TypeError('offline'); }, async () => new Response('', { status: 403 })].entries()) { post = f; assert.equal((await join({ ...fresh, email: `c${i}@example.com` })).s, 200); } await Promise.all(waits); console.error = errors; assert.equal(mail.length, 3); assert(people().some(x => x.email === 'c1@example.com'));
 console.log('ok: sign-up service');
