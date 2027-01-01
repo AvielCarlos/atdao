@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory() as d:
     r = subprocess.run([sys.executable, Path(d) / "scripts/build.py", "--preview", Path(d) / "out"], capture_output=True, text=True)
     assert r.returncode and "unsafe address" in r.stderr
     p[3]["url"] = "https://aventi.app/"; f.write_text(json.dumps(p))
-    g = Path(d) / "src/sites.json"; st = json.loads(g.read_text()); st["sites"]["musical-summaries"]["latest"] = [{"url": "https://musicalsummaries.com/songs/x/", "title": "A <b>new</b> song", "on": "2027-01-01"}, {"url": 'https://x.example/"><script>', "title": "bad", "on": "2027-01-02"}]; g.write_text(json.dumps(st))
+    g = Path(d) / "src/sites.json"; st = json.loads(g.read_text()); [x.pop("latest", 0) for x in st["sites"].values()]; st["sites"]["musical-summaries"]["latest"] = [{"url": "https://musicalsummaries.com/songs/x/", "title": "A <b>new</b> song", "on": "2027-01-01"}, {"url": 'https://x.example/"><script>', "title": "bad", "on": "2027-01-02"}]; g.write_text(json.dumps(st))
     subprocess.run([sys.executable, Path(d) / "scripts/build.py", "--preview", Path(d) / "out"], check=True, capture_output=True)
     shown, feed = (Path(d) / "out/connectome/index.html").read_text(), json.loads((Path(d) / "out/connectome/sites.json").read_text())
     assert "A &lt;b&gt;new&lt;/b&gt; song" in shown and "x.example" not in shown and sum(len(s.get("latest", [])) for s in feed["sites"]) == 1
