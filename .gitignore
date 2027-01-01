@@ -12,3 +12,4 @@ HEARTBEAT.md
 .env.*
 !.env.example
 __pycache__/
+seek.json

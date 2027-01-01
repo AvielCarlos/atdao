@@ -30,7 +30,8 @@ HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load wh
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
 GENES = json.loads((ROOT / "src/genes.json").read_text())   # which traits of the living figure are switched on, by page
 EAR = '''<button type="button" class="ear" data-sound="icon" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>''' if "senses" in GENES["everywhere"] else ""
-GROWN = "So that it can answer you more fully as you return, it keeps the number of days you have visited, your minutes of use and how many things you have done. In European time zones these last only until you close the tab. " if "grow" in GENES["everywhere"] else ""
+PHYSICS = json.loads((ROOT / "src/physics.json").read_text())["traits"]
+GROWN = "So that it can answer you more fully as you return, it keeps the number of days you have visited, your minutes of use and how many things you have done. The lines you draw are kept for your mandala. In European time zones these last only until you close the tab. " if "grow" in GENES["everywhere"] else ""
 FORGET = '<p><button type="button" class="btn" data-forget hidden>Forget me and start fresh</button></p><p role="status" data-forgot></p>' if "grow" in GENES["everywhere"] else ""
 SOUND = '<button type="button" data-sound hidden>Turn sound on</button>' if "senses" in GENES["everywhere"] else ""
 import topics
@@ -82,6 +83,13 @@ FAQ = {
  ("Are these authors part of Ascension Technologies?", "No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own."),
  ("Can I turn the motion off?", "Yes. Use Pause motion at the foot of any page, or the reduced motion setting on your device. A touch then adds its threads quietly, with no ripple and no vibration."),
  ("Does the site make sound?", "Yes, softly, from your first touch. Each level has its own note, and quiet echoes point toward what is hidden. The speaker button at the top of every page turns it off, and the site remembers. It starts silent if your device asks for reduced motion."),
+],
+"mandala": [
+ ("How do I make a mandala online?", "Pick a color, then draw inside the circle with a finger or a mouse. Your line is repeated around the center as you move. Add up to 24 lines, or press Grow one for me and it draws itself."),
+ ("Is it free?", "Yes. There is nothing to buy and no account to make. The picture you save is yours to use."),
+ ("How does giving it away work?", "The link itself holds the drawing and the wish, so nothing is uploaded and we never see it. Anyone with the link can open it, add their own light and pass it on."),
+ ("What is a mandala?", "The word is Sanskrit for circle. In Hindu and Buddhist practice a mandala is a sacred map used in meditation and ritual. This is a playful drawing tool inspired by that symmetry, not a ritual one."),
+ ("Where is my mandala kept?", "In your browser only, with the lines you draw on other pages of this site. In European time zones it lasts until you close the tab. You can clear it here or on the privacy page."),
 ],
 "chakras": [
  ("How many petals does each chakra have?", "Root 4, sacral 6, solar plexus 10, heart 12, throat 16, third eye 2 and crown 1,000. The first six add up to 50, one petal for each letter of the Sanskrit alphabet as the tradition counts it."),
@@ -156,10 +164,12 @@ def footer(depth):
     return f'''<footer data-cam="rest"><div class="wrap"><div class="cols">
 <div><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a><p style="color:var(--soft);max-width:22em;margin-top:8px">From intention into fulfilled, conscious, real-world action. Made in Victoria, British Columbia.</p></div>
 <div><h3>Projects</h3><ul>{proj}</ul></div>
-<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li><li><a href="{href(depth, "ideas/")}">Ideas we build on</a></li><li><a href="{href(depth, "top-websites/")}">Top websites by country</a></li></ul></div>
+<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li><li><a href="{href(depth, "mandala/")}">Make a mandala</a></li><li><a href="{href(depth, "ideas/")}">Ideas we build on</a></li><li><a href="{href(depth, "top-websites/")}">Top websites by country</a></li></ul></div>
 <div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{LINKS["linktree"]}">Linktree</a></li></ul></div>
 </div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><a href="{href(depth, "privacy/")}">Privacy</a>{SOUND}<button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
 
+HAND = [('Earth', 4), ('Water', 6), ('Fire', 10), ('Air', 12), ('Space', 16), ('Light', 2), ('Awareness', 20)]
+WISHES = ['May today be lighter than yesterday.', 'I saw something beautiful and thought of you.', 'Thank you. What you did mattered.', 'You don’t have to carry it alone.', 'I am proud of you.', 'Rest. The light will keep.', 'I’m sorry. I would like to begin again.', 'Go on. You are closer than you think.']
 def faq_html(key):
     return "".join(f'<details class="q"{" open" if i == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(FAQ[key]))
 
@@ -222,6 +232,8 @@ def page(key, body, dim=1):
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
     on = GENES["everywhere"] + GENES.get(key, [])
     genes = f' data-genes="{" ".join(on)}"' if on else ""
+    tuned = ",".join(f"{k}:{t['now']:g}" for k, t in PHYSICS.items() if t["now"] != 1)          # only what differs from how it was built
+    genes += f' data-physics="{tuned}"' if tuned else ""
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
     count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
@@ -377,6 +389,8 @@ page("home", f'''{voices}{SKY}{rail}
 <section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2><p class="lead">The center is everything, the center is everywhere.<br>The whole thing is Connectome.</p></div></section>
 <section class="list" data-cam="above" aria-label="Everything open to the public"><div class="wrap"><ul class="pane dir">{directory}</ul>
 <p class="pane mid">Connectome is our personal AI, and it is also our name for how all of this connects. This page looks in on every site four times a day and changes when they do. <a href="{href(0, "connectome/", "#sites")}">See how the sites connect</a></p></div></section>
+<section class="band below" id="yours" data-cam="above" data-side="0"><div class="wrap"><h2>Now make one of your own</h2><p class="lead">Every line you draw on this path is kept for you. See what it has become, breathe with it, and give it to someone who needs some light.</p>
+<div class="row"><a class="btn main" href="{href(0, "mandala/")}">Open your mandala</a></div></div></section>
 <section class="band below" id="promise" data-cam="floor" data-side="0"><div class="wrap"><h2>And beneath it all, a promise</h2><p class="lead">AI as steward of life, not master of it. The Stewardship is an open doctrine for AI that serves life.</p>
 <div class="row"><a class="btn main" href="https://stewardship.atdao.org/">Read the doctrine</a><a class="btn" href="{href(0, "connectome/")}">How Connectome works</a></div></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What you are looking at</h2>
@@ -487,6 +501,20 @@ page("ideas", f'''<section class="sub hero" data-cam="3" data-side=".45"><div cl
 <li><a href="https://stewardship.atdao.org/">The Stewardship</a> keeps people in charge of decisions that matter.</li></ul></div></section>
 <section class="band" id="ask" data-cam="6" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Questions</h2><p style="color:var(--soft)">A page that grows threads is a picture of these ideas, not proof of them. The originals say far more, and say it better.</p></div><div>{faq_html("ideas")}</div></div></section>
 <section class="band" id="sources" data-cam="above" data-side="0"><div class="wrap two pane"><h2>Sources</h2><ul class="src">{"".join(f'<li><a href="{u}">{e(n)}</a></li>' for n, u in IDEAS)}</ul></div></section>''')
+
+# ---------- mandala ----------
+EXTRA["mandala"] = ("mandala.css", ["mandala.js"])
+def do(n, t, more="", cls="btn"): return f'<button type="button" class="{cls}" data-do="{n}"{more}>{t}</button>'
+page("mandala", f'''<section class="sub hero slim" data-cam="above" data-side="0"><div class="wrap"><div class="copy">{crumb}<h1>Draw with light</h1>
+<p class="lead">Make a mandala with one finger. Keep it, breathe with it, or give it to someone.</p></div></div></section>
+<section id="mandala" data-cam="above" data-side="0" aria-label="Mandala maker"><div class="wrap"><div><div class="studio" data-own-drag><canvas role="img" aria-label="Your mandala. Draw here, or press Grow one for me."></canvas>
+<div class="hello" hidden><p data-hands></p>{do("open", "Open it", "", "btn main")}</div><div class="words" role="status" hidden><p></p></div></div><p data-say role="status"></p></div>
+<div class="pane"><div class="make"><h2 style="font-size:1.5rem">Pick a light</h2><div class="hues">{"".join(f'<button type="button" data-level="{i}" aria-pressed="{str(i == 3).lower()}" style="--c:{CH[i]["hue"]}">{n} <small>{k}</small></button>' for i, (n, k) in enumerate(HAND))}</div>
+<div class="tools">{do("give", "Give it to someone", "", "btn main")}{do("grow", "Grow one for me")}{do("breathe", "Breathe with it")}{do("unfold", "Watch it unfold")}{do("save", "Save as a picture")}{do("undo", "Undo")}{do("clear", "Clear")}</div>
+<div class="giving" hidden><h2 style="font-size:1.5rem">Send a wish with it</h2><div class="wishes">{"".join(f'<button type="button" data-wish aria-pressed="{str(i == 0).lower()}">{e(w)}</button>' for i, w in enumerate(WISHES))}</div>
+<div class="tools">{do("share", "Send it", " hidden", "btn main")}{do("copy", "Copy the link")}</div><input data-link readonly hidden aria-label="Link to your mandala"><p data-gave role="status" style="margin-top:12px"></p></div></div>
+<div class="after"><h2 style="font-size:1.5rem">It grows in every pair of hands</h2><p style="color:var(--soft);margin:10px 0 22px">Add a line of your own and give it to someone else, or keep it just as it is.</p><div class="tools">{do("add", "Add your light", "", "btn main")}{do("own", "Make a new one")}</div></div></div></div></section>
+<section class="band" id="ask" data-cam="3" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Questions</h2><p style="color:var(--soft)">The numbers beside each light are how many times your line is repeated. The first six follow the petals of the seven chakra lotuses. <a href="{href(1, "chakras/")}">See them up close</a></p></div><div>{faq_html("mandala")}</div></div></section>''', .3)
 
 # ---------- privacy ----------
 counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">

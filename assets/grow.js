@@ -14,8 +14,8 @@ window.growth = () => 1 - Math.exp(-(.2 * (me.days - 1) + .03 * me.mins + .01 * 
 let used = 0, moved = performance.now(); const awake = () => moved = performance.now(); for (const e of ['pointermove', 'pointerdown', 'scroll', 'keydown']) addEventListener(e, awake, { passive: true });
 setInterval(() => { if (document.hidden || performance.now() - moved > 30000) return; used += 5; if (used % 15 === 0) { me.mins = +(me.mins + .25).toFixed(2); keep(); } }, 5000);
 const act = (n = 1) => { me.acts += n; keep(); };                             // depth: what someone does, not how long they stare
-window.growth.act = act;
+window.growth.act = act; window.growth.store = box;
 let last = 0; addEventListener('click', () => { const t = performance.now(); if (t - last > 1500) { last = t; act(); } }, { passive: true });
 addEventListener('toggle', e => { if (e.target.open) act(2); }, true); addEventListener('atdao:spark', () => act(8));
-document.querySelectorAll('[data-forget]').forEach(b => { b.hidden = false; b.addEventListener('click', () => { me = { days: 1, last: day, mins: 0, acts: 0 }; try { box.removeItem(KEY); sessionStorage.removeItem('web'); sessionStorage.removeItem('need'); for (const k of ['atdao.balance', 'atdao.stars']) box.removeItem(k); } catch {} document.querySelector('[data-forgot]').textContent = 'Done. The site has forgotten you, and starts fresh.'; }); });
+document.querySelectorAll('[data-forget]').forEach(b => { b.hidden = false; b.addEventListener('click', () => { me = { days: 1, last: day, mins: 0, acts: 0 }; try { box.removeItem(KEY); sessionStorage.removeItem('web'); sessionStorage.removeItem('need'); for (const k of ['atdao.balance', 'atdao.stars', 'mandala']) box.removeItem(k); } catch {} document.querySelector('[data-forgot]').textContent = 'Done. The site has forgotten you, and starts fresh.'; }); });
 })();
