@@ -20,4 +20,4 @@ jobs:
       - name: Everything is in its place on every page, at nine screen sizes, and works with a finger
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --silent playwright@1.63.0 && npx playwright install --with-deps chromium >/dev/null
-          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node tests/test_layout.js && NODE_PATH=/tmp/pw/node_modules node tests/test_open.js && NODE_PATH=/tmp/pw/node_modules node tests/test_away.js && NODE_PATH=/tmp/pw/node_modules node tests/test_touch.js && NODE_PATH=/tmp/pw/node_modules node tests/test_door.js
+          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node tests/test_layout.js && NODE_PATH=/tmp/pw/node_modules node tests/test_open.js && NODE_PATH=/tmp/pw/node_modules node tests/test_away.js && NODE_PATH=/tmp/pw/node_modules node tests/test_menu.js && NODE_PATH=/tmp/pw/node_modules node tests/test_touch.js && NODE_PATH=/tmp/pw/node_modules node tests/test_door.js
