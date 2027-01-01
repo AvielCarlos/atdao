@@ -22,7 +22,7 @@ Our own sign-up forms and the service that keeps what people write. No outside f
 
 ## Setting it up (each step needs the owner’s yes)
 1. In the Cloudflare account, create a D1 database named `atdao-forms` and run `schema.sql` in its console, one statement at a time.
-2. Put its id in `wrangler.jsonc`. Make one file with `npx wrangler deploy --dry-run --outdir out`, and paste `out/worker.js` into a new Worker named `atdao-forms`, or run `npx wrangler deploy`.
+2. Put its id in `wrangler.jsonc`. Paste `bundle.js` into a new Worker named `atdao-forms`, or run `npx wrangler deploy`. After a change, make the bundle again: `npx esbuild worker.js --bundle --format=esm --charset=utf8 --minify-whitespace`.
 3. Bind the database as `DB`, turn request logs off and add the daily trigger from `wrangler.jsonc`. There is no secret to set.
 4. Open `/leave` on its address: it should answer “You are not on this list”.
 5. Publish the four sites, then send one real sign-up from each and delete it.
