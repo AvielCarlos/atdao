@@ -11,4 +11,10 @@ assert all(home.count(f'<section class="center{s}" id="{i}"') for i, s in zip(id
 assert not re.search(r"fetch\(|sendBeacon|XMLHttpRequest|WebSocket", js), "the story promises to send nothing"
 assert "There is no prize" in js
 if on: assert "sparks" in (ROOT / "privacy/index.html").read_text(), "say on the privacy page what the story keeps"
+old = json.loads((ROOT / "src/voices.json").read_text())
+assert list(old["chapters"]) == ids
+firsts = [c["voices"][0]["from"] for c in old["chapters"].values()]
+for c in old["chapters"].values(): assert sorted(v["from"] for v in c["voices"]) == ["Buddhist", "Christian", "Muslim"] and c["differ"] and all(v["where"] and v["url"].startswith("https://") for v in c["voices"]), "three voices, each with its source"
+assert max(map(firsts.count, firsts)) <= 3, "the traditions take turns to speak first"
+assert not on or 'id="voices"' in home, "rebuild the site"
 print("ok: story,", len(ids), "chapters")

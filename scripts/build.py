@@ -331,7 +331,9 @@ directory = "".join(f'<li style="--c:{h}"{"" if i in inpath else " id=" + i}><a 
 on = {v["at"]: v["name"] for v in LV}
 forms = "".join(f'<tr style="--c:{c["hue"]}"><td class="dot">{c["name"]} <span style="color:var(--soft)">({c["sanskrit"]})</span></td><td>{c["petals"]:,}</td><td>{e(c["solid"])}</td><td>{e(on.get(i, "Still forming"))}</td></tr>' for i, c in reversed(list(enumerate(CH))))
 
-page("home", f'''{rail}
+VOICES = {k: v for k, v in json.loads((ROOT / "src/voices.json").read_text()).items() if k != "note"}      # older voices beside the story's chapters
+voices = f'<script type="application/json" id="voices">{json.dumps(VOICES, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>\n' if "story" in GENES.get("home", []) else ""
+page("home", f'''{voices}{rail}
 {stops}<section class="hero path" id="path" data-cam="path"><div class="wrap"><div class="copy"><p class="crumb">Ascension Technologies</p>
 <h1>A path that leads to living</h1>
 <p class="lead">Find what brings you alive, make something of it, be useful to someone, then go and enjoy the day. Each level leads to the next. Start at whichever one fits you now.</p>

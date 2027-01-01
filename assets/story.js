@@ -96,7 +96,7 @@ const next = () => TALE.find(t => !found.has(t.id) && t.id !== 'aventi') || (fou
 const close = t => { show(hue(t), t.id === 'aventi' ? 'All seven sparks are lit' : `Spark ${found.size} of 7`, t.title); tell(t.after); const n = next();
   if (t.id === 'ivive') { const q = $('button', 'quiet', 'Look behind the page'); q.onclick = () => { box.close(); root.classList.add('through'); setTimeout(() => root.classList.remove('through'), 6000); }; inner.append(q); }
   if (n) { inner.append($('p', 'do', n.clue)); row(['Keep climbing', () => box.close(), 1], ['Take me there', () => go(n)]); }
-  else { const r = row(['Read it from the start', read]), a = $('a', 'btn main', 'Find something to go to'); a.href = 'https://aventi.app/'; r.prepend(a); } };
+  else { const r = row(['Read it from the start', read]), a = $('a', 'btn main', 'Find something to go to'); a.href = 'https://aventi.app/'; r.prepend(a); } older(t, () => close(t)); };
 const chapter = t => { if (found.has(t.id)) return close(t);
   show(hue(t), t.el.querySelector('h2').textContent, t.title); tell(t.tell);
   if (t.id === 'aventi' && found.size < 6) { const n = next(), left = 6 - found.size; inner.append($('p', 'do', `The gate is shut. ${left} more spark${left > 1 ? 's' : ''} will open it.`)); tell(n.clue); return row(['Take me there', () => go(n), 1], ['Later', () => box.close()]); }
@@ -107,9 +107,20 @@ const book = () => { show('#d9b8ff', `${found.size} of 7 sparks found`, 'The lig
     b.setAttribute('aria-label', `${b.textContent}: ${t.el.querySelector('h2').textContent}`); b.onclick = () => found.has(t.id) ? retell(t) : go(t); li.append($('b', '', found.has(t.id) ? t.title : t.el.querySelector('h2').textContent), $('p', '', found.has(t.id) ? 'Found.' : t.clue), b); ol.append(li); }); inner.append(ol);
   const k = $('label', 'keep'), c = $('input'); c.type = 'checkbox'; c.checked = keep; c.onchange = () => { keep = c.checked; save(); }; k.append(c, 'Remember my sparks on this device'); inner.append(k);
   inner.append($('p', 'note', 'It’s only a story. There is no prize, and nothing you do in it is sent anywhere.'));
-  const q = $('button', 'quiet', 'Just read the whole story'); q.onclick = read; inner.append(q); };
-const retell = t => { show(hue(t), t.el.querySelector('h2').textContent, t.title); tell(t.tell); tell(t.after); row(['Back to the story', book, 1]); };
+  const q = $('button', 'quiet', 'Just read the whole story'); q.onclick = read; inner.append(q);
+  if (old) { const o = $('button', 'quiet', 'Older voices: three traditions'); o.onclick = library; o.style.display = 'block'; inner.append(o); } };
+const retell = t => { show(hue(t), t.el.querySelector('h2').textContent, t.title); tell(t.tell); tell(t.after); row(['Back to the story', book, 1]); older(t, () => retell(t)); };
 const read = () => { show('#d9b8ff', 'The whole story', 'The light that learned to ask'); TALE.forEach(t => { const h = $('h3', '', t.title); h.style.cssText = `margin-top:28px;color:${hue(t)}`; inner.append(h); tell(t.tell); tell(t.after); }); row(['Close', () => box.close(), 1]); };
+
+/* ---------- older voices: an optional reading beside each chapter, never part of the hunt ---------- */
+let old = null; try { old = JSON.parse(document.getElementById('voices').textContent); } catch {}
+const voices = (t, back) => { const v = old.chapters[t.id]; show(hue(t), `Older voices · ${t.title}`, 'What three traditions say');
+  v.voices.forEach(x => { const d = $('div', 'voice'), a = $('a', '', x.where); a.href = x.url; d.append($('h3', '', x.from), $('p', '', x.text), a); inner.append(d); });
+  inner.append($('p', 'do', 'Where they differ')); tell(v.differ); inner.append($('p', 'note', `${old.use} ${old.credit}`)); row(['Back', back, 1]); };
+const older = (t, back) => { if (!old?.chapters[t.id]) return; const q = $('button', 'quiet', 'Older voices on this'); q.onclick = () => voices(t, back); inner.append(q); };
+const library = () => { show('#d9b8ff', 'Buddhist, Christian and Muslim', 'Older voices'); tell('People have asked these questions for a very long time. For each chapter, here is one passage from each of three traditions, and where they differ.');
+  const ol = $('ol'); TALE.forEach(t => { const li = $('li'), b = $('button', '', 'Read'); li.style.setProperty('--c', hue(t)); b.setAttribute('aria-label', `Read: ${t.title}`); b.onclick = () => voices(t, library); li.append($('b', '', t.title), b); ol.append(li); });
+  inner.append(ol, $('p', 'note', old.use)); row(['Back to the story', book, 1]); };
 
 /* ---------- on the page ---------- */
 const dots = () => { const s = $('span', 'seven'); s.setAttribute('aria-hidden', 'true'); TALE.forEach(t => { const i = $('i'); i.dataset.of = t.id; i.style.setProperty('--c', hue(t)); s.append(i); }); return s; };
