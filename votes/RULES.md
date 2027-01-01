@@ -18,7 +18,7 @@ How many votes come in is not a score. A version that makes voting more tempting
 
 ## When they are looked at
 After every question closes, and once a month while any question is open:
-1. Read what happened: votes a day, how the share moved, what was cut as a surge, the reasons people gave, how many were turned away by a limit, and any challenge to a truth rating.
+1. Read what happened: votes a day (and whether any question nears 1,000 votes, see Limits in `README.md`), how the share moved, what was cut as a surge, the reasons people gave, how many were turned away by a limit, and any challenge to a truth rating.
 2. Put the real traffic into the pretend worlds in `tests/sim_center.mjs`, so the next version is tried against the site as it is.
 3. If something would do better, add it as the next version with its reason in a comment, run the tests, and show Aviel the change in plain words with the before and after numbers. Nothing goes live without his yes.
 4. Write the version, the date and the reason below.
