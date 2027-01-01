@@ -18,3 +18,11 @@ document.querySelector('main').addEventListener('toggle', e => { const d = e.tar
 const menu = document.querySelector('.menu');
 menu?.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
 })();
+/* away: a mouse that has been here and leaves lets the page rest a little darker. Never for touch, never while someone uses the keyboard, and never before the mouse was seen (FAMILY.md, "Away") */
+(() => {
+const body = document.body, page = document.documentElement; let keys = false, seen = false, wait = 0;
+const back = () => { clearTimeout(wait); body.classList.remove('away'); };
+page.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse' || !seen || keys) return; clearTimeout(wait); wait = setTimeout(() => body.classList.add('away'), 350); });
+for (const n of ['pointerenter', 'pointermove']) page.addEventListener(n, e => { if (e.pointerType === 'mouse') { seen = true; keys = false; } back(); }, { passive: true });
+addEventListener('pointerdown', back, { passive: true }); addEventListener('keydown', () => { keys = true; back(); });
+})();
