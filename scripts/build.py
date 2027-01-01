@@ -207,7 +207,7 @@ def ld(key):
 BODY = """
 <p style="color:var(--soft)">Around the lotuses, one body of light changes as you climb: a cell, a cell dividing, a helix, a mind, a world, a tree, a galaxy. Scroll back up and it all runs backwards. Touch the page anywhere: a ripple crosses it, fades, and leaves new threads behind. <a href="%s">See the ideas behind it</a></p>""" % ("ideas/" + "index.html" * PREVIEW) if "mind" in GENES.get("home", []) else ""
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
-EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js", "portal.js"] + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
+EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css" + " route.css" * ("route" in GENES.get("home", [])), ["route.js"] * ("route" in GENES.get("home", [])) + ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js", "portal.js"] + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
 def page(key, body, dim=1):
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
@@ -218,7 +218,7 @@ def page(key, body, dim=1):
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
     count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
-    css = f'\n<link rel="stylesheet" href="{up}assets/{css}">' if css else ""
+    css = "".join(f'\n<link rel="stylesheet" href="{up}assets/{x}">' for x in css.split())
     if key in TP: css += "\n<script>try{if(sessionStorage.getItem('bloom'))document.documentElement.classList.add('bloom-in')}catch{}</script>"
     count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in ["grow.js"] * ("grow" in GENES["everywhere"]) + ["ripple.js"] * ("ripple" in GENES["everywhere"]) + ["senses.js"] * ("senses" in GENES["everywhere"]) + ["draw.js"] * ("draw" in GENES["everywhere"]) + js) + count
     doc = f'''<!DOCTYPE html>
@@ -328,6 +328,19 @@ def status(id):
     if s.get("offline"): return '<small class="off">' + ("Paused right now: its server is offline, so signing in may not work." if id in HEALTH else "Offline right now.") + "</small>"
     return f'<small>On the site now: <q>{e(s["title"])}</q></small>' if s.get("title") else ""
 
+ROUTE = json.loads((ROOT / "src/route.json").read_text())
+def ease(r): return {**r["access"], **({"doIt": False, "works": False} if r.get("watch") in {k for k, s in SEEN.items() if s.get("offline")} else {})}
+def route():
+    """"What do you need today?": plain links to the levels, easiest to step into first. assets/route.js puts a visitor's own answer first."""
+    if "route" not in GENES.get("home", []): return ""
+    L = {v["id"]: v for v in LV}; R = {k: (sum((2 if c == "doIt" else 1) * ok for c, ok in ease(r).items()) / 6, r.get("paused", r["open"]) if ease(r) != r["access"] else r["open"]) for k, r in ROUTE["levels"].items() if k in L}; hue = {k: CH[L[k]["at"]]["hue"] for k in R}
+    way = sorted(R, key=lambda k: (-R[k][0], not ease(ROUTE["levels"][k])["works"], L[k]["at"]))
+    picks = "".join(f'<a href="#{k}" data-id="{k}" style="--c:{hue[k]}">{e(say)}</a>' for k, say in ROUTE["needs"].items() if k in R)
+    steps = "".join(f'<li data-id="{k}"{"" if R[k][0] else ' class="shut"'}><a href="#{k}" style="--n:{hue[k]}">{e(L[k]["name"])}</a></li>' for k in way)
+    why = "".join(f'<tr><th scope="row">{e(L[k]["name"])}</th><td>{R[k][0]:.0%}</td><td style="white-space:normal;color:var(--soft)">{e(R[k][1])}</td></tr>' for k in way)
+    return f'''<div class="route"><h2 id="need">What do you need today?</h2><div class="picks" role="group" aria-labelledby="need">{picks}</div><p class="says" role="status">Or start with what is easiest to step into today:</p><ol>{steps}</ol>
+<details><summary>Why this order?</summary><p>Your own answer comes first. The rest follow by how easily you can step in today: whether you can do something there, whether it is working, and whether it is free, open everywhere and needs no account.</p><table><thead><tr><th scope="col">Level</th><th scope="col">Ease</th><th scope="col">Today</th></tr></thead><tbody>{why}</tbody></table></details></div>'''
+
 rail = '<nav class="rail" aria-label="Jump to a level">' + "".join(f'<a href="#{v["id"]}" style="--c:{CH[v["at"]]["hue"]}"><span>{e(v["name"])}</span></a>' for v in LV) + "</nav>"
 stops = '<nav class="stops" aria-label="Levels of the path">' + "".join(f'<a href="#{v["id"]}" data-at="{v["at"]}" style="--c:{CH[v["at"]]["hue"]}"><b>{e(v["name"])}</b><span>{e(v["gloss"])}</span></a>' for v in reversed(LV)) + "</nav>"
 open_now = [(p["id"], p["name"], p["kind"], p["url"], p["hue"], p["label"]) for p in P] + [("vitality", "Vitality", "The philosophy these projects grew from", VITALITY, CH[1]["hue"], "vitality.atdao.org")]
@@ -342,7 +355,7 @@ page("home", f'''{voices}{rail}
 {stops}<section class="hero path" id="path" data-cam="path"><div class="wrap"><div class="copy"><p class="crumb">Ascension Technologies</p>
 <h1>A path that leads to living</h1>
 <p class="lead">Find what brings you alive, make something of it, be useful to someone, then go and enjoy the day. Each level leads to the next. Start at whichever one fits you now.</p>
-<div class="row"><a class="btn main" href="#{LV[0]["id"]}">Start at {e(LV[0]["name"])}</a><a class="btn" href="#{LV[-1]["id"]}">Go straight to {e(LV[-1]["name"])}</a></div></div></div></section><div class="map" data-cam="path"></div>
+{route() or f'''<div class="row"><a class="btn main" href="#{LV[0]["id"]}">Start at {e(LV[0]["name"])}</a><a class="btn" href="#{LV[-1]["id"]}">Go straight to {e(LV[-1]["name"])}</a></div>'''}</div></div></section><div class="map" data-cam="path"></div>
 <script>if(matchMedia("(max-width:900px),(max-aspect-ratio:95/100)").matches)document.getElementById("path").dataset.cam="hero"</script>
 {"".join(level(k, v) for k, v in enumerate(LV))}
 <section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2><p class="lead">The center is everything, the center is everywhere.<br>The whole thing is Connectome.</p></div></section>
@@ -469,7 +482,7 @@ counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div
 page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>We count visits, never people</h1>
 <p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
 {counted}
-<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{GROWN}None of this is sent to us. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"It keeps your answer to “What do you need today?” until you close the tab. " if "route" in GENES.get("home", []) else ""}{GROWN}None of this is sent to us. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):
