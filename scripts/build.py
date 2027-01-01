@@ -208,7 +208,7 @@ def ld(key):
 BODY = """
 <p style="color:var(--soft)">Around the lotuses, one body of light changes as you climb: a cell, a cell dividing, a helix, a mind, a world, a tree, a galaxy. Scroll back up and it all runs backwards. Touch the page anywhere: a ripple crosses it, fades, and leaves new threads behind. <a href="%s">See the ideas behind it</a></p>""" % ("ideas/" + "index.html" * PREVIEW) if "mind" in GENES.get("home", []) else ""
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
-EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js", "portal.js"] + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
+EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js"] + (["inner.js", "merkaba.js", "stars.js"] if "stars" in GENES.get("home", []) else ["portal.js"]) + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
 # The third measure, next to time and returns. assets/count.js shows it, once in a visit. It earns nothing, and it can be ignored.
 HELPED = '''<section class="band" data-helped data-cam="all" data-side="0" hidden><div class="wrap pane"><h2>Did this help you, or help you help someone?</h2><div class="row"><button type="button" class="btn" value="yes">Yes</button><button type="button" class="btn" value="no">Not really</button></div><p class="note" role="status">Answer only if you like. We count the answers, never who gave them.</p></div></section>
@@ -225,7 +225,7 @@ def page(key, body, dim=1):
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
     count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
-    css = f'\n<link rel="stylesheet" href="{up}assets/{css}">' if css else ""
+    css = "".join(f'\n<link rel="stylesheet" href="{up}assets/{x}">' for x in [css] * bool(css) + ["merkaba.css", "inner.css", "stars.css"] * (key == "home" and "stars" in on))
     if key in TP: css += "\n<script>try{if(sessionStorage.getItem('bloom'))document.documentElement.classList.add('bloom-in')}catch{}</script>"
     count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in ["grow.js"] * ("grow" in GENES["everywhere"]) + ["ripple.js"] * ("ripple" in GENES["everywhere"]) + ["senses.js"] * ("senses" in GENES["everywhere"]) + ["draw.js"] * ("draw" in GENES["everywhere"]) + js) + count
     doc = f'''<!DOCTYPE html>
@@ -322,13 +322,22 @@ def orbs(v):
     return f'''<div class="orbs" data-at="{v["at"]}"><p><a href="{link}">See the top 10 websites for {e(t["topic"])}</a></p>''' + "".join(f'''<a href="{link}" data-k="{k}" data-img="{f"assets/logos/{i}.webp" if TOP["sites"][i][3] else ""}" data-letter="{name(i)[0].upper()}" data-light="{TOP["sites"][i][4]}" aria-label="{name(i)}, number {k + 1} for {e(t["topic"])}. Opens the top 10.">{tlogo(i, 0)}<b>{name(i)}</b></a>''' for k, (i, *_) in enumerate(three)) + "</div>"
 LEAD = {t["at"]: k for k, t in TP.items()}
 
+STARS = json.loads((ROOT / "src/stars.json").read_text())
+def star(v):
+    """The star tetrahedron round a level: six words as plain buttons, which assets/merkaba.js lifts onto its points, and the way to its inner shape."""
+    d = STARS["levels"][v["id"]]; t = TP.get(LEAD.get(v["at"]))
+    side = lambda s: "".join(f'<button type="button" class="pt" data-own-drag data-s="{s}" data-k="{k}" aria-haspopup="dialog"><b>{e(w)}</b><small>{e(sites[0][0])}</small></button>' for k, (w, _, sites) in enumerate(d[s]))
+    top = f'<p><a href="{href(0, t["path"])}">See the top 10 websites for {e(t["topic"])}</a></p>' if t else ""
+    return f'''<div class="merk" data-at="{v["at"]}" data-id="{v["id"]}"><p class="core"><b>{e(d["c"][0])}</b> {e(d["c"][1])}</p><div class="two"><div class="w"><h3><i></i>As the world knows it</h3>{side("w")}</div><div class="t"><h3><i></i>{e(d["c"][0])}</h3>{side("t")}</div></div><p class="inside"><button type="button">Solve its six points to wake the inner shape</button></p>{f'<p class="names">{e(STARS["names"])}</p>' if v["id"] == "connectome" else ""}{top}<button type="button" class="heart" data-own-drag tabindex="-1" aria-hidden="true"></button></div>'''
+SKY = '<script type="application/json" id="merk-data">' + json.dumps(STARS["levels"], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n" if "stars" in GENES.get("home", []) else ""
+
 def level(k, v):
     c, up = CH[v["at"]], LV[k + 1] if k + 1 < len(LV) else None
     nxt = f'<div class="up"><p>{e(v["next"][up["id"]])}</p><a href="#{up["id"]}" style="--n:{CH[up["at"]]["hue"]}">Next level up: {e(up["name"])}</a></div>' if up else ""
     return f'''<section class="center{" right" if v["at"] % 2 else ""}" id="{v["id"]}" data-cam="{v["at"]}" style="--c:{c["hue"]}" aria-labelledby="h-{v["id"]}"><div class="wrap"><div class="copy">
 <p class="seat">{c["name"]} · {e(v["gloss"])}</p><h2 id="h-{v["id"]}">{e(v["name"])}</h2>
 <p class="what">{e(v["text"])}</p><p class="why">{e(v["more"])}</p>
-{f'<p class="plan">{e(v["plan"])}</p>' if "plan" in v else ""}<div class="pane places"><ul>{"".join(map(place, v["places"]))}</ul></div>{orbs(v)}{nxt}</div></div></section>'''
+{f'<p class="plan">{e(v["plan"])}</p>' if "plan" in v else ""}<div class="pane places"><ul>{"".join(map(place, v["places"]))}</ul></div>{star(v) if SKY else orbs(v)}{nxt}</div></div></section>'''
 
 def status(id):
     s = SEEN.get(id, {})
@@ -345,7 +354,7 @@ forms = "".join(f'<tr style="--c:{c["hue"]}"><td class="dot">{c["name"]} <span s
 
 VOICES = {k: v for k, v in json.loads((ROOT / "src/voices.json").read_text()).items() if k != "note"}      # older voices beside the story's chapters
 voices = f'<script type="application/json" id="voices">{json.dumps(VOICES, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>\n' if "story" in GENES.get("home", []) else ""
-page("home", f'''{voices}{rail}
+page("home", f'''{voices}{SKY}{rail}
 {stops}<section class="hero path" id="path" data-cam="path"><div class="wrap"><div class="copy"><p class="crumb">Ascension Technologies</p>
 <h1>A path that leads to living</h1>
 <p class="lead">Find what brings you alive, make something of it, be useful to someone, then go and enjoy the day. Each level leads to the next. Start at whichever one fits you now.</p>
@@ -481,7 +490,7 @@ counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div
 page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>We count visits, never people</h1>
 <p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
 {counted}
-<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{GROWN}{NOT_SENT}. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"If you solve a point on a star or light a hidden star on the home page, it remembers which, until you begin again or press the button below. In European time zones that lasts only until you close the tab. " if SKY else ""}{GROWN}{NOT_SENT}. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):
