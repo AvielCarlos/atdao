@@ -5,7 +5,7 @@
 (() => {
 if (!(document.body.dataset.genes || '').split(' ').includes('draw')) return;
 const PETALS = [4, 6, 10, 12, 16, 2, 20], HUES = ['#ff6a6a', '#ff9a4d', '#ffd257', '#54e39a', '#58b4ff', '#8b8dff', '#d79bff'], LONG = 220;
-const OWN = 'input,textarea,select,dialog,[role=dialog],[contenteditable],[data-own-drag],.stage', calm = matchMedia('(prefers-reduced-motion: reduce)'), still = () => window.field?.still ? window.field.still() : calm.matches;
+const OWN = 'input,textarea,select,dialog,[role=dialog],[contenteditable],[data-own-drag]:not(.pt,.heart),.stage', calm = matchMedia('(prefers-reduced-motion: reduce)'), still = () => window.field?.still ? window.field.still() : calm.matches;
 let cv = null, g = null, dpr = 1, raf = 0, down = null, line = null;
 function sheet() {
   if (!cv) { cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:60;pointer-events:none;mix-blend-mode:screen'; g = cv.getContext('2d'); }
@@ -51,14 +51,14 @@ function gather({ pts, at, len }) {
   if (++told === 2 && !seen && to) { try { sessionStorage.setItem('kept', '1'); } catch {} const a = document.createElement('a'); a.className = 'kept'; a.href = to.href; a.textContent = 'Your lines are kept in your mandala'; document.body.append(a); setTimeout(() => a.remove(), 7000); } }
 const lit = {}; window.light = l => { const now = performance.now(); if (!(l >= 0 && l < 7) || now - (lit[l] ?? -1e9) < 3000) return; lit[l] = now; const p = [], w = Math.PI / PETALS[l], r = 38 + l * 12; for (let i = 0; i < 17; i++) { const t = i / 16, a = (t * 2 - 1) * w - Math.PI / 2, d = r + 14 * Math.sin(t * Math.PI); p.push(d * Math.cos(a), d * Math.sin(a)); } save(l, p); };
 addEventListener('atdao:spark', e => { const l = HUES.indexOf(String(e.detail?.hue).toLowerCase()); window.light(l < 0 ? window.senses?.level?.() ?? 3 : l); });
-const stop = gone => { if (down?.on && line) { line.end = performance.now(); line.gone = gone; if (!gone) gather(line); } down = null; };
+const stop = gone => { if (down?.on && line) { line.end = performance.now(); line.gone = gone; if (!gone) gather(line); } if (down?.on) window.field?.drop?.(gone); down = null; };
 const onText = e => { const r = document.caretRangeFromPoint?.(e.clientX, e.clientY) || (p => p && { startContainer: p.offsetNode })(document.caretPositionFromPoint?.(e.clientX, e.clientY)); if (r?.startContainer?.nodeType !== 3) return false;
   const a = document.createRange(); a.selectNodeContents(r.startContainer); return [...a.getClientRects()].some(b => e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top - 4 && e.clientY <= b.bottom + 4); };
 addEventListener('pointerdown', e => { if (!e.isPrimary || e.button || e.target.closest?.(OWN)) return; down = { x: e.clientX, y: e.clientY, on: false, text: e.pointerType !== 'mouse' || onText(e) }; }, { passive: true });
 addEventListener('pointermove', e => {
   if (!down || !e.isPrimary) return; if (!e.buttons) return stop(false);
-  if (!down.on) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 14) return; down.on = true; begin(); add(down.x, down.y); }
-  for (const p of e.getCoalescedEvents?.() || [e]) add(p.clientX, p.clientY);
+  if (!down.on) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 14) return; down.on = true; begin(); add(down.x, down.y); window.field?.grip?.(down.x, down.y); }
+  for (const p of e.getCoalescedEvents?.() || [e]) { add(p.clientX, p.clientY); window.field?.rub?.(p.clientX, p.clientY); }      // the same movement turns the chakra (assets/merkaba.js)
 }, { passive: true });
 addEventListener('pointerup', () => stop(false), { passive: true }); addEventListener('pointercancel', () => stop(true), { passive: true }); addEventListener('blur', () => stop(true));
 document.addEventListener('selectstart', e => { if (down && !down.text) e.preventDefault(); });      // a drag from an empty place draws; a drag from words still selects them

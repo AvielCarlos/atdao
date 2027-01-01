@@ -73,12 +73,21 @@ field.swell = Array(7).fill(0); field.hush = Array(7).fill(0);
 for (const v of levels) { v.heart = v.m.querySelector('.heart'); const on = () => { v.in = true; wake(900); }, off = () => { v.in = false; wake(900); }; for (const n of ['pointerenter', 'pointerdown', 'focus']) v.heart.addEventListener(n, on); for (const n of ['pointerleave', 'pointercancel', 'blur']) v.heart.addEventListener(n, off); }
 const dress = (v, all) => { for (const p of v.pts) if (!p.asked && (all || p.s === 'w')) { p.asked = true; const x = v.d[p.s][p.k][2][0]; K.dress({ img: x[3], letter: x[0][0].toUpperCase(), light: x[4] === 1 }, 256).then(c => { p.coin = c; field.kick(); }); } };
 
-/* drag a star and it spins, slows, and settles with a word at the front. Words and links still take a plain press */
+/* one touch, two answers: the swipe that draws a line round the heart (assets/draw.js) also turns the chakra, star and flower together. draw.js owns the touch and hands each step on here, so whatever draws also spins, and nothing competes for the finger.
+   Every bit of the movement adds speed in the direction the swipe set off in, like a mallet round a bowl, so circling works as well as a straight line, and the longer it goes on the more each bit adds. Several swipes add up, a swipe the other way slows it and turns it back, and a finger held still quiets it.
+   It turns the chakra it passes over, or the nearest one when it passes none. Its top speed (assets/bowls.js) keeps the petals from blurring backward and the bowl from turning harsh. Up and down still scrolls, because then nothing is drawn. Words and links still take a plain press */
+const reach = (v, x, y) => { const p = v.pos; if (!p || p[1] < -p[2] || p[1] > innerHeight + p[2]) return 1e9; return Math.hypot(Math.max(0, Math.abs(x - p[0]) - p[2] * 1.3), Math.max(0, Math.abs(y - p[1]) - p[3]) * 1.6) + Math.abs(y - p[1]) * .01; };
+const under = (x, y) => levels.find(v => v.spot) || levels.map(v => [reach(v, x, y), v]).sort((a, b) => a[0] - b[0]).find(q => q[0] < 1e9)?.[1];
 let held = null, moved = 0; const third = TAU / 3;
-addEventListener('pointerdown', e => { if (e.button || document.querySelector('dialog[open]')) return; const v = levels.find(v => v.spot && Math.hypot(e.clientX - v.spot[0], e.clientY - v.spot[1]) < v.spot[2]); moved = 0; if (!v || !e.target.closest('.pt,.heart')) return; held = { v, x: e.clientX, id: e.pointerId }; v.fling = 0; });
-addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const d = e.clientX - held.x; held.x = e.clientX; moved += Math.abs(d); if (moved < 7) return; root.classList.add('spinning'); const a = d / held.v.spot[2] * 1.15; held.v.turn = (held.v.turn || 0) + a; held.v.fling = a * 30; wake(1500); });
-const drop = () => { held = null; root.classList.remove('spinning'); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-addEventListener('click', e => { if (moved >= 7 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); } moved = 0; }, true);
+field.grip = (x, y) => { held = { x, y, x0: x, y0: y, way: 0, far: 0, v: null, still: performance.now() }; moved = 0; };
+field.rub = (x, y) => {
+  const g = held; if (!g) return; const step = Math.hypot(x - g.x, y - g.y); if (!step) return; g.x = x; g.y = y; moved += step; if (!g.way) { if (Math.abs(x - g.x0) < 4 || Math.abs(x - g.x0) < Math.abs(y - g.y0)) return; g.way = Math.sign(x - g.x0); }
+  const v = under(x, y); if (!v || !window.Bowls) return; if (v !== g.v) { g.v = v; root.classList.add('spinning'); }
+  const size = Math.max(90, Math.min(260, v.pos[2])); g.far += step; g.still = performance.now(); field.spin[v.at] = Bowls.push(field.spin[v.at], g.way * step / size, g.far / size, field.feel); field.spun = { level: v.at, speed: field.spin[v.at], far: g.far }; wake(1500); };
+/* an app that shows the page inside itself can take a sideways swipe away after a few steps: the chakra then gets a good flick instead of nearly nothing */
+field.drop = gone => { const g = held; if (gone && g?.v && g.way && Math.abs(g.x - g.x0) > Math.abs(g.y - g.y0) * 1.5 && Math.abs(field.spin[g.v.at]) < 4) { field.spin[g.v.at] = g.way * 4; field.spun = { level: g.v.at, speed: g.way * 4, far: g.far }; wake(1500); } held = null; root.classList.remove('spinning'); };
+addEventListener('pointerdown', () => moved = 0, true);
+addEventListener('click', e => { if (moved >= 9 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); } moved = 0; }, true);
 
 /* at rest a star is quiet: its words stay hidden until someone points at it, taps it or reaches it by keyboard. A touch screen has nothing to point with, so there the words come by themselves once a level has settled, and one tap opens a word */
 const FINGER = matchMedia('(hover:none)'), settled = v => FINGER.matches && v.came > 1.1;
@@ -115,7 +124,8 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
     const chain = Math.max(show, .12 * (1 - far));
     /* as you arrive the axis leans toward you, so the six words stand in two clear rows; from afar the seven stand in one straight line */
     const up = [0, 1, 2].map(i => (i === 1 ? 1 - here : 0) + here * (c.u[i] * .982 - c.f[i] * .25)), l = Math.hypot(...up), Y = up.map(n => n / l);
-    if (v.turn) { if (held?.v !== v) { v.fling = (v.fling || 0) * Math.exp(-dt * 1.7); v.turn += v.fling * dt; if (Math.abs(v.fling) < 1.2) v.turn += (Math.round(v.turn / third) * third - v.turn) * (1 - Math.exp(-dt * 4)); if (Math.abs(v.fling) > .02) wake(200); } }
+    const whirl = field.spin[v.at]; if (held?.v === v && performance.now() - held.still > 500) field.spin[v.at] *= Math.exp(-field.tick * 4);      // a finger resting on a bowl quiets it
+    if (whirl || v.turn) { v.turn = (v.turn || 0) + whirl * field.tick; if (Math.abs(whirl) < 1.2 && held?.v !== v) v.turn += (Math.round(v.turn / third) * third - v.turn) * (1 - Math.exp(-dt * 4 * (1 - Math.abs(whirl) / 1.2))); if (Math.abs(whirl) > .02) wake(200); } v.m.classList.toggle('whirl', Math.abs(whirl) > 2.4);
     const sway = (v.turn || 0) * here + (.1 + .05 * here) * Math.sin(now * .28 + v.at) * (1 - far) * (1 - (v.agree || 0) * here) + far * (1 - here) * now * .12, dotY = fwd[0]*Y[0] + fwd[2]*Y[2], Z0 = fwd.map((n, i) => n - dotY * Y[i]), zl = Math.hypot(...Z0), Z1 = Z0.map(n => n / zl), X1 = [Y[1]*Z1[2] - Y[2]*Z1[1], Y[2]*Z1[0] - Y[0]*Z1[2], Y[0]*Z1[1] - Y[1]*Z1[0]];
     const core = c.step * v.at + field.coreAt(v.at), mid = [0, c.step * v.at + field.coreAt(v.at) * here, 0], s = R * (1 + .012 * Math.sin(now * .8 + v.at)), ring = s * .943, P = (h, r, a) => mid.map((m, i) => m + Y[i] * h + r * (Math.cos(a) * Z1[i] * (1 - .12 * here) + Math.sin(a) * X1[i]));
     field.swell[v.at] += ((!window.inner?.full(v.m.dataset.id) ? 0 : v.in ? (v.at === 6 ? .6 : 1) : v.at === 6 ? .12 : .42) * (1 - .55 * GIVING * (v.give || 0)) - field.swell[v.at]) * (1 - Math.exp(-dt * 7)); v.heart.classList.toggle('live', live); if (!live) { v.spot = null; if (v.look) look(v, false); } v.came = live ? (v.came || 0) + dt : 0; if (!v.look && settled(v)) look(v, true); v.glad = (v.glad || 0) + ((v.look || live && v.came < 5 ? 1 : 0) - (v.glad || 0)) * (1 - Math.exp(-dt * 1.4)); v.say = (v.say || 0) + ((v.look ? 1 : 0) - (v.say || 0)) * (1 - Math.exp(-dt * 5));
@@ -128,6 +138,7 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
     field.hush[v.at] = .68 * here * Math.max(v.give, v.agree * (1 - Math.max(v.say, v.near = (v.near || 0) + (+!!v.in - (v.near || 0)) * slow)));      // the level's own solid rests while the star inside speaks, and comes back when someone points at it
     v.tide = still ? 0 : .38 * BALANCE * Math.sin(beat * TAU / BREATH + v.at) * here * (1 - v.say) * (1 - v.agree);
     if (live) { const w = VP[7] * core + VP[15], x = ((VP[4] * core + VP[12]) / w * .5 + .5) * canvas.clientWidth, y = (.5 - (VP[5] * core + VP[13]) / w * .5) * canvas.clientHeight; v.spot = [x, y, 1.75 / .31998 / w * canvas.clientHeight / 2]; v.heart.style.setProperty('--d', Math.max(56, .5 / .31998 / w * canvas.clientHeight) + 'px'); v.heart.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; }
+    { const w = VP[7] * core + VP[15], k = canvas.clientHeight / 2 / .31998 / w; v.pos = w > 0 ? [((VP[4] * core + VP[12]) / w * .5 + .5) * canvas.clientWidth, (.5 - (VP[5] * core + VP[13]) / w * .5) * canvas.clientHeight, 1.75 * k, Math.max(22, c.step * .5 * k)] : null; }
     const tipT = P(s, 0, 0), tipW = P(-s, 0, 0);
     for (const p of v.pts) { p.open += (+p.want - p.open) * (1 - Math.exp(-dt * 9)); const a = sway + [0, -TAU / 3, TAU / 3][p.k] + (p.s === 'w' ? Math.PI : 0); p.side = Math.abs(Math.sin(a)); p.at = P((p.s === 't' ? -1 : 1) * s / 3, ring, a); }
     draws.push({ v, hue, mid, axis: Y, side: X1, front: Z1, show, near: ease((near - .8) / .16), here, far, chain, live, tips: { t: tipT, w: tipW }, top: live && tall.matches && v.text ? v.text.getBoundingClientRect().top : Infinity });

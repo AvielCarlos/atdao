@@ -29,3 +29,6 @@
 .stars .merk .pt.live.held{opacity:1}
 .stars .pt.live[data-s=w].tight.held small{bottom:auto;top:calc(50% + var(--r))}
 @media(max-width:600px){.stars .merk:has(.pt.held) .pt.live:not(.held) b{opacity:0}}
+
+/* spun fast, a star's words would only blur: they step out and return as it slows */
+.merk .pt{transition:opacity .35s}.merk.whirl .pt{opacity:0}

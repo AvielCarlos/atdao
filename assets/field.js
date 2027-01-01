@@ -4,7 +4,7 @@
 (() => {
 // The physics genes (src/physics.json): 1 is the strength a trait was built with. ?physics=ripple:1.25 tries a candidate on this screen only.
 const TUNE = {}; for (const s of [document.body.dataset.physics || '', new URLSearchParams(location.search).get('physics') || '']) for (const t of s.split(',')) { const [k, v] = t.split(':'); if (v && isFinite(v)) TUNE[k] = Math.max(0, Math.min(2, +v)); }
-const tuned = window.physics = k => TUNE[k] ?? 1;
+const tuned = window.physics = k => TUNE[k] ?? 1, BOWL = Object.fromEntries(Object.entries(TUNE).filter(([k]) => k.startsWith('bowl-')).map(([k, v]) => [k.slice(5), v]));
 window.field = null;                             // otherwise a browser without WebGL hands other scripts the canvas itself, by its id
 const canvas = document.getElementById('field');
 if (!canvas) return;
@@ -140,7 +140,9 @@ const prog = (v, f) => { const p = gl.createProgram(), h = '#version 300 es\npre
 /* up to three ripples at once (x, y, age, strength): how far the front pushes a point on screen, and how bright it makes it. ripple.js sends them */
 const WAVE = `uniform vec4 R[3],RE;uniform float rasp,rup;vec3 wave(vec2 s){vec3 o=vec3(0.);for(int i=0;i<3;i++){vec2 e=(s-R[i].xy)*vec2(rasp,1.);float l=length(e),f=l-R[i].z*RE.x,g=exp(-f*f*RE.z)*R[i].w,c=cos(f*RE.y)*g;o.xy+=(e+vec2(-e.y,e.x)*RE.w)/max(l,.01)*c;o.y+=rup*g;o.z+=g*.5;}o.xy*=vec2(.085/rasp,.085);return o;}`;
 const LENS = `uniform vec3 pnt;uniform vec3 pull;vec3 lens(vec2 s,float j){vec2 e=(s-pnt.xy)*vec2(rasp,1.);float d=dot(e,e),f=exp(-d*5.5)*pnt.z,v=length(pull.xy);vec2 m=v>1e-4?pull.xy/v:vec2(0.),o=e*inversesqrt(d+.012)*f*(.25+.16*j);o+=m*(dot(e,m)*2.+(j-.35)*.8)*f*min(v,1.);return vec3(o/vec2(rasp,1.),f*(.35+.65*min(v,1.)));}`;
-const HEAD = WAVE + `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 C[${N_GROUPS}]; uniform vec2 off;`;
+const HEAD = WAVE + `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 C[${N_GROUPS}]; uniform vec2 off; uniform float whirl[7];
+/* a flower looks the same from every petal, so turning alone can hardly be seen. While it spins, one side burns brighter and trails off behind, like a comet, and that light goes round with it */
+float comet(vec3 p,float g){if(g>13.5)return 1.;int i=int(mod(g,7.));float s=whirl[i],k=min(1.,abs(s)/1.5);return k<.01?1.:mix(1.,.16+6.*exp(-4.6*fract(sign(s)*atan(p.z,p.x)/6.28318+1.)),k*smoothstep(.0,.25,length(p.xz)));}`;
 
 let bgP, lineP, meshP, dustP;
 try {
@@ -165,14 +167,14 @@ A.xy+=off*A.w;B.xy+=off*B.w;vec3 wa=wave(A.xy/A.w),wb=wave(B.xy/B.w);A.xy+=wa.xy
 vec2 sa=A.xy/A.w*res,sb=B.xy/B.w*res,dir=sb-sa;float l=length(dir);dir=l>1e-4?dir/l:vec2(1.,0.);
 vec4 P=mix(A,B,q.x);float k=clamp(9./P.w,.35,2.2);w=g.y*px*k*.62;gw=px*(3.+5.*k)*(.55+.45*g.y);float r=w+gw*1.6;d=q.y*r;
 P.xy+=vec2(-dir.y,dir.x)*q.y*r/res*2.*P.w*.5;gl_Position=P;vt=mix(t.x,t.y,q.x);gi=g.x;
-col=C[i];col.a*=(1.+1.3*mix(wa.z,wb.z,q.x))*smoothstep(.2,1.6,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
+col=C[i];col.a*=comet(mix(a,b,q.x),g.x)*(1.+1.3*mix(wa.z,wb.z,q.x))*smoothstep(.2,1.6,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
 `in float d,w,gw,vt;in vec4 col;flat in float gi;uniform float time,film;out vec4 o;
 void main(){float x=abs(d),fine=mix(w,w*.72,film),core=1.-smoothstep(max(fine-.7,0.),fine+.7,x),glow=exp(-x*x/(gw*gw))*mix(.16,.07,film);
 float k=gi>20.5&&gi<21.5?7.:1.;float pulse=pow(max(0.,.5+.5*cos(6.2832*(vt*k-time*(k>2.?.32:.09)))),k>2.?18.:8.);
 float e=.5+pulse*(k>2.?2.6:.75);o=vec4((mix(col.rgb,vec3(1.),core*(.1+.42*pulse))*core*mix(.72,1.05+.9*pulse,film)+col.rgb*glow)*e*col.a,1.);}`);
 
 meshP = prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 g;${HEAD}uniform vec3 eye;out vec3 vn;out vec3 ve;out float u;out vec4 col;flat out float sp;flat out float g0;
-void main(){int i=int(g.x);g0=g.x;sp=i>13?.22:.03;vec4 W=M[i]*vec4(p,1.);vn=mat3(M[i])*n;ve=eye-W.xyz;u=g.y;vec4 P=VP*W;P.xy+=off*P.w;vec3 k=wave(P.xy/max(P.w,.1));P.xy+=k.xy*P.w;gl_Position=P;col=C[i];col.a*=1.+k.z;
+void main(){int i=int(g.x);g0=g.x;sp=i>13?.22:.03;vec4 W=M[i]*vec4(p,1.);vn=mat3(M[i])*n;ve=eye-W.xyz;u=g.y;vec4 P=VP*W;P.xy+=off*P.w;vec3 k=wave(P.xy/max(P.w,.1));P.xy+=k.xy*P.w;gl_Position=P;col=C[i];col.a*=(1.+k.z)*comet(p,g.x);
 col.a*=smoothstep(.3,2.,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
 `in vec3 vn,ve;in float u;in vec4 col;flat in float sp;flat in float g0;uniform float skinned;out vec4 o;void main(){vec3 v=normalize(ve),n=normalize(vn);float f=abs(dot(n,v)),rim=pow(max(0.,1.-f),2.4);
 vec3 l=normalize(vec3(.4,.85,.3));float s=pow(abs(dot(n,normalize(l+v))),40.);
@@ -212,7 +214,7 @@ let dimAll = 1;
    air turns, space rings on, mind is a quick fine line, and the crown opens wide and slowly. */
 const ELEMENTS = [[1.15, 6, 13, 0, -.25, 1.5], [1.35, 15, 9, .12, 0, 1], [2.2, 11, 24, 0, .6, 1.5], [1.6, 6, 7, .95, .12, 1], [1.6, 21, 12, .2, 0, .85], [2.5, 26, 34, -.35, 0, 1.3], [1.15, 7, 6, .5, .2, .8]]; let el = [1.7, 9, 20, 0, 0, 1.15], goal = el;
 const waves = new Float32Array(12), start = new Float32Array(3);
-const share = window.field = { zoom: 0, swell: null, coreAt: i => i === 6 ? 1.05 : .5, busy: false, seen: null, kick: () => kick(), gl, layer: null, web: null, until: 0, pace: null, still: () => paused, height: () => canvas.clientHeight, WAVE, LENS, pnt: [0, 0, 0], pull: [0, 0, 0], over: 0, setWave: u => { if (u.pnt) { gl.uniform3fv(u.pnt, share.pnt); gl.uniform3fv(u.pull, share.pull); } gl.uniform4fv(u.R, waves); gl.uniform1f(u.rasp, W / H); if (!('RE' in u)) { const p = gl.getParameter(gl.CURRENT_PROGRAM); u.RE = gl.getUniformLocation(p, 'RE'); u.rup = gl.getUniformLocation(p, 'rup'); } gl.uniform4f(u.RE, el[0], el[1], el[2], el[3]); gl.uniform1f(u.rup, el[4]); },
+const share = window.field = { spin: Array(7).fill(0), turned: Array(7).fill(0), speed: Array(7).fill(0), feel: BOWL, zoom: 0, swell: null, coreAt: i => i === 6 ? 1.05 : .5, busy: false, seen: null, kick: () => kick(), gl, layer: null, web: null, until: 0, pace: null, still: () => paused, height: () => canvas.clientHeight, WAVE, LENS, pnt: [0, 0, 0], pull: [0, 0, 0], over: 0, setWave: u => { if (u.pnt) { gl.uniform3fv(u.pnt, share.pnt); gl.uniform3fv(u.pull, share.pull); } gl.uniform4fv(u.R, waves); gl.uniform1f(u.rasp, W / H); if (!('RE' in u)) { const p = gl.getParameter(gl.CURRENT_PROGRAM); u.RE = gl.getUniformLocation(p, 'RE'); u.rup = gl.getUniformLocation(p, 'rup'); } gl.uniform4f(u.RE, el[0], el[1], el[2], el[3]); gl.uniform1f(u.rup, el[4]); },
   send: (x, y, force) => { goal = ELEMENTS[window.senses?.level?.()] || goal; let n = 0; for (let i = 1; i < 3; i++) if (waves[i * 4 + 3] < waves[n * 4 + 3]) n = i; if (waves[n * 4 + 3] > .12) return; if (!waves[3] && !waves[7] && !waves[11]) el = goal.slice(); waves.set([x, y, 0, 1e-6], n * 4); start[n] = force; },      // three at once: a fourth waits rather than cutting one off in full light
   push: (x, y) => { let a = 0, b = 0; for (let i = 0; i < 12; i += 4) { const g = waves[i + 3]; if (g < .004) continue; const p = (x - waves[i]) * W / H, q = y - waves[i + 1], l = Math.hypot(p, q), f = l - waves[i + 2] * el[0], n = Math.exp(-f * f * el[2]) * g * .085, k = Math.cos(f * el[1]) * n / Math.max(l, .01); a += (p - q * el[3]) * k; b += (q + p * el[3]) * k + n * el[4]; } return [a, b]; } };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
@@ -291,9 +293,9 @@ function draw() {
   const breathe = i => 1 + .025 * Math.sin(clock * .8 - i * .9);
   for (let i = 0; i < 7; i++) {
     const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (1 - .14 * body) * (1 - .3 * cur.turn) * dimAll * (ready[i] ? 1 : .3) * (1 - .56 * cur.open) * (1 - .5 * (behind ? cur.at[i] : 0)), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 - .2 * (cur.at[6] || 0) : 1;
-    M[G.lotus(i)] = model(y, clock * .11 * dir + i, 0, s); C[G.lotus(i)] = [...h, a * dense];
-    M[G.inner(i)] = model(y + .04, -clock * .15 * dir + i, 0, s); C[G.inner(i)] = [...h.map(v => v * .8 + .15), a * .7 * dense];
-    M[G.solid(i)] = model(y + (share.coreAt(i)) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s * (1 + .38 * (share.swell?.[i] || 0))); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core * (1 + .9 * (share.swell?.[i] || 0)) * (1 - (share.hush?.[i] || 0))];
+    M[G.lotus(i)] = model(y, clock * .11 * dir + i + share.turned[i], 0, s); C[G.lotus(i)] = [...h, a * dense];
+    M[G.inner(i)] = model(y + .04, -clock * .15 * dir + i + share.turned[i], 0, s); C[G.inner(i)] = [...h.map(v => v * .8 + .15), a * .7 * dense];
+    M[G.solid(i)] = model(y + (share.coreAt(i)) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir + share.turned[i], i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s * (1 + .38 * (share.swell?.[i] || 0))); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core * (1 + .9 * (share.swell?.[i] || 0)) * (1 - (share.hush?.[i] || 0))];
   }
   M[G.spine] = model(0, clock * .05, 0, 1); C[G.spine] = [.95, .84, .7, cur.spine * dimAll];
   const land = 1 - .24 * cur.earth;                                       // drawn in a little, so its rim clears the words
@@ -306,7 +308,7 @@ function draw() {
   gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, cur.h); gl.uniform1f(bgP.u.dim, dimAll); gl.uniform1f(bgP.u.beat, beat); gl.uniform1f(bgP.u.fog, tuned('mist')); share.setWave(bgP.u); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   for (const [P, v] of [[meshP, meshV], [lineP, lineV]]) {
-    gl.useProgram(P.p); share.setWave(P.u); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, ms); gl.uniform4fv(P.u.C, cs); gl.uniform2f(P.u.off, offX, offY); gl.bindVertexArray(v);
+    gl.useProgram(P.p); share.setWave(P.u); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, ms); gl.uniform4fv(P.u.C, cs); gl.uniform1fv(P.u.whirl, share.spin); gl.uniform2f(P.u.off, offX, offY); gl.bindVertexArray(v);
     if (P === meshP) { gl.uniform3fv(P.u.eye, eye); gl.uniform1f(P.u.skinned, tuned('skin')); gl.drawArrays(gl.TRIANGLES, 0, nTris); }
     else { gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.px, scale); gl.uniform1f(P.u.time, beat); gl.uniform1f(P.u.film, film ? 1 : 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nLines); }
   }
@@ -318,16 +320,20 @@ function draw() {
 }
 const fitFor = c => { const a = W / H; return { fit: c.path > .5 ? 1.12 : c.d > 12 ? Math.max(1, .62 / a) : Math.max(1, .86 / a), up: c.d > 12 && c.pitch < 1 ? 0 : c.pitch > 1.2 ? 0 : 1 }; };
 
+let rush = 1;
 function frame(now) {
   raf = 0; fitted();
-  const gap = (now - last) / 1000 || .016, dt = Math.min(.05, gap); last = now; step = dt;
+  const gap = (now - last) / 1000 || .016, dt = Math.min(.05, gap); share.tick = Math.min(.25, gap); last = now; step = dt;      // tick is true time, so a spin turns as far on a slow phone as on a fast one
   const aim = target(); if (!aim) return;
   Object.assign(aim, fitFor(aim));
   if (!cur) cur = aim;
   const k = calm.matches ? 1 : 1 - Math.exp(-Math.min(.25, gap) * 5.5); let move = 0;
   for (const key in aim) if (Array.isArray(aim[key])) cur[key] = cur[key].map((v, i) => lerp(v, aim[key][i], k));
     else { move += Math.abs(aim[key] - cur[key]); cur[key] = lerp(cur[key], aim[key], k); }
-  if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt * (share.pace ? share.pace(dt) : 1); beat += dt; }
+  if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); rush = share.pace ? share.pace(dt) : 1; clock += dt * rush; beat += dt; }
+  /* a chakra someone has spun: it keeps turning, slows like a heavy bowl, and comes to rest. speed is what the eye sees, in radians a second, for the sound (assets/bowls.js) */
+  for (let i = 0; i < 7; i++) { const s = share.spin[i]; if (s) { share.turned[i] += s * share.tick; share.spin[i] = window.Bowls ? Bowls.slow(s, share.tick, share.feel) : 0; share.until = Math.max(share.until, now + 200); } share.speed[i] = share.spin[i] + (paused ? 0 : .42 * rush * (i % 2 ? -1 : 1) * Math.max(0, 1 - Math.abs(s)) * (cur.at[i] > .8 ? 1 : 0)); }
+  window.senses?.spin?.(share.speed);
   const soft = 1 - Math.exp(-dt * 2.2); if (share.layer) body += (1 - body) * soft; if (share.web) woven += (1 - woven) * soft;      // parts that finish loading late rise into view
   for (let i = 0; i < 6; i++) if (el[i] !== goal[i]) { if (el === goal) break; el[i] += (goal[i] - el[i]) * (1 - Math.exp(-dt * 3)); }
   for (let i = 0; i < 3; i++) if (waves[i * 4 + 3]) { const t = waves[i * 4 + 2] += dt * tuned('spread'), g = start[i] * Math.exp(-t * el[5] * tuned('spread')) * ease(Math.min(1, t * 4)) * ease(Math.min(1, Math.max(0, (3.4 - t) / .8))); waves[i * 4 + 3] = t > 3.4 ? 0 : Math.max(g, 1e-6); }

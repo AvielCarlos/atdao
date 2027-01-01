@@ -13,13 +13,14 @@ const HUES = ['#ff6a6a', '#ff9a4d', '#ffd257', '#54e39a', '#58b4ff', '#8b8dff', 
 const hueAt = el => { const c = getComputedStyle(el).getPropertyValue('--c').trim(); return c && c !== plain ? c : HUES[here()]; };
 
 /* ---------- sound ---------- */
-let on = false, found = false, ac = null, out = null, sleep = 0; try { const s = localStorage.getItem('sound'); on = s === 'on'; found = !!s; } catch {}
+let on = false, found = false, ac = null, out = null, sleep = 0, bowls = null, sung = null, again = 0, lull = 0; try { const s = localStorage.getItem('sound'); on = s === 'on'; found = !!s; } catch {}
 function wake() {
   const A = window.AudioContext || window.webkitAudioContext; if (!on || !A) return null;
   if (!ac) {
     ac = new A(); out = ac.createGain(); out.gain.setValueAtTime(.45, ac.currentTime); out.gain.linearRampToValueAtTime(1.3, ac.currentTime + 25); const soft = ac.createDynamicsCompressor(), room = ac.createConvolver(), wet = ac.createGain(), n = ac.sampleRate * 2.6 | 0, b = ac.createBuffer(2, n, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let low = 0; for (let i = 0; i < n; i++) { low += .25 * ((Math.random() * 2 - 1) - low); d[i] = low * (1 - i / n) ** 3; } }      // a soft room
     room.buffer = b; wet.gain.value = .5; out.connect(soft); out.connect(room).connect(wet).connect(soft); soft.connect(ac.destination);
+    sung = ac.createGain(); sung.gain.value = 1.1; sung.connect(soft); sung.connect(room);
   }
   if (ac.state !== 'running') ac.resume().catch(() => {});
   clearTimeout(sleep); sleep = setTimeout(() => ac.suspend(), 9000); return ac;
@@ -77,6 +78,13 @@ window.senses.pluck = (x, y) => {                                            // 
   if (coarse.matches && !still() && navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(7); } catch {}
 };
 
+/* each chakra is a singing bowl, rubbed by its own turning (assets/bowls.js). Silent like the rest until sound has been found */
+window.senses.spin = speed => {
+  if (!on || !window.Bowls || document.hidden || !navigator.userActivation?.hasBeenActive) return; const busy = speed.some(v => Math.abs(v) > .06), now = performance.now();
+  if (!bowls) { if (!busy || !wake()) return; bowls = Bowls(ac, sung, { tune: window.field?.feel }); } if ((busy || !bowls.quiet()) && now > again) { again = now + 1000; wake(); bowls.deepen(window.senses.known ?? window.growth?.()); } bowls.spin(speed);
+  clearTimeout(lull); const ring = () => { bowls.spin(Array(7).fill(0)); if (!bowls.quiet() && ac.state === 'running') lull = setTimeout(ring, 50); }; lull = setTimeout(ring, 200);      // no more frames, as under the open menu: the bowls ring out by themselves
+};
+
 /* ---------- hints ---------- */
 const hidden = () => [...document.querySelectorAll('.spark:not(.lit),[data-hint]')].map(el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }).filter(h => h.w);
 function echo(x, y) {
@@ -104,7 +112,7 @@ if (window.AudioContext || window.webkitAudioContext) {
   const bell = document.querySelector('[data-bell]'), show = () => buttons.forEach(b => b.hidden = !found); show();
   if (bell) { bell.hidden = false; bell.classList.toggle('rung', found && on); bell.addEventListener('click', () => { const first = !found; found = true; if (!on) buttons[0].click(); else bowl(root() * 2, .12); show(); bell.classList.add('rung');
     if (first) { const p = document.createElement('p'); p.className = 'kept'; p.setAttribute('role', 'status'); document.body.append(p); p.textContent = 'You found its voice. The speaker at the top turns it off.'; setTimeout(() => p.remove(), 6000); } }); }
-  buttons.forEach(b => { b.addEventListener('click', () => { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} label(); if (on) { last = here(); const r = root(); [1, 1.5, 2].forEach((k, i) => bowl(r * k * 2, .1, 0, i * .12)); } else ac?.suspend(); }); });
+  buttons.forEach(b => { b.addEventListener('click', () => { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} label(); if (on) { last = here(); const r = root(); [1, 1.5, 2].forEach((k, i) => bowl(r * k * 2, .1, 0, i * .12)); } else { bowls?.stop(); ac?.suspend(); } }); });
   label();
 }
 addEventListener('visibilitychange', () => { if (document.hidden) ac?.suspend(); });
