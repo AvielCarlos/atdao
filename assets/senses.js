@@ -34,17 +34,18 @@ const RING = [.75, 1.05, .7, 1, 1.35, .85, 1.5];                                
 const root = () => 130.81 * SCALE[here()];
 
 /* ---------- light on the page ---------- */
+const lit = new WeakMap();                                                     // a part still glowing finishes first, so quick taps never make it strobe
 function shine(x, y, force) {
   const speed = innerHeight * .85, hit = [];
   for (const el of document.querySelectorAll('.pane,.btn,.copy h1,.copy h2,.wrap>h2')) {
-    const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight || lit.get(el) > performance.now()) continue;
     const nx = Math.max(r.left, Math.min(r.right, x)), ny = Math.max(r.top, Math.min(r.bottom, y)); hit.push({ el, r, nx, ny, d: Math.hypot(nx - x, ny - y) });
   }
   hit.sort((a, b) => a.d - b.d); hit.length = Math.min(hit.length, 9); const hues = hit.map(h => hueAt(h.el));
   hit.forEach(({ el, r, nx, ny, d }, i) => {
-    const delay = d / speed * 1000, time = { duration: 1100, delay, easing: 'ease-out' }, lit = Math.max(.25, 1 - d / innerHeight * .7) * Math.min(1, force);
-    if (/^H/.test(el.tagName)) el.animate({ textShadow: ['0 0 0 transparent', `0 0 22px ${hues[i]}`, '0 0 0 transparent'], offset: [0, .25, 1] }, time);
-    else { el.style.setProperty('--hue', hues[i]); el.style.setProperty('--tx', (nx - r.left | 0) + 'px'); el.style.setProperty('--ty', (ny - r.top | 0) + 'px'); el.animate({ opacity: [0, lit, 0], offset: [0, .22, 1] }, { ...time, pseudoElement: '::after' }); }
+    const delay = d / speed * 1000, time = { duration: 1900, delay, easing: 'ease-in-out' }, glow = Math.max(.25, 1 - d / innerHeight * .7) * .5 * Math.min(1, force); lit.set(el, performance.now() + delay + 1900);
+    if (/^H/.test(el.tagName)) el.animate({ textShadow: ['0 0 0 transparent', `0 0 22px color-mix(in srgb,${hues[i]} 60%,transparent)`, '0 0 0 transparent'], offset: [0, .4, 1] }, time);
+    else { el.style.setProperty('--hue', hues[i]); el.style.setProperty('--tx', (nx - r.left | 0) + 'px'); el.style.setProperty('--ty', (ny - r.top | 0) + 'px'); el.animate({ opacity: [0, glow, 0], offset: [0, .4, 1] }, { ...time, pseudoElement: '::after' }); }
   });
   return hit.map(h => h.d / speed);
 }

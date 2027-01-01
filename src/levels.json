@@ -8,7 +8,7 @@
    "gloss": "Sharing what grows",
    "ready": true,
    "text": "When the work does well, other people should feel it.",
-   "more": "A set share of profit goes to charity, with a public record of what was given.",
+   "more": "Once there is profit, a set share will go to charity, with a public record of what was given.",
    "plan": "Planned. It starts once there is profit. The share and the causes are not chosen yet.",
    "places": [
     {
@@ -80,7 +80,7 @@
    "name": "Connectome",
    "gloss": "Seeing your own path",
    "ready": true,
-   "text": "See where you are, and the next real step.",
+   "text": "Made to show you where you are, and the next real step.", "paused": "It is paused for now.",
    "more": "A personal AI that starts from where you are and where you want to be. It is also our name for how all of this connects.",
    "places": [
     {
