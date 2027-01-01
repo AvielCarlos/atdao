@@ -1,0 +1,37 @@
+name: Uptime watch
+
+# Looks at every site and service of ours twice an hour, and tells the owner when one is down.
+# What it looks at, and the rule of two failures in a row, is in scripts/uptime.py.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: [scripts/uptime.py, tests/test_uptime.py, .github/workflows/uptime.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_uptime.py
+      - name: Look at everything, and at a page that is really missing, telling no one
+        run: python3 scripts/uptime.py --rehearse
+
+  watch:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: uptime-watch
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/uptime.py
