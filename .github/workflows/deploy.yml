@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Check the site before it goes live
-        run: python3 tests/test_site.py && python3 tests/test_reach.py && python3 tests/test_watch.py
+        run: python3 tests/test_site.py && python3 tests/test_reach.py && python3 tests/test_watch.py && python3 tests/test_top.py
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact

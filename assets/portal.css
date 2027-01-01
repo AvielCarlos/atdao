@@ -1,0 +1,13 @@
+/* the top three websites around each lotus on the home page (assets/portal.js) */
+#portal{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+.orbs{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:20px}.orbs p{flex-basis:100%}.orbs p a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.orbs>a{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}.orbs>a b{font-weight:500}
+.orbs .logo{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#fbf7f0;color:#2a1b38;font:400 1.3rem Marcellus,serif;overflow:hidden}.orbs .logo.dark{background:#1a1222}.orbs .logo img{width:68%;height:68%;object-fit:contain}
+.portals .orbs{position:relative}.portals .orbs>a{position:absolute;left:0;bottom:0;opacity:0;pointer-events:none}
+.portals .orbs>a.live{position:fixed;left:0;top:0;bottom:auto;z-index:4;width:var(--d);height:var(--d);opacity:1;pointer-events:auto;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.portals .live .logo{display:none}.portals .live b{position:absolute;left:50%;top:calc(100% + 9px);translate:-50% 0;white-space:nowrap;font:400 1.08rem/1.2 Marcellus,serif;text-shadow:0 1px 10px #0c0812,0 0 22px #0c0812,0 0 4px #0c0812}
+.portals .live:focus-visible{outline-offset:8px;border-radius:50%}
+main,.rail,.stops,.top,.live b{transition:opacity .6s}.going :is(main .copy>:not(.orbs),.rail,.stops,.top,.live b){opacity:0;transition:opacity .6s}.going .orbs p{opacity:0}.going body{pointer-events:none}
+.plan{margin-top:16px;color:#ffd9a0}.soon{padding:15px 0}
+@media(max-width:600px){.portals .live b{font-size:.98rem;top:calc(100% + 6px)}}
+@media print{#portal{display:none}}

@@ -190,8 +190,9 @@ const VIEWS = { hero: { y: mid - .2, d: 17.5, pitch: .34, yaw: -.5, roll: -.2, x
 VIEWS.path = { y: mid + 1.75, d: 50, pitch: .2, yaw: -.5, roll: 0, x: .3, f: -5 }; VIEWS.floor = { ...VIEWS.ground, f: -6 };      // the whole spine at once, and the ground without its domes
 for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8.6, pitch: [.42,.5,.44,.52,.46,.4,.36][i], yaw: .4 + i * .85, roll: 0, x: i % 2 ? -.44 : .44, f: i };
 const ready = [...(document.body.dataset.ready || '1111111')].map(Number), stops = document.querySelector('.stops'), marksAt = stops ? [...stops.children] : [], phone = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
-const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
-const dimAll = +(document.body.dataset.dim || 1);
+const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, dim: +(el.dataset.dim || document.body.dataset.dim || 1), v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
+let dimAll = 1;
+const share = window.field = { zoom: 0, busy: false, seen: null, kick: () => kick() };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 let marks = [];
 const measure = () => { marks = sections.map(s => { const r = s.el.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
@@ -209,6 +210,7 @@ function target() {
   const wa = weights(a.f), wb = weights(b.f), ha = hueOf(a.f), hb = hueOf(b.f);
   o.w = wa.map((v, k) => lerp(v, wb[k], t)); o.h = ha.map((v, k) => lerp(v, hb[k], t));
   o.floor = lerp(floorOf(a.f), floorOf(b.f), t); o.dome = lerp(domeOf(a.f), domeOf(b.f), t); o.earth = lerp(+(a.f === -4 || a.f === -6), +(b.f === -4 || b.f === -6), t); o.path = lerp(+(a.f === -5), +(b.f === -5), t);
+  o.dim = lerp(sections[i].dim, sections[j].dim, t); o.at = weights(-9).map((_, k) => lerp(+(a.f === k), +(b.f === k), t));
   o.open = lerp(a.f === -2 ? 1 : 0, b.f === -2 ? 1 : 0, t);
   o.spine = lerp(spineOf(a.f), spineOf(b.f), t);
   return o;
@@ -224,7 +226,7 @@ function viewProj(c, aspect) {
   const k = Math.cos(c.roll), s = Math.sin(c.roll); [r, u] = [r.map((v, i) => v*k + u[i]*s), u.map((v, i) => v*k - r[i]*s)];
   const V = [r[0],u[0],-f[0],0, r[1],u[1],-f[1],0, r[2],u[2],-f[2],0, -dot(r,eye),-dot(u,eye),dot(f,eye),1];
   const t = 1 / Math.tan(.31), n = .1, z = 90;
-  return { eye, vp: mul([t/aspect,0,0,0, 0,t,0,0, 0,0,(z+n)/(n-z),-1, 0,0,2*z*n/(n-z),0], V) };
+  return { eye, r, u, f, vp: mul([t/aspect,0,0,0, 0,t,0,0, 0,0,(z+n)/(n-z),-1, 0,0,2*z*n/(n-z),0], V) };
 }
 
 /* ---------- loop ---------- */
@@ -245,9 +247,11 @@ function label(vp, ox, oy) {
 function draw() {
   const aspect = W / H, tall = aspect < .95, c = { ...cur };
   if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
+  dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
   c.yaw += px * .16; c.pitch += py * .08;
-  const { eye, vp } = viewProj(c, aspect), offX = c.x, offY = tall ? .42 * cur.up * (1 - cur.path) : 0;
+  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? .42 * cur.up * (1 - cur.path) * (1 - z) : 0;
   if (stops) label(vp, offX, offY);
+  share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, at: cur.at, path: cur.path, step: STEP, hues: HUE };
   const M = [], C = [];
   for (let k = 0; k < N_GROUPS; k++) { M.push(null); C.push(null); }
   const breathe = i => 1 + .025 * Math.sin(clock * .8 - i * .9);
@@ -287,9 +291,9 @@ function frame(now) {
   for (const key in goal) if (Array.isArray(goal[key])) cur[key] = cur[key].map((v, i) => lerp(v, goal[key][i], k));
     else { move += Math.abs(goal[key] - cur[key]); cur[key] = lerp(cur[key], goal[key], k); }
   if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt; }
-  draw();
+  draw(); share.seen?.(share.view, dt);
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
-  if (!paused || move > .002) kick();
+  if (!paused || move > .002 || share.busy) kick();
 }
 const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no-gl'); });

@@ -9,6 +9,8 @@ P = json.loads((R / "src/projects.json").read_text())
 sys.path.insert(0, str(R / "scripts"))
 import reach
 reach.apply(P, T)
+import topics
+TP = topics.pages(); T |= TP
 bad = []
 def ok(cond, msg):
     if not cond: bad.append(msg)
@@ -45,6 +47,7 @@ on = [v for v in LV if v["ready"]]
 ok([v["at"] for v in LV] == sorted({v["at"] for v in LV}), "src/levels.json: levels out of order")
 for a, b in zip(on, on[1:]): ok(b["id"] in a["next"], f"level {a['id']}: no line leading to {b['id']}")
 for v in LV: ok((f'data-cam="{v["at"]}"' in home and f'aria-labelledby="h-{v["id"]}"' in home) == v["ready"], f"level {v['id']}: page does not match ready")
+for t in TP.values(): ok(home.count(f'href="{t["path"]}"') == 4 and home.count(f'class="orbs" data-at="{t["at"]}"') == 1, f"{t['name']}: the top three are not on the home page")
 ok(all(re.search(f'id="?{p["id"]}"?[ >]', home) for p in P), "an old link to a project on the home page would break")
 ok((R / "CNAME").read_text().strip() == "atdao.org", "CNAME changed")
 fam = json.loads((R / "connectome/sites.json").read_text())["sites"]

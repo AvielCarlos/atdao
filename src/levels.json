@@ -2,6 +2,27 @@
  "note": "The path on the home page, from the root (at 0) to the crown (at 6). A level joins once there is something real to visit: set ready to true. Seats with no ready level show as small, faint lotuses.",
  "levels": [
   {
+   "at": 0,
+   "id": "giving-back",
+   "name": "Giving back",
+   "gloss": "Sharing what grows",
+   "ready": true,
+   "text": "When the work does well, other people should feel it.",
+   "more": "A set share of profit goes to charity, with a public record of what was given.",
+   "plan": "Planned. It starts once there is profit. The share and the causes are not chosen yet.",
+   "places": [
+    {
+     "name": "The Stewardship",
+     "line": "An open doctrine for AI that serves life",
+     "url": "https://stewardship.atdao.org/",
+     "cta": "Read it"
+    }
+   ],
+   "next": {
+    "vitality": "With enough to share, there is room to ask what brings you alive."
+   }
+  },
+  {
    "at": 1,
    "id": "vitality",
    "name": "Vitality",
@@ -58,7 +79,7 @@
    "id": "connectome",
    "name": "Connectome",
    "gloss": "Seeing your own path",
-   "ready": false,
+   "ready": true,
    "text": "See where you are, and the next real step.",
    "more": "A personal AI that starts from where you are and where you want to be. It is also our name for how all of this connects.",
    "places": [
@@ -99,7 +120,26 @@
     }
    ],
    "next": {
-    "aventi": "The work is done and someone is glad of it. Now go and enjoy the evening."
+    "aventi": "The work is done and someone is glad of it. Now go and enjoy the evening.",
+    "ivive": "To keep giving, you need to be well yourself."
+   }
+  },
+  {
+   "at": 5,
+   "id": "ivive",
+   "name": "iVive",
+   "gloss": "Care of self",
+   "ready": true,
+   "text": "More capable, more well, more whole.",
+   "more": "iVive is care of self: whatever trains, rests or grows your own mind and body. It is what makes the rest possible.",
+   "places": [
+    {
+     "name": "Autonomous Prioritization Protocol",
+     "line": "Not public yet"
+    }
+   ],
+   "next": {
+    "aventi": "Rested and clear, you are ready to go out and live."
    }
   },
   {

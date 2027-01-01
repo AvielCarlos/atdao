@@ -14,9 +14,12 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [The Stewardship](https://stewardship.atdao.org/): Doctrine for AI that serves life. AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 
 ## The path, from the first level to the top
+- Giving back (sharing what grows): When the work does well, other people should feel it. A set share of profit goes to charity, with a public record of what was given.
 - Vitality (what brings you alive): Everything here grew from one question: what brings you alive? True Vitality is the philosophy under these projects, and the places it could become. None of the places are built yet.
 - Creative works (songs, art and stories): Stories you can sing, and art to sit with. Made by Aviel, the founder.
+- Connectome (seeing your own path): See where you are, and the next real step. A personal AI that starts from where you are and where you want to be. It is also our name for how all of this connects.
 - Eviva (care of others): What you give becomes another’s growth and another’s joy. Eviva is care of others. Here it means honest work: someone needs a thing done, and someone nearby does it well.
+- iVive (care of self): More capable, more well, more whole. iVive is care of self: whatever trains, rests or grows your own mind and body. It is what makes the rest possible.
 - Aventi (life, directly enjoyed): Play, friends, music, the thrill of the new. The top of the path is not an app. It is being there. These two help you get out of the house and make the day worth remembering.
 
 ## Pages on this site
@@ -26,7 +29,15 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Aviel Carlos Andromeda, Founder of Ascension Technologies](https://atdao.org/about/): Aviel Carlos Andromeda founded Ascension Technologies in Victoria, BC, and makes Aventi, Connectome and Musical Summaries. Read the mission and the story.
 - [Aviel Carlos: All Links, Music and Projects](https://atdao.org/links/): Every public link from Aviel Carlos in one place: Aventi, Connectome, Musical Summaries, Rapavi and Tasoavi on Spotify, and where to follow along.
 - [7 Chakra Shapes, Petals and Geometry: Interactive 3D Chart](https://atdao.org/chakras/): See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern.
+- [Top Websites by Country: What the World Looks Up Most](https://atdao.org/top-websites/): The most looked-up websites in the world and in every country we can count, ranked from open Wikipedia data and updated every two weeks.
 - [Privacy: What atdao.org Counts and What It Never Does](https://atdao.org/privacy/): What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies.
+- [Top Giving and Charity Websites: The Root Leaderboard](https://atdao.org/top-websites/giving-back/): The ten most looked-up websites for giving and helping, from open Wikipedia data, updated every two weeks. Charities, fundraisers and places to help.
+- [Top Websites for Play and Games: The Sacral Leaderboard](https://atdao.org/top-websites/vitality/): The ten most looked-up websites for play, from open Wikipedia data, updated every two weeks. Games, play and the people you play with.
+- [Top Music, Art and Story Websites: Solar Plexus Leaderboard](https://atdao.org/top-websites/creative-works/): The ten most looked-up websites for songs, art and stories, from open Wikipedia data, updated every two weeks. Songs, art and stories, to make and to share.
+- [Top AI Websites and Assistants: The Heart Leaderboard](https://atdao.org/top-websites/connectome/): The ten most looked-up websites for personal AI, from open Wikipedia data, updated every two weeks. AI assistants people turn to.
+- [Top Job and Service Websites: The Throat Leaderboard](https://atdao.org/top-websites/eviva/): The ten most looked-up websites for service and honest work, from open Wikipedia data, updated every two weeks. Where people find work, and find help.
+- [Top Health and Learning Websites: Third Eye Leaderboard](https://atdao.org/top-websites/ivive/): The ten most looked-up websites for health and learning, from open Wikipedia data, updated every two weeks. Looking after yourself, and growing what you know.
+- [Top Travel and Events Websites: The Crown Leaderboard](https://atdao.org/top-websites/aventi/): The ten most looked-up websites for going out and travel, from open Wikipedia data, updated every two weeks. Getting out, going places and being there.
 
 ## Sister site
 - [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy these projects grew from, and the hostels and villages planned from it.
@@ -199,6 +210,21 @@ Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, Bri
 ### Is this the same as the Linktree?
 It covers the main public links from Aviel’s Linktree, grouped with the rest of the Ascension Technologies projects. The Linktree itself is linked under Follow Aviel.
 
+### What does this ranking measure?
+How many times people opened a website’s own article on Wikipedia, counted by country over four weeks. One unusually busy day can’t lift a site by itself. It shows which sites people want to know about. It is not a count of Google searches or of visits to the site.
+
+### Why not use Google’s search numbers?
+Google does not publish a free list of the most searched websites, and companies that estimate one do not let others republish it. Wikipedia’s counts are open to everyone, cover many countries and can be checked.
+
+### How often is it updated?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### Why is my country missing or its list short?
+Wikimedia leaves out some countries to protect readers there, and hides small counts everywhere. A country needs at least three websites above that line to appear here.
+
+### What is left out?
+Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service.
+
 ### Who founded Ascension Technologies?
 Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find.
 
@@ -207,4 +233,67 @@ In Victoria, British Columbia, Canada.
 
 ### What does atdao mean?
 It is short for Ascension Technologies DAO, the open community around the company. By happy accident, atdao (also written åtdao) is the word for sun in CHamoru, the language of Guam and the Mariana Islands. We are not connected to the groups there who carry that name.
+
+### How was this list made?
+We chose which websites belong to giving and helping. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to play. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to songs, art and stories. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to personal AI. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to service and honest work. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to health and learning. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### How was this list made?
+We chose which websites belong to going out and travel. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+
+### Why is a website I know missing?
+It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
+
+### How often does it change?
+Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
 
