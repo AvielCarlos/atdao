@@ -288,7 +288,7 @@ function draw() {
   const aspect = W / H, tall = aspect < .95, c = { ...cur };
   if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
   dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
-  if (!tall) c.d *= 1 + .42 * cur.all; c.oy = cur.oy - (tall ? 0 : .13 * cur.all);      /* all seven fit under the header */ c.yaw += px * .16; c.pitch += py * .08;
+  if (!tall) c.d *= 1 + .42 * cur.all; c.oy = cur.oy + cur.all * (1 - 2 * ((bar?.offsetHeight || 67) + 17 + .032 * innerHeight) / (canvas.clientHeight || innerHeight) - (STEP * 6 + 1.35 - mid) * Math.cos(c.pitch) / (c.d * .3205));      /* the crown stands just under the header, and the rest follow it down */ c.yaw += px * .16; c.pitch += py * .08;
   const offX = c.x, [{ eye, vp, r, u, f }, offY] = stand(c, viewProj(c, aspect), c.oy + (tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0), aspect, 1 - z);
   if (stops) label(vp, offX, offY);
   share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
