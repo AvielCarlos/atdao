@@ -63,6 +63,8 @@ if (genes.includes('touch')) {
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { [near[0], near[1]] = spot(e); over = 1; } }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => over = 0);
 }
+/* At rest the body is faint, so one thing at a time holds the eye. It wakes where someone touches or moves, and as the page travels between levels */
+let awake = 0, stir = 0; for (const n of ['pointerdown', 'pointermove']) addEventListener(n, e => { if (n === 'pointerdown' || e.pointerType === 'mouse' && !e.target.closest?.('.copy,.pane,header,footer')) stir = n === 'pointerdown' ? 1 : Math.max(stir, .55); }, { passive: true });
 let was = scrollY, pace = 1;
 if (genes.includes('time')) field.pace = dt => { const speed = (scrollY - was) / Math.max(dt, .008) / innerHeight; was = scrollY; pace += (1 + Math.max(-9, Math.min(9, speed * 4)) - pace) * (1 - Math.exp(-dt * 4)); return pace; };
 field.layer = (c, form, light, hue, y, dt) => {
@@ -70,7 +72,8 @@ field.layer = (c, form, light, hue, y, dt) => {
   const i = Math.min(last - 1, Math.floor(form)), t = form - i, still = field.still(); want[2] *= still ? 0 : Math.exp(-dt * 1.5); { const k = 1 - Math.exp(-dt * 7); for (let j = 0; j < 3; j++) hit[j] += (want[j] - hit[j]) * k; if (still) hit[2] = 0; } near[2] += ((over && !still ? 1 : 0) - near[2]) * (1 - Math.exp(-dt * 5));
   gl.useProgram(p); field.setWave(u); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, i * N * 16); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, (i + 1) * N * 16);
   gl.uniformMatrix4fv(u.VP, false, c.vp); gl.uniform2f(u.off, c.offX, c.offY); gl.uniform4f(u.hit, hit[0], hit[1], hit[2], c.aspect < .95 ? 0 : Math.min(1, Math.max(Math.abs(c.offX) * 3 - .3, c.turn * 1.6, 0))); gl.uniform3fv(u.near, near); gl.uniform1f(u.t, t); gl.uniform1f(u.time, c.clock); gl.uniform1f(u.beat, c.beat); gl.uniform1f(u.px, c.px); gl.uniform1f(u.cy, y); gl.uniform1f(u.wild, still ? 0 : WILD[i]); gl.uniform1f(u.asp, c.aspect);
-  gl.uniform3fv(u.hue, hue.map(n => n * .5 + .5)); gl.uniform1f(u.light, light * (LIGHT[i] + (LIGHT[i + 1] - LIGHT[i]) * t)); gl.drawArrays(gl.POINTS, 0, N);
+  gl.uniform3fv(u.hue, hue.map(n => n * .5 + .5)); stir *= Math.exp(-dt * .9); awake += (Math.max(stir, c.turn * .8) - awake) * (1 - Math.exp(-dt * 2.2));
+  gl.uniform1f(u.light, light * (.2 + .8 * (still ? 0 : awake)) * (LIGHT[i] + (LIGHT[i + 1] - LIGHT[i]) * t)); gl.drawArrays(gl.POINTS, 0, N);
 };
 field.kick();
 })();
