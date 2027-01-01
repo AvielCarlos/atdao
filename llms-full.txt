@@ -16,7 +16,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 ## The path, from the first level to the top
 - Giving back (sharing what grows): When the work does well, other people should feel it. A set share of profit goes to charity, with a public record of what was given.
 - Vitality (what brings you alive): Everything here grew from one question: what brings you alive? True Vitality is the philosophy under these projects, and the places it could become. None of the places are built yet.
-- Creative works (songs, art and stories): Stories you can sing, and art to sit with. Made by Aviel, the founder.
+- Creative works (every form of art and media): Music, film, books, live shows, and every other way people make something new. Any form of creative expression belongs here. The works below are made by Aviel, the founder.
 - Connectome (seeing your own path): See where you are, and the next real step. A personal AI that starts from where you are and where you want to be. It is also our name for how all of this connects.
 - Eviva (care of others): What you give becomes another’s growth and another’s joy. Eviva is care of others. Here it means honest work: someone needs a thing done, and someone nearby does it well.
 - iVive (care of self): More capable, more well, more whole. iVive is care of self: whatever trains, rests or grows your own mind and body. It is what makes the rest possible.
@@ -33,7 +33,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Privacy: What atdao.org Counts and What It Never Does](https://atdao.org/privacy/): What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies.
 - [Top Giving and Charity Websites: The Root Leaderboard](https://atdao.org/top-websites/giving-back/): The ten most looked-up websites for giving and helping, from open Wikipedia data, updated every two weeks. Charities, fundraisers and places to help.
 - [Top Websites for Play and Games: The Sacral Leaderboard](https://atdao.org/top-websites/vitality/): The ten most looked-up websites for play, from open Wikipedia data, updated every two weeks. Games, play and the people you play with.
-- [Top Music, Art and Story Websites: Solar Plexus Leaderboard](https://atdao.org/top-websites/creative-works/): The ten most looked-up websites for songs, art and stories, from open Wikipedia data, updated every two weeks. Songs, art and stories, to make and to share.
+- [Top Music, Film, Book and Art Websites: Solar Plexus](https://atdao.org/top-websites/creative-works/): The ten most looked-up websites for every kind of art and media, from open Wikipedia data, updated every two weeks. Music, concerts, film, books, art and more.
 - [Top AI Websites and Assistants: The Heart Leaderboard](https://atdao.org/top-websites/connectome/): The ten most looked-up websites for personal AI, from open Wikipedia data, updated every two weeks. AI assistants people turn to.
 - [Top Job and Service Websites: The Throat Leaderboard](https://atdao.org/top-websites/eviva/): The ten most looked-up websites for service and honest work, from open Wikipedia data, updated every two weeks. Where people find work, and find help.
 - [Top Health and Learning Websites: Third Eye Leaderboard](https://atdao.org/top-websites/ivive/): The ten most looked-up websites for health and learning, from open Wikipedia data, updated every two weeks. Looking after yourself, and growing what you know.
@@ -253,13 +253,16 @@ It may sit under another level, have no article of its own, or be looked up too 
 Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
 
 ### How was this list made?
-We chose which websites belong to songs, art and stories. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
+We chose which websites belong to every kind of art and media. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.
 
 ### Why is a website I know missing?
 It may sit under another level, have no article of its own, or be looked up too rarely to be counted.
 
 ### How often does it change?
 Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
+
+### What counts as creative work?
+Any site made mainly for enjoying, finding or making creative work: music, concerts and theatre, film and video, books and comics, pictures and design, and the tools to make your own. Social networks are left out, and games sit under Vitality. Concert and ticket sites count here and under Aventi, because a live show is both.
 
 ### How was this list made?
 We chose which websites belong to personal AI. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.

@@ -39,3 +39,5 @@
 .seats b{font:400 1.24rem/1.25 Marcellus,serif}.seats span{color:var(--soft)}.seats a:hover b{text-decoration:underline;text-decoration-thickness:1px}
 @media(max-width:900px),(max-aspect-ratio:95/100){.seatpage{min-height:calc(100svh - 72px);padding-top:40svh}.seatpage .copy{width:auto}}
 @media(max-width:700px){.seats a{grid-template-columns:minmax(0,1fr);gap:2px}}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:30px 44px;margin-top:26px}.forms h3{font:400 1.3rem/1.2 Marcellus,serif}.forms ol{list-style:none;margin:10px 0 0;padding:0}
+.forms li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.forms .logo{width:40px;height:40px;font-size:1.2rem}.forms li b{font-weight:500}.forms small{color:var(--soft);font-size:.96rem;font-variant-numeric:tabular-nums}

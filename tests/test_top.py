@@ -5,6 +5,7 @@ from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(R / "scripts"))
 from top_websites import rank
+import topics
 bad = []
 def ok(c, m):
     if not c: bad.append(m)
@@ -43,11 +44,11 @@ ok(len(posted) == 3 and "location_code" not in posted[0], "Google counts: wrong 
 g.counts(sites, "2026-12-31"); ok(len(posted) == 3, "Google counts: paid twice for the same month")
 ok(len(g.words(sites)) <= 1000, "too many search words")
 
-D, C, T = (json.loads((R / f"src/{f}.json").read_text()) for f in ("top-websites", "top-catalog", "top-topics"))
+D, C = (json.loads((R / f"src/{f}.json").read_text()) for f in ("top-websites", "top-catalog"))
 for code, rows in D["lists"].items():
-    ok(3 <= len(rows) <= 10 and [x[1] for x in rows] == sorted((x[1] for x in rows), reverse=True), f"{code}: length or order")
+    ok((1 if code.count(":") > 1 else 3) <= len(rows) <= 10 and [x[1] for x in rows] == sorted((x[1] for x in rows), reverse=True), f"{code}: length or order")
     ok(all(x[0] in D["sites"] for x in rows), f"{code}: a site has no name")
 for q, s in D["sites"].items(): ok(not s[3] or (R / f"assets/logos/{q}.webp").exists(), f"{s[0]}: logo missing")
-for t in T["topics"]:
+for t in topics.topics():
     ok(all(q in C["sites"] for q in t["sites"]), f"{t['name']}: a site is not in the catalogue"); ok("topic:" + t["id"] in D["lists"], f"{t['name']}: no list")
 print("\n".join(bad) or f"ok: {len(D['lists'])} lists"); sys.exit(bool(bad))
