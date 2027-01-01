@@ -60,7 +60,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 
 ## Vitality
 - [Visit Vitality](https://vitality.atdao.org/): vitality.atdao.org
-- [Join the guest list](https://form.jotform.com/262787204088061): Be first to hear about stays
+- [Join the guest list](https://vitality.atdao.org/guest-list/): Be first to hear about stays
 - [Instagram](https://www.instagram.com/vitalityvillages/): @vitalityvillages
 - [YouTube](https://www.youtube.com/@VitalityVillages): @VitalityVillages
 
@@ -144,7 +144,7 @@ Seven: Find Great Service, Event Beautification Victoria, Find Great Leads, Aven
 No. Those are separate American organizations. This is Ascension Technologies Inc. of Victoria, BC, Canada.
 
 ### How can I take part?
-Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can start with the open code on GitHub.
+Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can say hello there and tell us what they make.
 
 ### What is a personal AI operating system?
 It is one place where an AI keeps track of your goals, your time and what matters to you, and helps you act on them. A chatbot waits for a question. A personal AI operating system remembers the direction you are heading and suggests the next step.
@@ -165,7 +165,7 @@ Internet of Opportunities. It is Connectome’s map of things a person could do 
 Sensitive or irreversible actions need your approval. You decide what it remembers and which paths matter most.
 
 ### Is Connectome open source?
-The web app’s code is public on GitHub, and contributions are welcome.
+Not at the moment. Its code is private. You can still shape it: try it, then tell us on Telegram what would make it better.
 
 ### What does a DAO contributor do?
 Whatever helps the community reach its goal: writing code, testing, design, research, writing, translating, moderating or voting on proposals. Most people start with one small, useful thing.

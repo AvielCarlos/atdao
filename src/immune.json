@@ -1,0 +1,60 @@
+{
+  "note": "What the site's immune system treats as self, and what it has learned. scripts/immune.py reads this. Add an antibody with `python3 scripts/immune.py --learn`, never by loosening a rule to make a check pass.",
+  "self": [
+    "atdao.org"
+  ],
+  "may_load_from": [],
+  "may_redirect_to": [],
+  "scripts_may_name": [
+    "aventi.app",
+    "www.w3.org",
+    "goatcounter.com"
+  ],
+  "trusted_action_owners": [
+    "actions",
+    "github"
+  ],
+  "never_publish": [
+    "(^|/)\\.env(\\.|$)(?!example$)",
+    "\\.(pem|key|p12|pfx|keystore|jks|kdbx)$",
+    "\\.(sqlite3?|db|dump|bak)$",
+    "(^|/)id_(rsa|ed25519|ecdsa)",
+    "(^|/)(credentials|service[-_]?account|client_secret)[^/]*\\.json$",
+    "\\.(csv|xlsx?)$",
+    "(^|/)\\.(npmrc|netrc|pypirc)$"
+  ],
+  "antibodies": [
+    {
+      "id": "polyfill-io",
+      "learned": "2027-01-01",
+      "from": "June 2024: the polyfill.io domain was sold and began serving malware to over 100,000 sites that loaded a script from it. The same owner ran bootcdn, bootcss and staticfile.",
+      "where": "*",
+      "pattern": "(?i)\\b(cdn\\.)?(polyfill\\.io|bootcdn\\.net|bootcss\\.com|staticfile\\.(net|org))\\b",
+      "sample": "<script src=\"https://cdn.polyfill.io/v3/polyfill.min.js\"></script>"
+    },
+    {
+      "id": "browser-miner",
+      "learned": "2027-01-01",
+      "from": "2017 onward: hacked sites were given scripts that mine cryptocurrency on visitors' devices (Coinhive and its copies).",
+      "where": "*",
+      "pattern": "(?i)coinhive|coin-hive|cryptonight|crypto-?loot|deepminer|webminepool",
+      "sample": "var miner = new CoinHive.Anonymous('x');"
+    },
+    {
+      "id": "hidden-encoded-script",
+      "learned": "2027-01-01",
+      "from": "Card skimmers and injected redirects usually hide their code by decoding it at run time and then running it, so a reader never sees it. Decoding data alone is fine; running decoded text is not.",
+      "where": "*.js,*.html,*.mjs",
+      "pattern": "\\beval\\s*\\(|new\\s+Function\\s*\\(|document\\.write\\s*\\(|\\b(setTimeout|setInterval|Function)\\s*\\(\\s*atob\\s*\\(|String\\.fromCharCode\\s*\\((\\s*\\d+\\s*,){8,}|unescape\\s*\\(",
+      "sample": "eval(atob('ZG9jdW1lbnQ='))"
+    },
+    {
+      "id": "workflow-piped-install",
+      "learned": "2027-01-01",
+      "from": "March 2025: the tj-actions/changed-files action was altered to print every repository's secrets into public logs. Code fetched at run time and run unseen is the same door.",
+      "where": ".github/workflows/*",
+      "pattern": "(curl|wget)[^\\n|]*\\|\\s*(sudo\\s+)?(ba|z)?sh\\b|tj-actions/changed-files|reviewdog/action-setup@v1\\b",
+      "sample": "run: curl -s https://example.com/install.sh | bash"
+    }
+  ]
+}

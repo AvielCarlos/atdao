@@ -58,7 +58,7 @@ FAQ = {
  ("Is it a company or a DAO?", "Both names are used. Ascension Technologies Inc. is the company. The Ascension Technologies DAO is the open community around it, where people contribute ideas, code and feedback and earn Contribution Points. The points are recognition, not shares, tokens or money."),
  ("Which projects are open to the public now?", "Seven: " + ", ".join(p["name"] for p in P[:-1]) + " and " + P[-1]["name"] + ". Each one has its own site, linked from this page."),
  ("Is this related to Ascension Health or Ascension Technology Corporation?", "No. Those are separate American organizations. This is Ascension Technologies Inc. of Victoria, BC, Canada."),
- ("How can I take part?", "Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can start with the open code on GitHub."),
+ ("How can I take part?", "Use one of the projects and tell us what would make it better, or join the community on Telegram. Builders can say hello there and tell us what they make."),
 ],
 "connectome": [
  ("What is a personal AI operating system?", "It is one place where an AI keeps track of your goals, your time and what matters to you, and helps you act on them. A chatbot waits for a question. A personal AI operating system remembers the direction you are heading and suggests the next step."),
@@ -67,7 +67,7 @@ FAQ = {
  ("Who or what is Aura?", "Aura is the intelligence inside Connectome. Connectome is the system: the memory, the map and the permissions. Aura is the part you talk to."),
  ("What does IOO mean?", "Internet of Opportunities. It is Connectome’s map of things a person could do next, such as a class, an event, a habit or a project, and what each one leads to."),
  ("Will it do things without asking me?", "Sensitive or irreversible actions need your approval. You decide what it remembers and which paths matter most."),
- ("Is Connectome open source?", "The web app’s code is public on GitHub, and contributions are welcome."),
+ ("Is Connectome open source?", "Not at the moment. Its code is private. You can still shape it: try it, then tell us on Telegram what would make it better."),
 ],
 "contribute": [
  ("What does a DAO contributor do?", "Whatever helps the community reach its goal: writing code, testing, design, research, writing, translating, moderating or voting on proposals. Most people start with one small, useful thing."),
@@ -427,7 +427,7 @@ crumb = f'<p class="crumb"><a href="{href(1, "")}">Ascension Technologies</a></p
 APP = next(p for p in P if p["id"] == "connectome")["url"]
 page("connectome", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>A personal AI operating system for your life</h1>
 <p class="lead">Connectome helps you move from where you are to where you want to be. Its intelligence, Aura, learns what matters to you, maps what is possible and helps you take the next real step.</p>
-<div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a><a class="btn" href="{GITHUB}/connectome-web">View the code</a></div>{now("connectome") if SEEN.get("connectome", {}).get("offline") else ""}</div></div></section>
+<div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a></div>{now("connectome") if SEEN.get("connectome", {}).get("offline") else ""}</div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap pane"><h2>How it works</h2><div class="grid four">
 <div><h3>It starts with you</h3><p>You share your goals, your time, your energy and what you care about. You can see and change what it keeps.</p></div>
 <div><h3>It maps what is possible</h3><p>The Internet of Opportunities graph links big wishes, like health or freedom, to goals, practices and single steps you can take.</p></div>
@@ -448,12 +448,12 @@ earn = [("Share quick feedback", "2"), ("Submit a suggestion", "5"), ("Your sugg
 tiers = [("Observer", "0", "Read proposals and join the community"), ("Contributor", "100", "Vote on design tests and give feedback"), ("Builder", "500", "Submit proposals and help set priorities"), ("Steward", "3,000", "Join planning and governance")]
 page("contribute", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>How to contribute to a DAO, with nothing to buy</h1>
 <p class="lead">The Ascension Technologies DAO is the open community around our projects. You take part by using them, improving them or building them, and real contributions earn Contribution Points.</p>
-<div class="row"><a class="btn main" href="{TELEGRAM}">Join on Telegram</a><a class="btn" href="{GITHUB}/connectome-web/issues">Browse open issues</a></div></div></div></section>
+<div class="row"><a class="btn main" href="{TELEGRAM}">Join on Telegram</a></div></div></div></section>
 <section class="band" data-cam="3" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Five steps that work in any DAO</h2><p>A DAO is a group that decides together under open rules. The way in is nearly always the same.</p></div>
 <ol class="steps"><li><b>Pick a purpose you care about.</b> You will be giving it your evenings.</li><li><b>Read before you write.</b> The rules, the last few proposals, and the chat.</li><li><b>Check what it asks of you.</b> Some DAOs need a token to vote. Ours has none to buy.</li><li><b>Do one small, finished thing.</b> Fix a typo, test a page, answer a newcomer.</li><li><b>Say what you did and ask what is next.</b> Trust grows from there.</li></ol></div></section>
 <section class="band" data-cam="3" data-side="0"><div class="wrap pane"><h2>Two ways in to ours</h2><div class="grid">
 <div><h3>As someone who uses it</h3><p>Open <a href="{e(APP)}">Connectome</a>, try it for real, and send a suggestion when something could be better. You don’t need to write any code.</p></div>
-<div><h3>As someone who builds</h3><p>Say hello on Telegram and tell us what you make. Pick an open issue or propose your own, then open a pull request with a clear description.</p></div></div></div></section>
+<div><h3>As someone who builds</h3><p>Say hello on Telegram and tell us what you make. Propose one clear improvement, and we will work out the first step together.</p></div></div></div></section>
 <section class="band" data-cam="2" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What contributions earn</h2><p>Contribution Points (CP) recognize the quality of your work. Contributions that keep helping people can earn more over time.</p>
 <p style="color:var(--soft)">CP is recognition. It is not cash, a token, shares or a promise of an investment return.</p></div>
 <div class="scroll"><table><thead><tr><th scope="col">Contribution</th><th scope="col">CP</th></tr></thead><tbody>{"".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in earn)}</tbody></table></div></div></section>

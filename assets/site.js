@@ -25,4 +25,11 @@ const go = () => { const all = [...document.querySelectorAll('main :is(.center .
   const io = new IntersectionObserver(es => { let i = 0; for (const { target: x, isIntersecting: on, boundingClientRect: r } of es) if (on || r.top < 0) { io.unobserve(x); x.style.setProperty('--i', on ? Math.min(i++, 6) : 0); x.classList.add('came'); x.classList.remove('wait'); setTimeout(() => x.classList.remove('came'), 2600); } }, { rootMargin: '0px 0px -7% 0px' });
   for (const x of all) { x.classList.add('wait'); io.observe(x); } };
 if (document.readyState === 'complete') go(); else addEventListener('load', go);
+/* away: a mouse that has been here and leaves lets the page rest a little darker. Never for touch, never while someone uses the keyboard, and never before the mouse was seen (FAMILY.md, "Away") */
+(() => {
+const body = document.body, page = document.documentElement; let keys = false, seen = false, wait = 0;
+const back = () => { clearTimeout(wait); body.classList.remove('away'); };
+page.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse' || !seen || keys) return; clearTimeout(wait); wait = setTimeout(() => body.classList.add('away'), 350); });
+for (const n of ['pointerenter', 'pointermove']) page.addEventListener(n, e => { if (e.pointerType === 'mouse') { seen = true; keys = false; } back(); }, { passive: true });
+addEventListener('pointerdown', back, { passive: true }); addEventListener('keydown', () => { keys = true; back(); });
 })();

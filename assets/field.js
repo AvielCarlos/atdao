@@ -145,7 +145,7 @@ const HEAD = WAVE + `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 
 let bgP, lineP, meshP, dustP;
 try {
 bgP = prog(`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`,
-`uniform vec2 res,at;uniform vec3 hue;uniform float dim,beat;out vec4 o;${WAVE}
+`uniform vec2 res,at;uniform vec3 hue;uniform float dim,beat,fog;out vec4 o;${WAVE}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 float mist(vec2 p){float s=0.,a=.55;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(.866,-.5,.5,.866)*p*1.732+3.1;a*=.5;}return s;}
@@ -153,7 +153,7 @@ void main(){vec2 p=(gl_FragCoord.xy/res*2.-1.);vec2 q=(p-at)*vec2(res.x/res.y,1.
 vec3 deep=hue*.045+vec3(.012,.011,.02);vec3 c=deep*.7+hue*(.15*exp(-d*d*1.5)+.035*exp(-d*.9))*dim;
 /* light leaves the center: mist it passes through, and six soft beams that turn slowly */
 vec2 m=q*1.1+vec2(beat*.012,-beat*.008);float w=mist(m),v=mist(m*1.35+w*1.7);vec3 kin=mix(hue.brg,hue.gbr,.35)*.8+hue*.35;
-c+=(hue*pow(v,2.)*.34+kin*pow(w,3.)*.2)*exp(-d*.95)*dim;float a=atan(q.y,q.x)+beat*.01;c+=hue*pow(.5+.5*cos(a*6.+v*1.6),3.)*exp(-d*1.7)*smoothstep(.0,.5,d)*.055*dim;
+c+=(hue*pow(v,2.)*.34+kin*pow(w,3.)*.2)*exp(-d*.95)*dim*fog;float a=atan(q.y,q.x)+beat*.01;c+=hue*pow(.5+.5*cos(a*6.+v*1.6),3.)*exp(-d*1.7)*smoothstep(.0,.5,d)*.055*dim;
 c*=1.-.5*smoothstep(.55,1.75,length(p));float k=wave(p).z;c+=(hue*.4+.06)*k*k*1.6;o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
 
 lineP = prog(`layout(location=0)in vec2 q;layout(location=1)in vec3 a;layout(location=2)in vec3 b;layout(location=3)in vec2 t;layout(location=4)in vec2 g;
@@ -174,10 +174,10 @@ float e=.5+pulse*(k>2.?2.6:.75);o=vec4((mix(col.rgb,vec3(1.),core*(.1+.42*pulse)
 meshP = prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 g;${HEAD}uniform vec3 eye;out vec3 vn;out vec3 ve;out float u;out vec4 col;flat out float sp;flat out float g0;
 void main(){int i=int(g.x);g0=g.x;sp=i>13?.22:.03;vec4 W=M[i]*vec4(p,1.);vn=mat3(M[i])*n;ve=eye-W.xyz;u=g.y;vec4 P=VP*W;P.xy+=off*P.w;vec3 k=wave(P.xy/max(P.w,.1));P.xy+=k.xy*P.w;gl_Position=P;col=C[i];col.a*=1.+k.z;
 col.a*=smoothstep(.3,2.,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
-`in vec3 vn,ve;in float u;in vec4 col;flat in float sp;flat in float g0;out vec4 o;void main(){vec3 v=normalize(ve),n=normalize(vn);float f=abs(dot(n,v)),rim=pow(1.-f,2.4);
+`in vec3 vn,ve;in float u;in vec4 col;flat in float sp;flat in float g0;uniform float skinned;out vec4 o;void main(){vec3 v=normalize(ve),n=normalize(vn);float f=abs(dot(n,v)),rim=pow(1.-f,2.4);
 vec3 l=normalize(vec3(.4,.85,.3));float s=pow(abs(dot(n,normalize(l+v))),40.);
 /* glass with a skin thin enough to split light, lit from the heart of the flower */
-vec3 skin=.5+.5*cos(6.2832*(f*1.2+u*.4+vec3(0.,.33,.67))),tint=mix(col.rgb,col.rgb*.45+skin*.7,.24+.6*rim);float heart=exp(-u*4.)*step(.001,u)*(1.-step(13.5,g0));
+vec3 skin=.5+.5*cos(6.2832*(f*1.2+u*.4+vec3(0.,.33,.67))),tint=mix(col.rgb,col.rgb*.45+skin*.7,min(1.,(.24+.6*rim)*skinned));float heart=exp(-u*4.)*step(.001,u)*(1.-step(13.5,g0));
 o=vec4((tint*(.03+.25*rim+.085*u*u*u+.15*heart)+vec3(1.,.96,.9)*s*sp*1.5)*col.a,1.);}`);
 
 dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,beat,px,sp;out float a;out float m;${WAVE}${LENS}
@@ -297,18 +297,18 @@ function draw() {
   const ms = new Float32Array(M.flatMap(m => [...m])), cs = new Float32Array(C.flat());
 
   film?.begin(W, H); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
-  gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, cur.h); gl.uniform1f(bgP.u.dim, dimAll); gl.uniform1f(bgP.u.beat, beat); share.setWave(bgP.u); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, cur.h); gl.uniform1f(bgP.u.dim, dimAll); gl.uniform1f(bgP.u.beat, beat); gl.uniform1f(bgP.u.fog, tuned('mist')); share.setWave(bgP.u); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   for (const [P, v] of [[meshP, meshV], [lineP, lineV]]) {
     gl.useProgram(P.p); share.setWave(P.u); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, ms); gl.uniform4fv(P.u.C, cs); gl.uniform2f(P.u.off, offX, offY); gl.bindVertexArray(v);
-    if (P === meshP) { gl.uniform3fv(P.u.eye, eye); gl.drawArrays(gl.TRIANGLES, 0, nTris); }
+    if (P === meshP) { gl.uniform3fv(P.u.eye, eye); gl.uniform1f(P.u.skinned, tuned('skin')); gl.drawArrays(gl.TRIANGLES, 0, nTris); }
     else { gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.px, scale); gl.uniform1f(P.u.time, beat); gl.uniform1f(P.u.film, film ? 1 : 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nLines); }
   }
   gl.useProgram(dustP.p); share.setWave(dustP.u); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.beat, beat); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll * .55); gl.uniform3fv(dustP.u.H, HUE.flat());
   gl.bindVertexArray(dustV); gl.drawArrays(gl.POINTS, 0, DUST);
   share.layer?.(share.view, cur.form, body * dimAll * (1 - share.zoom) * (1 + .2 * cur.turn), cur.h, cur.y, step);
   share.web?.(share.view, dimAll * (1 - share.zoom), cur.h, step, woven);
-  film?.end(.62);
+  film?.end(.62 * tuned('glow'));
 }
 const fitFor = c => { const a = W / H; return { fit: c.path > .5 ? 1.12 : c.d > 12 ? Math.max(1, .62 / a) : Math.max(1, .86 / a), up: c.d > 12 && c.pitch < 1 ? 0 : c.pitch > 1.2 ? 0 : 1 }; };
 
