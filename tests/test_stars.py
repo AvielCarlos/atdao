@@ -20,3 +20,5 @@ assert js["stars"].count("tale: '") == js["stars"].count("translated by") >= 8, 
 for k in js: assert on == (f"assets/{k}.js" in home), "rebuild the site"
 if on: assert "hidden star" in (R / "privacy/index.html").read_text(), "say on the privacy page what the stars keep"
 print("ok: stars,", sum(len(d["t"]) + len(d["w"]) for d in S.values()), "points")
+# A Mac drops light that is drawn with no alpha on this see-through canvas, so every shader here must give its light an alpha. Linux test browsers draw it either way.
+for body in __import__("re").findall(r"out vec4 o;void main\(\)\{.*?\}`", js["merkaba"], __import__("re").S): assert "o.a=" in body, "merkaba.js draws light with no alpha, which a Mac does not show"

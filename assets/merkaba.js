@@ -37,16 +37,20 @@ for (const m of sets) m.addEventListener('click', e => { const b = e.target.clos
 const field = window.field; if (!field || !window.Coins || !sets.length) return;
 const canvas = document.createElement('canvas'); canvas.id = 'portal'; canvas.setAttribute('aria-hidden', 'true');
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) return;
-let K, edgeP, faceP, lightP, quad; const LOGOS = new URLSearchParams(location.search).get('logos') || 'touch';
+let K, edgeP, faceP, lightP, quad;
 try {
 K = Coins(gl); quad = K.quadV;
 edgeP = K.prog(`layout(location=0)in vec2 q;uniform mat4 VP;uniform vec3 A,B;uniform vec2 res;uniform float w;uniform vec2 dz;out float x,t,z;void main(){vec4 a=VP*vec4(A,1.),b=VP*vec4(B,1.);vec2 d=normalize((b.xy/b.w-a.xy/a.w)*res);t=q.x*.5+.5;x=q.y;vec4 p=mix(a,b,t);z=dz.y>0.?clamp((dz.x-p.w)/dz.y,-1.,1.):0.;p.xy+=vec2(-d.y,d.x)*q.y*w*(1.+.35*z)/res*2.*p.w;gl_Position=p;}`,
-`in float x,t,z;uniform vec3 hue;uniform float a,b0,b1,time,run,w;out vec4 o;void main(){float d=abs(x)*w,k=exp(-d*d/2.6)+exp(-d*.24)*.2;float near=mix(b0,b1,t)+pow(mix(b0,b1,t),2.)*.6;float r=pow(.5+.5*cos(6.2832*(t-time*.2+run)),16.);o=vec4(mix(hue,vec3(1.,.97,.9),.3+.4*r)*k*(a*(.55+.9*r)+near*a*1.5)*smoothstep(1.,.7,abs(x))*(z<0.?1.+.68*z:1.+.5*z),0.);}`);
+`in float x,t,z;uniform vec3 hue;uniform float a,b0,b1,time,run,w;out vec4 o;void main(){float d=abs(x)*w,k=exp(-d*d/2.6)+exp(-d*.24)*.2;float near=mix(b0,b1,t)+pow(mix(b0,b1,t),2.)*.6;float r=pow(.5+.5*cos(6.2832*(t-time*.2+run)),16.);o=vec4(mix(hue,vec3(1.,.97,.9),.3+.4*r)*k*(a*(.55+.9*r)+near*a*1.5)*smoothstep(1.,.7,abs(x))*(z<0.?1.+.68*z:1.+.5*z),0.);o.a=min(1.,max(o.r,max(o.g,o.b)));}`);
 faceP = K.prog(`uniform mat4 VP;uniform vec3 T[3];out vec3 c;void main(){int i=gl_VertexID%3;c=vec3(i==0,i==1,i==2);gl_Position=VP*vec4(T[i],1.);}`,
-`in vec3 c;uniform vec3 hue;uniform float a,lit;out vec4 o;void main(){float e=min(c.x,min(c.y,c.z));o=vec4(hue*a*(.018+lit+.11*exp(-e*9.)),0.);}`);
-/* a point of light, and a logo drawn in that light instead of its own colours: white parts fall away, whatever the logo's colours are */
+`in vec3 c;uniform vec3 hue;uniform float a,lit;out vec4 o;void main(){float e=min(c.x,min(c.y,c.z));o=vec4(hue*a*(.018+lit+.11*exp(-e*9.)),0.);o.a=min(1.,max(o.r,max(o.g,o.b)));}`);
+/* a point of light, and a logo made of light in its own colours: its white parts fall away, black ones glow white, and the lines behind it dim so it reads */
 lightP = K.prog(`layout(location=0)in vec2 q;uniform mat4 VP,M;uniform float s;out vec2 uv,p;void main(){uv=vec2(q.x*.5+.5,.5-q.y*.5);p=q;gl_Position=VP*M*vec4(q*s,0.,1.);}`,
-`in vec2 uv,p;uniform sampler2D face;uniform vec3 hue;uniform float glow,mark,pale;out vec4 o;void main(){float d=dot(p,p),g=(exp(-d*5.)*.55+exp(-d*60.)*1.4)*glow*smoothstep(1.,.6,d);vec4 t=texture(face,uv);vec3 c=t.rgb/max(t.a,.01);float v=t.a*mix(1.-min(c.r,min(c.g,c.b)),max(c.r,max(c.g,c.b)),pale);o=vec4(hue*g+mix(hue,vec3(1.,.97,.9),.55)*smoothstep(.12,.6,v)*mark,0.);}`);
+`in vec2 uv,p;uniform sampler2D face;uniform vec3 hue;uniform float glow,mark,pale;out vec4 o;void main(){float d=dot(p,p),g=(exp(-d*5.)*.55+exp(-d*60.)*1.4)*glow*smoothstep(1.,.6,d);vec4 t=texture(face,uv),b=textureLod(face,uv,4.2);vec3 c=t.rgb/max(t.a,.01),e=b.rgb/max(b.a,.01);
+float v=t.a*mix(1.-min(c.r,min(c.g,c.b)),max(c.r,max(c.g,c.b)),pale),k=smoothstep(.1,.5,v),n=b.a*mix(1.-min(e.r,min(e.g,e.b)),max(e.r,max(e.g,e.b)),pale),top=max(c.r,max(c.g,c.b)),tob=max(e.r,max(e.g,e.b));
+vec3 W=vec3(1.,.97,.9),own=mix(W,c/max(top,.01),smoothstep(.2,.45,top)),air=mix(W,e/max(tob,.01),smoothstep(.2,.45,tob));
+float edge=1.-smoothstep(.35,.95,n);o.rgb=hue*g+(own*k*(.62+.5*edge)+W*k*(.1+.32*edge)+air*n*.55*(1.-k))*mark*smoothstep(1.,.8,d);
+o.a=min(1.,max(max(o.r,max(o.g,o.b)),mark*.62*exp(-d*d*2.6)*smoothstep(1.,.6,d)));}`);
 } catch (e) { console.warn('merkaba:', e.message); return; }
 document.getElementById('field').after(canvas); root.classList.add('stars');
 
@@ -113,7 +117,7 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
   const fine = Math.min(1, Math.max(.6, canvas.clientWidth / 1000)) * Math.max(1, W / canvas.clientWidth * .8);
   for (const d of draws) if (d.here > .05) d.v.pts.forEach((p, i) => { const S = .4 * d.here * (1 + .2 * p.open), a0 = beat * .5 * (i % 2 ? -1 : 1) + i, tip = (sg, k) => k < 0 ? p.at.map((m, j) => m + d.axis[j] * S * sg) : p.at.map((m, j) => m - d.axis[j] * S * sg / 3 + S * .943 * (Math.cos(a0 + k * third + (sg < 0 ? Math.PI : 0)) * d.front[j] + Math.sin(a0 + k * third + (sg < 0 ? Math.PI : 0)) * d.side[j]));
     gl.useProgram(edgeP.p); gl.uniform1f(edgeP.u.w, 11 * fine); gl.uniform2f(edgeP.u.dz, VP[3]*p.at[0] + VP[7]*p.at[1] + VP[11]*p.at[2] + VP[15], S);
-    for (const sg of [1, -1]) { const V = [-1, 0, 1, 2].map(k => tip(sg, k)); gl.uniform3fv(edgeP.u.hue, sg > 0 ? LINE : d.hue.map(n => n * .8 + .2)); gl.uniform1f(edgeP.u.b0, 0); gl.uniform1f(edgeP.u.b1, 0); gl.uniform1f(edgeP.u.a, (LOGOS === 'light' ? .42 : .75) * d.here * (1 + .5 * p.open)); for (const [x, y] of [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]]) { gl.uniform3fv(edgeP.u.A, V[x]); gl.uniform3fv(edgeP.u.B, V[y]); gl.drawArrays(gl.TRIANGLES, 0, 6); } } });
+    for (const sg of [1, -1]) { const V = [-1, 0, 1, 2].map(k => tip(sg, k)); gl.uniform3fv(edgeP.u.hue, sg > 0 ? LINE : d.hue.map(n => n * .8 + .2)); gl.uniform1f(edgeP.u.b0, 0); gl.uniform1f(edgeP.u.b1, 0); gl.uniform1f(edgeP.u.a, .75 * d.here * (1 + .5 * p.open)); for (const [x, y] of [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]]) { gl.uniform3fv(edgeP.u.A, V[x]); gl.uniform3fv(edgeP.u.B, V[y]); gl.drawArrays(gl.TRIANGLES, 0, 6); } } });
   gl.useProgram(edgeP.p); gl.uniform2f(edgeP.u.dz, 0, 0);
   /* the six ways: each joins its own point on every star, root to crown. Brighter between two stars as their points are solved */
   if (window.inner) for (const [i, w, l] of Object.entries(inner.WAYS).map(([w, l], i) => [i, w, l])) { const P = draws.map(d => d.v.pts.find(p => p.s === l.s && p.k === l.k).at); gl.uniform3fv(edgeP.u.hue, l.c);
@@ -122,9 +126,8 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
   for (const d of draws) d.v.pts.forEach((p, i) => {
     const grow = Math.max(d.here, p.s === 'w' ? d.far : 0); if (grow < .02) return;
     const s = (.42 - .12 * d.here + .1 * d.far / (d.far + d.here + 1e-6)) * grow * ease(p.born = Math.min(1, (p.born || 0) + (p.coin ? dt / .7 : 0))) * (1 + .24 * p.open), M = face(...p.at, i), D = M.map((n, j) => j < 12 ? n * s : n);
-    const lit = (size, glow, mark) => { gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.useProgram(lightP.p); gl.uniformMatrix4fv(lightP.u.VP, false, VP); gl.uniformMatrix4fv(lightP.u.M, false, M); gl.uniform1f(lightP.u.s, size); gl.uniform3fv(lightP.u.hue, p.s === 't' ? LINE : d.hue.map(n => n * .75 + .25)); gl.uniform1f(lightP.u.glow, glow); gl.uniform1f(lightP.u.mark, mark); gl.uniform1f(lightP.u.pale, d.v.d[p.s][p.k][2][0][4] === 1 ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, p.coin.logo); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); };
-    if (p.coin && LOGOS === 'touch') { lit(.3 * grow, .9 * (1 - p.open), 0); if (p.open > .02) K.draw(p.coin, VP, M.map((n, j) => j < 12 ? n * s * p.open : n), c.eye, p.s === 't' ? LINE : d.hue, { layers: 5 }); }
-    else if (p.coin) lit(.27 * grow * (1 + .24 * p.open), .12, .5 + .5 * p.open);
+    const lit = (size, glow, mark) => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.useProgram(lightP.p); gl.uniformMatrix4fv(lightP.u.VP, false, VP); gl.uniformMatrix4fv(lightP.u.M, false, M); gl.uniform1f(lightP.u.s, size); gl.uniform3fv(lightP.u.hue, p.s === 't' ? LINE : d.hue.map(n => n * .75 + .25)); gl.uniform1f(lightP.u.glow, glow); gl.uniform1f(lightP.u.mark, mark); gl.uniform1f(lightP.u.pale, d.v.d[p.s][p.k][2][0][4] === 1 ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, p.coin.logo); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); };
+    if (p.coin) { lit(.3 * grow, .9 * (1 - p.open), 0); if (p.open > .02) lit(.42 * grow * (.7 + .3 * p.open), .12 * p.open, p.open); }
     if (d.live) { const w = VP[3]*M[12] + VP[7]*M[13] + VP[11]*M[14] + VP[15], q = j => (VP[j]*M[12] + VP[4+j]*M[13] + VP[8+j]*M[14] + VP[12+j]) / w, x = (q(0) * .5 + .5) * canvas.clientWidth, y = (.5 - q(1) * .5) * canvas.clientHeight, dia = (.74 * s + (tall.matches ? .08 : .13) * d.here) / .31998 / w * canvas.clientHeight;
       p.a.style.setProperty('--d', Math.max(48, dia) + 'px'); p.a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; const half = (p.wide ||= p.a.firstElementChild.offsetWidth) / 2 + 8, view = document.documentElement.clientWidth; p.a.style.setProperty('--x', (Math.max(0, half - x) - Math.max(0, x + half - view)) + 'px'); const f = Math.min(1, Math.max(0, (d.top - y - dia / 2 - (p.s === 't' ? 30 : 6)) / 40)); p.a.style.setProperty('--f', f * d.near); p.a.classList.toggle('under', f < .4); }
   });
