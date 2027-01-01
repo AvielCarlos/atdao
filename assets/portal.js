@@ -12,12 +12,12 @@ K = Coins(gl);
 const V = `layout(location=0)in vec2 q;uniform mat4 VP,M;uniform float s;out vec2 p;void main(){p=q*s;gl_Position=VP*M*vec4(p,0.,1.);}`;
 sigil = K.prog(V, `in vec2 p;uniform vec3 hue;uniform float a,time,R,still,gather;out vec4 o;float seg(vec2 p,vec2 a,vec2 b,out float t){vec2 v=b-a;t=clamp(dot(p-a,v)/dot(v,v),0.,1.);return length(p-a-v*t);}
 void main(){vec2 v[3];for(int i=0;i<3;i++){float k=1.5708+2.0944*float(i);v[i]=R*vec2(cos(k),sin(k));}float l=0.,t;
-for(int i=0;i<3;i++){float d=seg(p,v[i],v[(i+1)%3],t),run=pow(.5+.5*cos(6.2832*(t-time*.16)),10.);l+=exp(-d*d*2600.)*(.5+.9*run)+exp(-d*9.)*.07;
-d=seg(p,v[i],vec2(0.),t);run=pow(.5+.5*cos(6.2832*(t-time*.3+float(i)/3.)),14.);l+=exp(-d*d*3600.)*(.1+run*(.7+gather*2.));}
-float r=length(p);l+=exp(-pow((r-R)*44.,2.))*.3+exp(-pow((r-R*.5)*50.,2.))*.16;l*=smoothstep(R*1.5,R,r);o=vec4(mix(hue,vec3(1.,.97,.9),.25)*l*a,0.);}`);
+for(int i=0;i<3;i++){float d=seg(p,v[i],v[(i+1)%3],t),run=pow(max(0.,.5+.5*cos(6.2832*(t-time*.16))),10.);l+=exp(-d*d*2600.)*(.5+.9*run)+exp(-d*9.)*.07;
+d=seg(p,v[i],vec2(0.),t);run=pow(max(0.,.5+.5*cos(6.2832*(t-time*.3+float(i)/3.))),14.);l+=exp(-d*d*3600.)*(.1+run*(.7+gather*2.));}
+float r=length(p);l+=exp(-pow(abs((r-R)*44.),2.))*.3+exp(-pow(abs((r-R*.5)*50.),2.))*.16;l*=smoothstep(R*1.5,R,r);o=vec4(mix(hue,vec3(1.,.97,.9),.25)*l*a,0.);}`);
 disc = K.prog(V, `in vec2 p;uniform vec3 hue;uniform float a,time,open;out vec4 o;void main(){float r=length(p)/.74,k=atan(p.y,p.x),l=0.;float reach=1.06+.62*open;
-for(int i=0;i<4;i++){float f=float(i)/3.,R=mix(1.05,reach,f)+.03*open*cos(k*(6.+float(i)*2.)+time*(i%2==0?.9:-.9));l+=exp(-pow((r-R)*mix(26.,34.,f),2.))*mix(.9,.35,f)*(.35+.65*open);}
-float swirl=pow(.5+.5*cos(k*6.+r*9.-time*2.4),3.)*smoothstep(1.,1.1,r)*smoothstep(reach,1.1,r);l+=swirl*.55*open;l+=exp(-max(r-1.,0.)*mix(9.,3.6,open))*mix(.16,.5,open)*step(.9,r);
+for(int i=0;i<4;i++){float f=float(i)/3.,R=mix(1.05,reach,f)+.03*open*cos(k*(6.+float(i)*2.)+time*(i%2==0?.9:-.9));l+=exp(-pow(abs((r-R)*mix(26.,34.,f)),2.))*mix(.9,.35,f)*(.35+.65*open);}
+float swirl=pow(max(0.,.5+.5*cos(k*6.+r*9.-time*2.4)),3.)*smoothstep(1.,1.1,r)*smoothstep(reach,1.1,r);l+=swirl*.55*open;l+=exp(-max(r-1.,0.)*mix(9.,3.6,open))*mix(.16,.5,open)*step(.9,r);
 o=vec4(mix(hue,vec3(1.,.97,.9),.3*open)*l*a,0.);}`);
 quad = K.quadV;
 } catch (e) { console.warn('portal:', e.message); return; }
