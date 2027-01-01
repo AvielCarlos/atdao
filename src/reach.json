@@ -26,7 +26,7 @@
   "find-great-service": {
    "global": {
     "kind": "Service marketplace",
-    "facts": ["In-person trades near you, plus online services", "See low, average and high price ranges before you post", "Your contact details stay hidden until you say yes"]
+    "facts": ["In-person trades near you, plus online services", "See low, average and high price ranges before you post", "Up to 3 checked providers can get your contact details, only if you agree when you send"]
    }
   },
   "aventi": {
