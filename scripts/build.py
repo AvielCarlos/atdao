@@ -28,6 +28,7 @@ LINKS = json.loads((ROOT / "src/links.json").read_text())
 SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to date by scripts/watch_sites.py
 HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load while their server is down
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
+GENES = json.loads((ROOT / "src/genes.json").read_text())   # which traits of the living figure are switched on, by page
 import topics
 LV = [v for v in topics.levels() if v["ready"]]     # the path, root to crown
 SEAT = {x["project"]: v for v in LV for x in v["places"] if "project" in x}
@@ -189,13 +190,16 @@ def ld(key):
         g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ascension Technologies", "item": SITE}, {"@type": "ListItem", "position": 2, "name": "Top websites" if key in TP else key.replace("-", " ").capitalize(), "item": SITE + T["top-websites"]["path"] if key in TP else url}] + ([{"@type": "ListItem", "position": 3, "name": TP[key]["name"], "item": url}] if key in TP else [])})
     return json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/")
 
+BODY = """
+<p style="color:var(--soft)">Around the lotuses, one body of light changes as you climb: a cell, a cell dividing, a helix, a mind, a world, a tree, a galaxy. Scroll back up and it all runs backwards. Touch it and it parts, then mends.</p>""" if "mind" in GENES.get("home", []) else ""
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
-EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["coins.js", "bloom.js", "portal.js"])} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
+EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js", "portal.js"])} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
 def page(key, body, dim=1):
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
     t = T[key]; depth = t["path"].count("/"); up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
+    genes = f' data-genes="{" ".join(GENES[key])}"' if GENES.get(key) else ""
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
     count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
@@ -235,7 +239,7 @@ def page(key, body, dim=1):
 <link rel="stylesheet" href="{up}assets/site.css">{css}
 <script type="application/ld+json">{ld(key)}</script>
 </head>
-<body data-page="{key}" data-dim="{dim}"{ready}>
+<body data-page="{key}" data-dim="{dim}"{ready}{genes}>
 <canvas id="field" aria-hidden="true"></canvas>
 {nav(depth, key)}
 <main id="main">
@@ -323,7 +327,7 @@ page("home", f'''{rail}
 <section class="band below" id="promise" data-cam="floor" data-side="0"><div class="wrap"><h2>And beneath it all, a promise</h2><p class="lead">AI as steward of life, not master of it. The Stewardship is an open doctrine for AI that serves life.</p>
 <div class="row"><a class="btn main" href="https://stewardship.atdao.org/">Read the doctrine</a><a class="btn" href="{href(0, "connectome/")}">How Connectome works</a></div></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>What you are looking at</h2>
-<p>The figure behind these pages is drawn live as you scroll. It follows the seven chakras of Indian tradition, each with its traditional number of lotus petals, rising along a central channel with two others weaving around it.</p>
+<p>The figure behind these pages is drawn live as you scroll. It follows the seven chakras of Indian tradition, each with its traditional number of lotus petals, rising along a central channel with two others weaving around it.</p>{BODY}
 <p style="color:var(--soft)">The solids inside the lotuses come from sacred geometry. Pairing them with chakras is a modern habit, and here it is our own choice. The Flower of Life rests beneath the root.{" Small, faint lotuses are levels still forming." if len(LV) < len(CH) else ""}</p>
 <p><a href="{href(0, "chakras/")}">See the shape and petals of each chakra up close</a></p></div>
 <div class="scroll"><table><thead><tr><th scope="col">Centre</th><th scope="col">Petals</th><th scope="col">Form inside</th><th scope="col">On our path</th></tr></thead><tbody>{forms}</tbody></table></div></div></section>

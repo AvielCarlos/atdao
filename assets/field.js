@@ -192,8 +192,9 @@ for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8
 const ready = [...(document.body.dataset.ready || '1111111')].map(Number), stops = document.querySelector('.stops'), marksAt = stops ? [...stops.children] : [], phone = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
 const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, dim: +(el.dataset.dim || document.body.dataset.dim || 1), v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
 let dimAll = 1;
-const share = window.field = { zoom: 0, busy: false, seen: null, kick: () => kick() };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
+const share = window.field = { zoom: 0, busy: false, seen: null, kick: () => kick(), gl, layer: null, pace: null, still: () => paused, height: () => canvas.clientHeight };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
+const formOf = (f, i) => i === 0 || f === -5 ? 0 : f >= 0 ? [1, 3, 4, 5, 6, 7, 8][f] : f === -2 ? 8 : 9;                        // which form mind.js takes in each view
 let marks = [];
 const measure = () => { marks = sections.map(s => { const r = s.el.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
 const weights = f => Array.from({ length: 7 }, (_, i) => f >= 0 ? (i === f ? 1 : .13) : f === -5 ? (i === 6 ? 1.5 : 3.1) : f === -1 ? 1.2 : f === -2 ? [1.5,1.4,1.3,1.1,.95,.9,.36][i] : f === -4 || f === -6 ? [.3,.12,.05,.05,.05,.05,.05][i] : .1);
@@ -212,6 +213,8 @@ function target() {
   o.floor = lerp(floorOf(a.f), floorOf(b.f), t); o.dome = lerp(domeOf(a.f), domeOf(b.f), t); o.earth = lerp(+(a.f === -4 || a.f === -6), +(b.f === -4 || b.f === -6), t); o.path = lerp(+(a.f === -5), +(b.f === -5), t);
   o.dim = lerp(sections[i].dim, sections[j].dim, t); o.at = weights(-9).map((_, k) => lerp(+(a.f === k), +(b.f === k), t));
   o.open = lerp(a.f === -2 ? 1 : 0, b.f === -2 ? 1 : 0, t);
+  o.form = lerp(formOf(a.f, i), formOf(b.f, j), t);
+  o.turn = share.layer && a.f >= 0 && b.f >= 0 ? Math.sin(Math.PI * t) : 0;                                                        // between two levels the lotuses step back and the change of form takes the light
   o.spine = lerp(spineOf(a.f), spineOf(b.f), t);
   return o;
 }
@@ -230,7 +233,7 @@ function viewProj(c, aspect) {
 }
 
 /* ---------- loop ---------- */
-let scale = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.6 : 1.75), W = 0, H = 0, cur = null, clock = 40, last = 0, slow = 0, px = 0, py = 0, mx = 0, my = 0, raf = 0;
+let scale = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.6 : 1.75), W = 0, H = 0, cur = null, clock = 40, last = 0, slow = 0, px = 0, py = 0, mx = 0, my = 0, raf = 0, step = 0;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = calm.matches; try { const s = localStorage.getItem('motion'); if (s) paused = s === 'off'; } catch {}
 const size = () => { W = canvas.width = Math.round(canvas.clientWidth * scale); H = canvas.height = Math.round(canvas.clientHeight * scale); measure(); };
@@ -251,12 +254,12 @@ function draw() {
   c.yaw += px * .16; c.pitch += py * .08;
   const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? .42 * cur.up * (1 - cur.path) * (1 - z) : 0;
   if (stops) label(vp, offX, offY);
-  share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, at: cur.at, path: cur.path, step: STEP, hues: HUE };
+  share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn };
   const M = [], C = [];
   for (let k = 0; k < N_GROUPS; k++) { M.push(null); C.push(null); }
   const breathe = i => 1 + .025 * Math.sin(clock * .8 - i * .9);
   for (let i = 0; i < 7; i++) {
-    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * dimAll * (ready[i] ? 1 : .3), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 : 1;
+    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (share.layer ? .86 : 1) * (1 - .5 * cur.turn) * dimAll * (ready[i] ? 1 : .3), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 : 1;
     M[G.lotus(i)] = model(y, clock * .11 * dir + i, 0, s); C[G.lotus(i)] = [...h, a * dense];
     M[G.inner(i)] = model(y + .04, -clock * .15 * dir + i, 0, s); C[G.inner(i)] = [...h.map(v => v * .8 + .15), a * .7 * dense];
     M[G.solid(i)] = model(y + (i === 6 ? 1.75 : .56) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core];
@@ -278,19 +281,20 @@ function draw() {
   }
   gl.useProgram(dustP.p); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll); gl.uniform3fv(dustP.u.H, HUE.flat());
   gl.bindVertexArray(dustV); gl.drawArrays(gl.POINTS, 0, DUST);
+  share.layer?.(share.view, cur.form, dimAll * (1 - share.zoom) * (1 + .45 * cur.turn), cur.h, cur.y, step);
 }
 const fitFor = c => { const a = W / H; return { fit: c.path > .5 ? 1.12 : c.d > 12 ? Math.max(1, .62 / a) : Math.max(1, .86 / a), up: c.d > 12 && c.pitch < 1 ? 0 : c.pitch > 1.2 ? 0 : 1 }; };
 
 function frame(now) {
   raf = 0;
-  const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+  const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; step = dt;
   const goal = target(); if (!goal) return;
   Object.assign(goal, fitFor(goal));
   if (!cur) cur = goal;
   const k = calm.matches ? 1 : 1 - Math.exp(-dt * 5.5); let move = 0;
   for (const key in goal) if (Array.isArray(goal[key])) cur[key] = cur[key].map((v, i) => lerp(v, goal[key][i], k));
     else { move += Math.abs(goal[key] - cur[key]); cur[key] = lerp(cur[key], goal[key], k); }
-  if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt; }
+  if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt * (share.pace ? share.pace(dt) : 1); }
   draw(); share.seen?.(share.view, dt);
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
   if (!paused || move > .002 || share.busy) kick();
