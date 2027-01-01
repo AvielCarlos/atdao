@@ -13,6 +13,12 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Connectome](https://avielcarlos.github.io/connectome-web/): Personal AI operating system. A personal AI that starts from where you are and where you want to be, then helps you take the next real step.
 - [The Stewardship](https://stewardship.atdao.org/): Doctrine for AI that serves life. AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 
+## The path, from the first level to the top
+- Vitality (what brings you alive): Everything here grew from one question: what brings you alive? True Vitality is the philosophy under these projects, and the places it could become. None of the places are built yet.
+- Creative works (songs, art and stories): Stories you can sing, and art to sit with. Made by Aviel, the founder.
+- Eviva (care of others): What you give becomes another’s growth and another’s joy. Eviva is care of others. Here it means honest work: someone needs a thing done, and someone nearby does it well.
+- Aventi (life, directly enjoyed): Play, friends, music, the thrill of the new. The top of the path is not an app. It is being there. These two help you get out of the house and make the day worth remembering.
+
 ## Pages on this site
 - [Ascension Technologies: Seven Living Projects, Victoria BC](https://atdao.org/): Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
 - [Connectome: A Personal AI Operating System for Your Life](https://atdao.org/connectome/): Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step.
@@ -23,7 +29,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Privacy: What atdao.org Counts and What It Never Does](https://atdao.org/privacy/): What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies.
 
 ## Sister site
-- [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy beneath these projects, and the hostels and villages planned from it.
+- [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy these projects grew from, and the hostels and villages planned from it.
 
 ## Community
 - [Telegram community](https://t.me/ascensiontechai)

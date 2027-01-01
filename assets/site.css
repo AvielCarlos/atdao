@@ -160,3 +160,17 @@ footer .connectome-sites{list-style:none;margin:0;padding:0}
 :is(.field,.ask) ::placeholder{color:var(--soft);opacity:.85}
 .ask{display:flex;gap:10px;flex-wrap:wrap}.ask input{flex:1 1 220px;width:auto;border-radius:99px;padding-inline:22px}
 button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:pointer}button.btn.main{color:#150d1d}
+
+/* the path on the home page */
+.stops{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.stops.on{opacity:1;visibility:visible}.no-gl :is(.stops,.map){display:none}
+.stops a{position:absolute;left:0;top:0;pointer-events:auto;text-decoration:none;display:block;padding:5px 12px 5px 30px;min-height:44px;line-height:1.25;white-space:nowrap;text-shadow:0 1px 14px #0c0812,0 0 30px #0c0812}
+.stops a::before{content:'';position:absolute;left:0;top:50%;width:20px;height:1px;background:var(--c)}
+.stops b{display:block;font:400 1.34rem/1.15 Marcellus,serif}.stops span{font-size:.92rem;color:var(--soft)}.stops a:hover b{color:var(--c)}
+.places{margin-top:26px;padding:4px clamp(16px,2vw,26px)}.places ul{border:0;margin:0}.center .places li{padding:0;border:0}.center .places li+li{border-top:1px solid var(--line)}
+.places a{display:flex;gap:16px;justify-content:space-between;align-items:center;padding:15px 0;text-decoration:none}.places b{display:block;font:400 1.24rem/1.2 Marcellus,serif}.places span{color:var(--soft);font-size:.97rem}.places i{font-style:normal;font-weight:600;flex:none}.places a:hover i{text-decoration:underline}
+.up{margin-top:26px;color:#e6dde4}.up a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--n)}.up a::before{content:'↑';margin-right:10px;font-size:1.15em}
+
+.below{text-align:center}.below .lead{margin-inline:auto}.below .row{justify-content:center}.below .wrap{position:relative}.below .wrap::before{content:'';position:absolute;z-index:-1;inset:-90px 0;background:radial-gradient(closest-side,rgba(10,6,14,.9),rgba(10,6,14,.7) 55%,transparent)}
+.path .copy{width:min(560px,46%)}.path h1{font-size:clamp(2.6rem,4.9vw,4.7rem)}.map{display:none}
+.dir small q{quotes:"“" "”"}.dir small{display:block;font-size:.94rem;margin-top:3px}.dir small.off{color:#ffd9a0}.places [id],.dir [id]{scroll-margin-top:30vh}
+@media(max-width:900px),(max-aspect-ratio:95/100){.path .copy{width:auto}.map{display:block;min-height:calc(100svh - 72px)}.stops b{font-size:1.2rem}.stops a{padding-left:24px}.stops a::before{width:15px}}

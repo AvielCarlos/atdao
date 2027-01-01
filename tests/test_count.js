@@ -1,6 +1,7 @@
 // What the counter really sends, in a real browser with a pretend clock. Needs Playwright: node tests/test_count.js
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
-const R = path.join(__dirname, '..');
+const R = fs.mkdtempSync(path.join(require('os').tmpdir(), 'count-'));
+require('child_process').execFileSync('python3', [path.join(__dirname, '../scripts/build.py'), '--preview', R], { env: { ...process.env, COUNT_SITE: 'test' } });
 (async () => {
   const srv = http.createServer((q, s) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : 'application/octet-stream' }); s.end(b); }); }).listen(0);
   const base = `http://localhost:${srv.address().port}`, b = await chromium.launch();

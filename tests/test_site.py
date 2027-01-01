@@ -40,6 +40,12 @@ home, llms = (R / "index.html").read_text(), (R / "llms.txt").read_text()
 for p in P:
     ok(home.count(f'href="{p["url"]}"') >= 2 and p["url"] in llms, f"{p['name']}: link missing")
 ok(home.count("https://vitality.atdao.org/") >= 2 and "https://vitality.atdao.org/" in llms, "Vitality: link missing")
+LV = json.loads((R / "src/levels.json").read_text())["levels"]
+on = [v for v in LV if v["ready"]]
+ok([v["at"] for v in LV] == sorted({v["at"] for v in LV}), "src/levels.json: levels out of order")
+for a, b in zip(on, on[1:]): ok(b["id"] in a["next"], f"level {a['id']}: no line leading to {b['id']}")
+for v in LV: ok((f'data-cam="{v["at"]}"' in home and f'aria-labelledby="h-{v["id"]}"' in home) == v["ready"], f"level {v['id']}: page does not match ready")
+ok(all(re.search(f'id="?{p["id"]}"?[ >]', home) for p in P), "an old link to a project on the home page would break")
 ok((R / "CNAME").read_text().strip() == "atdao.org", "CNAME changed")
 fam = json.loads((R / "connectome/sites.json").read_text())["sites"]
 ok([s["id"] for s in fam] == ["atdao"] + [p["id"] for p in P] + ["vitality"], "connectome/sites.json: wrong sites")
