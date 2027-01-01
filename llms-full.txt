@@ -261,7 +261,7 @@ Every two weeks. If new numbers can’t be fetched, the last good list stays up 
 Wikimedia leaves out some countries to protect readers there, and hides small counts everywhere. A country needs at least three websites above that line to appear here.
 
 ### What is left out?
-Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service.
+Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service. A name without a link is a site that we don’t send people to, because it also holds adult material or may not be safe to open.
 
 ### Who founded Ascension Technologies?
 Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find.

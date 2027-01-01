@@ -51,4 +51,11 @@ for code, rows in D["lists"].items():
 for q, s in D["sites"].items(): ok(not s[3] or (R / f"assets/logos/{q}.webp").exists(), f"{s[0]}: logo missing")
 for t in topics.topics():
     ok(all(q in C["sites"] for q in t["sites"]), f"{t['name']}: a site is not in the catalogue"); ok("topic:" + t["id"] in D["lists"], f"{t['name']}: no list")
+L = json.loads((R / "src/top-links.json").read_text()); hosts = {x[1].split("/")[0] for x in C["sites"].values()}
+ok(set(L["www"]) | set(L["unlinked"]) <= hosts, "links: an address that is not in the catalogue")
+import re
+for page in (R / "top-websites").rglob("index.html"):
+    text = page.read_text(); part = "".join(re.findall(r'<ol class="(?:steps3|ranks)".*?</ol>', text, re.S)); names_ = re.findall(r"<b>(?:<a href=\"(.*?)\">)?([^<]+)", part)
+    ok(len(names_) == 10 and all(h.startswith("https://") or any(x[1].split("/")[0] in L["unlinked"] for x in D["sites"].values() if x[0] == n) for h, n in names_), f"{page.parent.name}: a name has no link")
+    ok(not any(f'//{w}{h}' in text for h in L["unlinked"] for w in ("", "www.")), f"{page.parent.name}: links to a site it should not")
 print("\n".join(bad) or f"ok: {len(D['lists'])} lists"); sys.exit(bool(bad))
