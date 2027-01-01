@@ -1,6 +1,6 @@
 {
- "note": "What people type into Google for a website, by its id in src/top-catalog.json. A site that is not here uses its name and its address. A plain word such as translate or maps is never counted for one website. Names that are also ordinary words, such as Line or Threads, count only with a word that makes the website clear, so their counts are on the low side. live: false keeps the Wikipedia ranking until real numbers have been checked.",
- "live": false,
+ "note": "What people type into Google for a website, by its id in src/top-catalog.json. A site that is not here uses its name and its address. A plain word such as translate or maps is never counted for one website. Names that are also ordinary words, such as Line or Threads, count only with a word that makes the website clear, so their counts are on the low side. live: false turns Google counts off.",
+ "live": true,
  "in_country": {"JP": {"yahoo": "Q1146428"}},
  "words": {
   "Q918": ["twitter", "x.com", "ツイッター", "تويتر", "твиттер"],
@@ -83,7 +83,7 @@
   "notion": ["notion app", "notion.com"],
   "zoom": ["zoom meeting", "zoom.us", "zoom app"],
   "auto-trader": ["auto trader", "autotrader.co.uk", "autotrader"],
-  "marca": ["marca", "marca.com"],
+  "marca": ["diario marca", "marca.com"],
   "spiegel": ["spiegel", "spiegel online", "spiegel.de"],
   "meetup": ["meetup", "meetup.com"],
   "seek": ["seek jobs", "seek.com.au"],
