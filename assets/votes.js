@@ -30,9 +30,16 @@ function side(name, x) { const d = el('div'), why = el('small', `${how(x.truth)}
 function question(q, name) {
   const d = el('section'), pair = el('div', '', { className: 'pair' }), acts = el('div', '', { className: 'acts' }), tell = el('p', '', { className: 'tell' }); tell.setAttribute('role', 'status'); pair.append(side('What it says now', q.now), side('Suggested instead', q.idea));
   const count = `${q.people} ${q.people === 1 ? 'person has' : 'people have'} chosen so far. ${q.why}`, past = () => mine[q.id] && Date.now() > Date.parse(mine[q.id].until);
-  const say = () => { const m = mine[q.id]; tell.textContent = !m ? count : past() ? 'Your vote is counted. Thank you.' : `Your vote is in. You can change it until ${new Date(m.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`; for (const b of acts.children) { b.setAttribute('aria-pressed', m?.choice === b.dataset.k); b.disabled = past(); } };
-  for (const [k, t] of [['idea', 'I prefer the suggestion'], ['now', 'Keep what it says now']]) { const b = el('button', t, { type: 'button', onclick: async () => { const next = mine[q.id]?.choice === k ? 'none' : k; for (const x of acts.children) x.disabled = true; tell.textContent = 'Sending…'; let bad = ''; try { const r = await call('/vote', { idea: q.id, choice: next, token: await token() }); if (next === 'none') delete mine[q.id]; else mine[q.id] = { choice: next, until: r.until }; save(); } catch (x) { bad = x.said ? x.message : oops; } say(); if (bad) tell.textContent = bad; b.focus({ preventScroll: true }); } }); b.dataset.k = k; acts.append(b); }
-  say(); d.append(el('h3', name), pair, acts, tell); return d;
+  const whys = el('div', '', { className: 'acts whys' }), send = async (choice, why, from) => {
+    for (const x of [...acts.children, ...whys.children]) x.disabled = true; tell.textContent = 'Sending…'; let bad = '';
+    try { const r = await call('/vote', { idea: q.id, choice, why, token: await token() }); if (choice === 'none') delete mine[q.id]; else mine[q.id] = { choice, why, until: r.until }; save(); } catch (x) { bad = x.said ? x.message : oops; }
+    say(); if (bad) tell.textContent = bad; from.focus({ preventScroll: true });
+  };
+  const say = () => { const m = mine[q.id]; tell.textContent = !m ? count : past() ? 'Your vote is counted. Thank you.' : `Your vote is in. You can change it until ${new Date(m.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. If you like, say why.`; for (const b of acts.children) { b.setAttribute('aria-pressed', m?.choice === b.dataset.k); b.disabled = past(); } whys.hidden = !m || past(); for (const b of whys.children) { b.setAttribute('aria-pressed', m?.why === b.dataset.k); b.disabled = false; } };
+  for (const [k, t] of [['idea', 'I prefer the suggestion'], ['now', 'Keep what it says now']]) { const b = el('button', t, { type: 'button', onclick: () => send(mine[q.id]?.choice === k ? 'none' : k, '', b) }); b.dataset.k = k; acts.append(b); }
+  /* Why, in one tap and never in words: it tells the owner what to make better next, and it adds nothing to the count. */
+  for (const [k, t] of [['truer', 'It is truer'], ['clearer', 'It is clearer'], ['moves', 'It moves me more']]) { const b = el('button', t, { type: 'button', onclick: () => send(mine[q.id].choice, mine[q.id].why === k ? '' : k, b) }); b.dataset.k = k; whys.append(b); }
+  say(); d.append(el('h3', name), pair, acts, whys, tell, el('small', 'Think one of the two ratings is wrong? Send a link that shows it, below. A corrected rating starts the vote again.')); return d;
 }
 async function open(id) {
   const l = parts(id); title.textContent = `Improve or challenge ${l[0].name}`; sheet.style.setProperty('--c', document.getElementById(id).style.getPropertyValue('--c')); told.textContent = '';

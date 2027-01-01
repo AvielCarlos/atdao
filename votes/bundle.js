@@ -33,26 +33,45 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var require_center = __commonJS({
   "../organism/center.js"(exports, module) {
     ((root) => {
-      const RULES = {
-        minVotes: 200,
-        minDays: 28,
-        patience: 84,
-        // below the first two nothing is decided; at the third an unclear vote ends and the old words stay
-        sure: 1.64,
-        // about 95%: votes count for what they show at least, allowing for luck
-        passes: 0.5,
-        // less true than this can't win, however popular
-        surge: 3,
-        quiet: 20,
-        // one day counts for at most three usual days, so a crowd sent for an afternoon can't decide
-        lead: 1.1
-        // to change places, the one behind must be this far ahead
+      const VERSIONS = {
+        1: {
+          minVotes: 200,
+          minDays: 28,
+          patience: 84,
+          // below the first two nothing is decided; at the third an unclear vote ends and the old words stay
+          sure: 1.64,
+          // about 95%: votes count for what they show at least, allowing for luck
+          passes: 0.5,
+          // less true than this can't win, however popular
+          surge: 3,
+          quiet: 20,
+          // one day counts for at most three usual days, so a crowd sent for an afternoon can't decide
+          lead: 1.1
+          // to change places, the one behind must be this far ahead
+        },
+        /* 2: a vote ends when the answer is clear, not at a fixed number. A clear preference shows in far fewer than 200 votes and a close one needs more,
+           and looking every day no longer adds to the chance of a lucky win. A vote that never gets enough people ends too. */
+        2: {
+          minVotes: 50,
+          minDays: 28,
+          patience: 84,
+          // 50 so that a handful of friends can't be "everyone"; the days so that every kind of week is in it
+          odds: 20,
+          // how many times likelier the votes must be if one side is really ahead than if it isn't
+          grid: 24,
+          // how finely "really ahead" is tried, from just ahead to everyone
+          passes: 0.5,
+          surge: 3,
+          quiet: 20,
+          lead: 1.1
+        }
       };
+      const LATEST = Math.max(...Object.keys(VERSIONS)), RULES = VERSIONS[LATEST], rulesOf = /* @__PURE__ */ __name((v) => VERSIONS[v] || VERSIONS[1], "rulesOf");
       const TRUTH = [[1, "Shown to be true"], [0.75, "Well supported"], [0.5, "A view, or not settled yet"], [0.25, "Doubtful"], [0, "No evidence for it"]];
       const named = /* @__PURE__ */ __name((t) => TRUTH.find(([v]) => t >= v)[1], "named");
       const truth = /* @__PURE__ */ __name((claims) => claims.length ? Math.min(...claims.map((c) => c.sources?.length || c.truth <= 0.5 ? c.truth : 0.5)) : 0.5, "truth");
-      function votes(days) {
-        const n = days.map((d) => d.yes + d.no), busy = n.filter((x) => x).sort((a, b) => a - b), usual = busy.length ? busy[Math.floor((busy.length - 1) / 2)] : 0, top = Math.max(RULES.quiet, RULES.surge * usual);
+      function votes(days, R = RULES) {
+        const n = days.map((d) => d.yes + d.no), busy = n.filter((x) => x).sort((a, b) => a - b), usual = busy.length ? busy[Math.floor((busy.length - 1) / 2)] : 0, top = Math.max(R.quiet, R.surge * usual);
         return days.reduce((t, d, i) => {
           const w = n[i] > top ? top / n[i] : 1;
           t.yes += d.yes * w;
@@ -62,21 +81,40 @@ var require_center = __commonJS({
         }, { yes: 0, no: 0, cut: 0 });
       }
       __name(votes, "votes");
-      function share(yes, n, side = -1) {
+      function share(yes, n, side = -1, R = VERSIONS[1]) {
         if (!n) return side < 0 ? 0 : 1;
-        const z = RULES.sure, p = yes / n, m = z * z / n;
+        const z = R.sure, p = yes / n, m = z * z / n;
         return (p + m / 2 + side * z * Math.sqrt(p * (1 - p) / n + m / (4 * n))) / (1 + m);
       }
       __name(share, "share");
-      function weigh({ now, idea, days = [] }) {
-        const v = votes(days), n = v.yes + v.no, least = share(v.yes, n), most = share(v.yes, n, 1);
-        const r = { people: Math.round(n), cut: Math.round(v.cut), yes: n ? v.yes / n : 0, least, most, scoreIdea: least * idea, scoreNow: (1 - least) * now };
-        if (now < RULES.passes && idea >= RULES.passes) return { ...r, verdict: "fix", why: "What stands there now isn\u2019t true enough. A mistake is corrected, not voted on." };
-        if (idea < RULES.passes) return { ...r, scoreIdea: idea * least, verdict: "refused", why: "It isn\u2019t true enough to win, however many people like it." };
-        if (n < RULES.minVotes || days.length < RULES.minDays) return { ...r, verdict: "wait", why: `Too early to say. It needs ${RULES.minVotes} votes over ${RULES.minDays} days.` };
-        if (r.scoreIdea > r.scoreNow) return { ...r, verdict: "suggest", why: "It wins on people and truth together. Aviel decides, and then it is tested on the page." };
-        if (most * idea < (1 - most) * now || days.length >= RULES.patience) return { ...r, verdict: "stay", why: "What is there now stays." };
-        return { ...r, verdict: "open", why: "Too close to call. It stays open." };
+      function odds(yes, n, bar, R = RULES) {
+        if (!n || bar <= 0 || bar >= 1) return 1;
+        const l = [];
+        for (let k = 1; k <= R.grid; k++) {
+          const q = bar + (1 - bar) * (k / (R.grid + 1)) ** 2;
+          l.push(yes * Math.log(q / bar) + (n - yes) * Math.log((1 - q) / (1 - bar)));
+        }
+        const top = Math.max(...l);
+        return Math.exp(top) * l.reduce((t, x) => t + Math.exp(x - top), 0) / l.length;
+      }
+      __name(odds, "odds");
+      function weigh({ now, idea, days = [], rules = LATEST }) {
+        const R = rulesOf(rules), v = votes(days, R), n = v.yes + v.no, least = share(v.yes, n), most = share(v.yes, n, 1), bar = now + idea ? now / (now + idea) : 1;
+        const r = { rules: VERSIONS[rules] ? +rules : 1, people: Math.round(n), cut: Math.round(v.cut), yes: n ? v.yes / n : 0, bar, least, most, scoreIdea: least * idea, scoreNow: (1 - least) * now };
+        if (now < R.passes && idea >= R.passes) return { ...r, verdict: "fix", why: "What stands there now isn\u2019t true enough. A mistake is corrected, not voted on." };
+        if (idea < R.passes) return { ...r, scoreIdea: idea * least, verdict: "refused", why: "It isn\u2019t true enough to win, however many people like it." };
+        if (!R.odds) {
+          if (n < R.minVotes || days.length < R.minDays) return { ...r, verdict: "wait", why: `Too early to say. It needs ${R.minVotes} votes over ${R.minDays} days.` };
+          if (r.scoreIdea > r.scoreNow) return { ...r, verdict: "suggest", why: "It wins on people and truth together. Aviel decides, and then it is tested on the page." };
+          if (most * idea < (1 - most) * now || days.length >= R.patience) return { ...r, verdict: "stay", why: "What is there now stays." };
+          return { ...r, verdict: "open", why: "Too close to call. It stays open." };
+        }
+        const forIdea = odds(v.yes, n, bar, R), forNow = odds(v.no, n, 1 - bar, R), x = { ...r, forIdea, forNow, scoreIdea: r.yes * idea, scoreNow: (1 - r.yes) * now };
+        if (n < R.minVotes || days.length < R.minDays) return days.length >= R.patience ? { ...x, verdict: "stay", why: "Too few people voted to tell. What is there now stays, and the idea can be asked again." } : { ...x, verdict: "wait", why: `Too early to say. It needs at least ${R.minVotes} votes and ${R.minDays} days.` };
+        if (forIdea >= R.odds) return { ...x, verdict: "suggest", why: "It is clearly ahead on people and truth together. Aviel decides, and then it is tested on the page." };
+        if (forNow >= R.odds) return { ...x, verdict: "stay", why: "What is there now is clearly ahead. It stays." };
+        if (days.length >= R.patience) return { ...x, verdict: "stay", why: "Still too close to call. What is there now stays." };
+        return { ...x, verdict: "open", why: "Too close to call so far. It stays open." };
       }
       __name(weigh, "weigh");
       const CHECKS = { doIt: 2, works: 1, free: 1, anywhere: 1, noAccount: 1 };
@@ -103,7 +141,7 @@ var require_center = __commonJS({
         return o;
       }
       __name(step, "step");
-      const api = { RULES, TRUTH, CHECKS, named, truth, votes, share, weigh, access, relevance, route, step };
+      const api = { RULES, VERSIONS, LATEST, TRUTH, CHECKS, named, truth, votes, share, odds, weigh, access, relevance, route, step };
       if (typeof module === "object" && module.exports) module.exports = api;
       else root.Center = api;
     })(typeof self === "object" ? self : globalThis);
@@ -114,7 +152,8 @@ var require_center = __commonJS({
 var import_center = __toESM(require_center());
 
 // limits.js
-var LIMITS = { body: 4e3, says: 280, source: 300, perNet: 3, ideasPerNet: 5, ideasPerDay: 200, votesPerDay: 2e4, waiting: 1e3, keepDays: 90 };
+var LIMITS = { body: 4e3, says: 280, source: 300, perNet: 3, perPart: 3, partHex: 3, ideasPerNet: 5, ideasPerDay: 200, votesPerDay: 2e4, waiting: 1e3, keepDays: 90, openDays: 91 };
+var WHYS = ["truer", "clearer", "moves"];
 var LEVELS = ["giving-back", "vitality", "creative-works", "connectome", "eviva", "ivive", "aventi"];
 var PARTS = ["", "/c", "/w0", "/w1", "/w2", "/t0", "/t1", "/t2"];
 var TARGETS = new Set(LEVELS.flatMap((l) => PARTS.map((p) => l + p)));
@@ -152,17 +191,20 @@ async function visitor(req, env, day) {
     row = await env.DB.prepare("SELECT salt FROM salt WHERE day = ?").bind(day).first();
   }
   const net = block(ip);
-  return { net: await code(row.salt, net), who: await code(row.salt, net + "|" + (req.headers.get("User-Agent") || "")) };
+  return { raw: net, net: await code(row.salt, net), who: await code(row.salt, net + "|" + (req.headers.get("User-Agent") || "")) };
 }
 __name(visitor, "visitor");
 async function roll(env, day) {
-  const old = dayOf(Date.parse(day) - LIMITS.keepDays * DAY);
+  const old = dayOf(Date.parse(day) - LIMITS.keepDays * DAY), late = dayOf(Date.parse(day) - LIMITS.openDays * DAY);
   await env.DB.batch([
     env.DB.prepare("INSERT INTO tally (idea, day, yes, no) SELECT idea, day, SUM(yes), SUM(1 - yes) FROM today WHERE day < ? GROUP BY idea, day ON CONFLICT (idea, day) DO UPDATE SET yes = yes + excluded.yes, no = no + excluded.no").bind(day),
+    env.DB.prepare("INSERT INTO reason (idea, yes, why, n) SELECT idea, yes, why, COUNT(*) FROM today WHERE day < ? AND why <> '' GROUP BY idea, yes, why ON CONFLICT (idea, yes, why) DO UPDATE SET n = n + excluded.n").bind(day),
     env.DB.prepare("DELETE FROM today WHERE day < ?").bind(day),
     env.DB.prepare("DELETE FROM sent WHERE day < ?").bind(day),
     env.DB.prepare("DELETE FROM salt WHERE day < ?").bind(day),
-    env.DB.prepare("DELETE FROM idea WHERE state = 'new' AND day < ?").bind(old)
+    env.DB.prepare("DELETE FROM idea WHERE state = 'new' AND day < ?").bind(old),
+    env.DB.prepare("UPDATE idea SET state = 'closed', salt = NULL WHERE state = 'open' AND opened < ?").bind(late),
+    env.DB.prepare("DELETE FROM seen WHERE idea NOT IN (SELECT id FROM idea WHERE state = 'open')")
   ]);
 }
 __name(roll, "roll");
@@ -203,7 +245,12 @@ async function body(req) {
 }
 __name(body, "body");
 async function open(env, day) {
-  const [ideas, past, now] = (await env.DB.batch([env.DB.prepare("SELECT * FROM idea WHERE state = 'open'"), env.DB.prepare("SELECT t.* FROM tally t JOIN idea i ON i.id = t.idea WHERE i.state = 'open'"), env.DB.prepare("SELECT idea, SUM(yes) yes, SUM(1 - yes) no FROM today WHERE day = ? GROUP BY idea").bind(day)])).map((r) => r.results);
+  const [ideas, past, now, whys] = (await env.DB.batch([
+    env.DB.prepare("SELECT * FROM idea WHERE state = 'open'"),
+    env.DB.prepare("SELECT t.* FROM tally t JOIN idea i ON i.id = t.idea WHERE i.state = 'open'"),
+    env.DB.prepare("SELECT idea, SUM(yes) yes, SUM(1 - yes) no FROM today WHERE day = ? GROUP BY idea").bind(day),
+    env.DB.prepare("SELECT idea, yes, why, SUM(n) n FROM (SELECT idea, yes, why, n FROM reason UNION ALL SELECT idea, yes, why, 1 FROM today WHERE why <> '') GROUP BY idea, yes, why")
+  ])).map((r) => r.results);
   return ideas.map((i) => {
     const by = new Map(past.filter((p) => p.idea === i.id).map((p) => [p.day, p])), t = now.find((n) => n.idea === i.id);
     if (t) by.set(day, t);
@@ -212,22 +259,42 @@ async function open(env, day) {
       const p = by.get(dayOf(d));
       days.push({ yes: p?.yes || 0, no: p?.no || 0 });
     }
-    const r = import_center.default.weigh({ now: i.now_truth, idea: i.truth, days });
-    return { id: i.id, target: i.target, opened: i.opened, now: { says: i.now, truth: i.now_truth, because: i.now_because }, idea: { says: i.says, truth: i.truth, because: i.because, source: i.source, sources: JSON.parse(i.sources || "[]") }, people: r.people, yes: r.yes, least: r.least, verdict: r.verdict, why: r.why, days: days.length };
+    const r = import_center.default.weigh({ now: i.now_truth, idea: i.truth, days, rules: i.rules }), why = { idea: {}, now: {} };
+    for (const w of whys) if (w.idea === i.id && WHYS.includes(w.why)) why[w.yes ? "idea" : "now"][w.why] = w.n;
+    return { id: i.id, target: i.target, opened: i.opened, now: { says: i.now, truth: i.now_truth, because: i.now_because }, idea: { says: i.says, truth: i.truth, because: i.because, source: i.source, sources: JSON.parse(i.sources || "[]") }, people: r.people, yes: r.yes, bar: r.bar, verdict: r.verdict, why: r.why, days: days.length, rules: r.rules, reasons: why };
   });
 }
 __name(open, "open");
+async function part(env, id, net) {
+  let q = await env.DB.prepare("SELECT salt FROM idea WHERE id = ? AND state = 'open'").bind(id).first();
+  if (!q) return null;
+  if (!q.salt) {
+    await env.DB.prepare("UPDATE idea SET salt = ? WHERE id = ? AND state = 'open' AND salt IS NULL").bind(hex(crypto.getRandomValues(new Uint8Array(32))), id).run();
+    q = await env.DB.prepare("SELECT salt FROM idea WHERE id = ?").bind(id).first();
+  }
+  return (await code(q.salt, net)).slice(0, LIMITS.partHex);
+}
+__name(part, "part");
 async function vote(b, req, env, day) {
-  if (!Number.isSafeInteger(b.idea) || !["idea", "now", "none"].includes(b.choice)) throw new Stop(400, "Something went wrong. Please try again.");
+  if (!Number.isSafeInteger(b.idea) || !["idea", "now", "none"].includes(b.choice) || (b.why ?? "") !== "" && !WHYS.includes(b.why)) throw new Stop(400, "Something went wrong. Please try again.");
   await human(b.token, req, env);
-  const { who, net } = await visitor(req, env, day);
+  const { who, net, raw } = await visitor(req, env, day), full = new Stop(409, "This vote couldn\u2019t be counted. The question may have closed, or enough people have voted from your network.");
+  const where = await part(env, b.idea, raw);
+  if (where === null) throw full;
+  const less = /* @__PURE__ */ __name(() => env.DB.prepare("UPDATE seen SET n = n - 1 WHERE idea = ? AND part = ? AND n > 0").bind(b.idea, where).run(), "less");
   if (b.choice === "none") {
-    await env.DB.prepare("DELETE FROM today WHERE day = ? AND who = ? AND idea = ?").bind(day, who, b.idea).run();
+    if ((await env.DB.prepare("DELETE FROM today WHERE day = ? AND who = ? AND idea = ?").bind(day, who, b.idea).run()).meta.changes) await less();
     return { ok: true };
   }
-  const r = await env.DB.prepare(`INSERT INTO today (day, who, net, idea, yes) SELECT ?1, ?2, ?3, ?4, ?5 WHERE EXISTS (SELECT 1 FROM idea WHERE id = ?4 AND state = 'open')
-    AND (SELECT COUNT(*) FROM today WHERE day = ?1 AND idea = ?4 AND net = ?3 AND who <> ?2) < ?6 AND (SELECT COUNT(*) FROM today WHERE day = ?1 AND idea = ?4) < ?7 ON CONFLICT (day, who, idea) DO UPDATE SET yes = excluded.yes`).bind(day, who, net, b.idea, +(b.choice === "idea"), LIMITS.perNet, LIMITS.votesPerDay).run();
-  if (!r.meta.changes) throw new Stop(409, "This vote couldn\u2019t be counted. The question may have closed, or enough people have voted from your network today.");
+  const yes = +(b.choice === "idea"), why = b.why || "";
+  if ((await env.DB.prepare("UPDATE today SET yes = ?, why = ? WHERE day = ? AND who = ? AND idea = ?").bind(yes, why, day, who, b.idea).run()).meta.changes) return { ok: true, until: dayOf(Date.parse(day) + DAY) + "T00:00:00Z" };
+  if (!(await env.DB.prepare("INSERT INTO seen (idea, part, n) VALUES (?1, ?2, 1) ON CONFLICT (idea, part) DO UPDATE SET n = n + 1 WHERE n < ?3").bind(b.idea, where, LIMITS.perPart).run()).meta.changes) throw full;
+  const r = await env.DB.prepare(`INSERT INTO today (day, who, net, idea, yes, why) SELECT ?1, ?2, ?3, ?4, ?5, ?8 WHERE EXISTS (SELECT 1 FROM idea WHERE id = ?4 AND state = 'open')
+    AND (SELECT COUNT(*) FROM today WHERE day = ?1 AND idea = ?4 AND net = ?3 AND who <> ?2) < ?6 AND (SELECT COUNT(*) FROM today WHERE day = ?1 AND idea = ?4) < ?7 ON CONFLICT (day, who, idea) DO NOTHING`).bind(day, who, net, b.idea, yes, LIMITS.perNet, LIMITS.votesPerDay, why).run();
+  if (!r.meta.changes) {
+    await less();
+    throw full;
+  }
   return { ok: true, until: dayOf(Date.parse(day) + DAY) + "T00:00:00Z" };
 }
 __name(vote, "vote");
@@ -255,14 +322,17 @@ async function decide(b, env, day) {
   const id = b.id;
   if (!Number.isSafeInteger(id)) throw new Stop(400, "id?");
   if (b.do === "refuse") return { changed: (await env.DB.prepare("DELETE FROM idea WHERE id = ? AND state = 'new'").bind(id).run()).meta.changes };
-  if (b.do === "close") return { changed: (await env.DB.prepare("UPDATE idea SET state = 'closed' WHERE id = ? AND state = 'open'").bind(id).run()).meta.changes };
+  if (b.do === "close") {
+    const [c] = await env.DB.batch([env.DB.prepare("UPDATE idea SET state = 'closed', salt = NULL WHERE id = ? AND state = 'open'").bind(id), env.DB.prepare("DELETE FROM seen WHERE idea = ?").bind(id)]);
+    return { changed: c.meta.changes };
+  }
   if (b.do !== "open") throw new Stop(400, "do?");
   const ok = /* @__PURE__ */ __name((t) => import_center.default.TRUTH.some(([v]) => v === t), "ok"), text = /* @__PURE__ */ __name((t) => typeof t === "string" && t.trim(), "text");
   if (!ok(b.truth) || !ok(b.now_truth) || !text(b.now) || !text(b.because) || !text(b.now_because) || !Array.isArray(b.sources) || !b.sources.every((s) => /^https:\/\//.test(s))) throw new Stop(400, "Needs now, now_truth, now_because, truth, because and sources.");
   if (b.truth < import_center.default.RULES.passes) throw new Stop(400, "Below 50% true: refuse it.");
   if (b.now_truth < import_center.default.RULES.passes) throw new Stop(400, "What stands there now is below 50% true: correct it, without a vote.");
   if (b.truth > 0.5 && !b.sources.length) throw new Stop(400, "More than a view needs a source.");
-  const r = await env.DB.prepare("UPDATE OR IGNORE idea SET state = 'open', opened = ?, now = ?, now_truth = ?, now_because = ?, truth = ?, because = ?, sources = ? WHERE id = ? AND state = 'new'").bind(day, b.now, b.now_truth, b.now_because, b.truth, b.because, JSON.stringify(b.sources), id).run();
+  const r = await env.DB.prepare("UPDATE OR IGNORE idea SET state = 'open', opened = ?, now = ?, now_truth = ?, now_because = ?, truth = ?, because = ?, sources = ?, rules = ?, salt = ? WHERE id = ? AND state = 'new'").bind(day, b.now, b.now_truth, b.now_because, b.truth, b.because, JSON.stringify(b.sources), import_center.default.LATEST, hex(crypto.getRandomValues(new Uint8Array(32))), id).run();
   if (!r.meta.changes) throw new Stop(409, "Not waiting, or another question about the same thing is open.");
   return { changed: 1 };
 }
@@ -297,3 +367,4 @@ var worker_default = {
 export {
   worker_default as default
 };
+//# sourceMappingURL=worker.js.map

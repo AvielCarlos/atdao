@@ -1,11 +1,11 @@
 /* Receives votes and ideas about the centers of the seven levels. Runs on Cloudflare Workers with a D1 database (schema.sql).
    It only collects and adds up. It can't change a page, and nothing anyone writes is shown until the owner opens it.
    GET /open   the questions people can vote on, with the result so far
-   POST /vote  { idea, choice: 'idea' | 'now' | 'none', token }
+   POST /vote  { idea, choice: 'idea' | 'now' | 'none', why: 'truer' | 'clearer' | 'moves' | '', token }
    POST /idea  { target, says, source, token }
    Owner only, with the ADMIN secret: GET /queue, POST /decide { id, do: 'open' | 'refuse' | 'close', ... } */
 import Center from '../organism/center.js';
-import { LIMITS, TARGETS } from './limits.js';
+import { LIMITS, TARGETS, WHYS } from './limits.js';
 
 const DAY = 864e5, dayOf = t => new Date(t).toISOString().slice(0, 10), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 class Stop extends Error { constructor(status, say) { super(say); this.status = status; } }
@@ -17,15 +17,17 @@ async function visitor(req, env, day) {
   const ip = req.headers.get('CF-Connecting-IP'); if (!ip) throw new Stop(400, 'Something went wrong. Please try again.');
   let row = await env.DB.prepare('SELECT salt FROM salt WHERE day = ?').bind(day).first();
   if (!row) { await roll(env, day); await env.DB.prepare('INSERT OR IGNORE INTO salt (day, salt) VALUES (?, ?)').bind(day, hex(crypto.getRandomValues(new Uint8Array(32)))).run(); row = await env.DB.prepare('SELECT salt FROM salt WHERE day = ?').bind(day).first(); }
-  const net = block(ip); return { net: await code(row.salt, net), who: await code(row.salt, net + '|' + (req.headers.get('User-Agent') || '')) };
+  const net = block(ip); return { raw: net, net: await code(row.salt, net), who: await code(row.salt, net + '|' + (req.headers.get('User-Agent') || '')) };   // raw is used once, for the rough part, and never stored
 }
 /* Turns finished days into two numbers each and deletes the codes. One transaction, so a day is never added twice. */
 async function roll(env, day) {
-  const old = dayOf(Date.parse(day) - LIMITS.keepDays * DAY);
+  const old = dayOf(Date.parse(day) - LIMITS.keepDays * DAY), late = dayOf(Date.parse(day) - LIMITS.openDays * DAY);   // a question the owner forgot closes by itself a week after the rules have ended it
   await env.DB.batch([
     env.DB.prepare('INSERT INTO tally (idea, day, yes, no) SELECT idea, day, SUM(yes), SUM(1 - yes) FROM today WHERE day < ? GROUP BY idea, day ON CONFLICT (idea, day) DO UPDATE SET yes = yes + excluded.yes, no = no + excluded.no').bind(day),
+    env.DB.prepare("INSERT INTO reason (idea, yes, why, n) SELECT idea, yes, why, COUNT(*) FROM today WHERE day < ? AND why <> '' GROUP BY idea, yes, why ON CONFLICT (idea, yes, why) DO UPDATE SET n = n + excluded.n").bind(day),
     env.DB.prepare('DELETE FROM today WHERE day < ?').bind(day), env.DB.prepare('DELETE FROM sent WHERE day < ?').bind(day), env.DB.prepare('DELETE FROM salt WHERE day < ?').bind(day),
-    env.DB.prepare("DELETE FROM idea WHERE state = 'new' AND day < ?").bind(old)]);
+    env.DB.prepare("DELETE FROM idea WHERE state = 'new' AND day < ?").bind(old),
+    env.DB.prepare("UPDATE idea SET state = 'closed', salt = NULL WHERE state = 'open' AND opened < ?").bind(late), env.DB.prepare("DELETE FROM seen WHERE idea NOT IN (SELECT id FROM idea WHERE state = 'open')")]);
 }
 async function human(token, req, env) {
   if (typeof token !== 'string' || !token || token.length > 2048) throw new Stop(403, 'We couldn’t check that you are a person. Please try again.');
@@ -44,22 +46,35 @@ function clean(b) {
 async function body(req) { const t = await req.text(); if (t.length > LIMITS.body) throw new Stop(413, 'That is too long.'); try { const b = JSON.parse(t); if (b && typeof b === 'object' && !Array.isArray(b)) return b; } catch {} throw new Stop(400, 'Something went wrong. Please try again.'); }
 
 async function open(env, day) {
-  const [ideas, past, now] = (await env.DB.batch([env.DB.prepare("SELECT * FROM idea WHERE state = 'open'"), env.DB.prepare("SELECT t.* FROM tally t JOIN idea i ON i.id = t.idea WHERE i.state = 'open'"), env.DB.prepare('SELECT idea, SUM(yes) yes, SUM(1 - yes) no FROM today WHERE day = ? GROUP BY idea').bind(day)])).map(r => r.results);
+  const [ideas, past, now, whys] = (await env.DB.batch([env.DB.prepare("SELECT * FROM idea WHERE state = 'open'"), env.DB.prepare("SELECT t.* FROM tally t JOIN idea i ON i.id = t.idea WHERE i.state = 'open'"), env.DB.prepare('SELECT idea, SUM(yes) yes, SUM(1 - yes) no FROM today WHERE day = ? GROUP BY idea').bind(day),
+    env.DB.prepare("SELECT idea, yes, why, SUM(n) n FROM (SELECT idea, yes, why, n FROM reason UNION ALL SELECT idea, yes, why, 1 FROM today WHERE why <> '') GROUP BY idea, yes, why")])).map(r => r.results);
   return ideas.map(i => {
     const by = new Map(past.filter(p => p.idea === i.id).map(p => [p.day, p])), t = now.find(n => n.idea === i.id); if (t) by.set(day, t);
     const days = []; for (let d = Date.parse(i.opened); d <= Date.parse(day); d += DAY) { const p = by.get(dayOf(d)); days.push({ yes: p?.yes || 0, no: p?.no || 0 }); }
-    const r = Center.weigh({ now: i.now_truth, idea: i.truth, days });
-    return { id: i.id, target: i.target, opened: i.opened, now: { says: i.now, truth: i.now_truth, because: i.now_because }, idea: { says: i.says, truth: i.truth, because: i.because, source: i.source, sources: JSON.parse(i.sources || '[]') }, people: r.people, yes: r.yes, least: r.least, verdict: r.verdict, why: r.why, days: days.length };
+    const r = Center.weigh({ now: i.now_truth, idea: i.truth, days, rules: i.rules }), why = { idea: {}, now: {} }; for (const w of whys) if (w.idea === i.id && WHYS.includes(w.why)) why[w.yes ? 'idea' : 'now'][w.why] = w.n;
+    return { id: i.id, target: i.target, opened: i.opened, now: { says: i.now, truth: i.now_truth, because: i.now_because }, idea: { says: i.says, truth: i.truth, because: i.because, source: i.source, sources: JSON.parse(i.sources || '[]') }, people: r.people, yes: r.yes, bar: r.bar, verdict: r.verdict, why: r.why, days: days.length, rules: r.rules, reasons: why };
   });
 }
+/* One question, one vote from each device, and three from each rough part of the internet for as long as it is open. Someone who comes back each day no longer counts each day.
+   The part is the first letters of a code made with the question's own key. About a million addresses share it, so it points at nobody, and it is deleted with the key when the question closes. */
+async function part(env, id, net) {
+  let q = await env.DB.prepare("SELECT salt FROM idea WHERE id = ? AND state = 'open'").bind(id).first(); if (!q) return null;
+  if (!q.salt) { await env.DB.prepare("UPDATE idea SET salt = ? WHERE id = ? AND state = 'open' AND salt IS NULL").bind(hex(crypto.getRandomValues(new Uint8Array(32))), id).run(); q = await env.DB.prepare('SELECT salt FROM idea WHERE id = ?').bind(id).first(); }
+  return (await code(q.salt, net)).slice(0, LIMITS.partHex);
+}
 async function vote(b, req, env, day) {
-  if (!Number.isSafeInteger(b.idea) || !['idea', 'now', 'none'].includes(b.choice)) throw new Stop(400, 'Something went wrong. Please try again.');
-  await human(b.token, req, env); const { who, net } = await visitor(req, env, day);
-  if (b.choice === 'none') { await env.DB.prepare('DELETE FROM today WHERE day = ? AND who = ? AND idea = ?').bind(day, who, b.idea).run(); return { ok: true }; }
+  if (!Number.isSafeInteger(b.idea) || !['idea', 'now', 'none'].includes(b.choice) || (b.why ?? '') !== '' && !WHYS.includes(b.why)) throw new Stop(400, 'Something went wrong. Please try again.');
+  await human(b.token, req, env); const { who, net, raw } = await visitor(req, env, day), full = new Stop(409, 'This vote couldn’t be counted. The question may have closed, or enough people have voted from your network.');
+  const where = await part(env, b.idea, raw); if (where === null) throw full;
+  const less = () => env.DB.prepare('UPDATE seen SET n = n - 1 WHERE idea = ? AND part = ? AND n > 0').bind(b.idea, where).run();
+  if (b.choice === 'none') { if ((await env.DB.prepare('DELETE FROM today WHERE day = ? AND who = ? AND idea = ?').bind(day, who, b.idea).run()).meta.changes) await less(); return { ok: true }; }
+  const yes = +(b.choice === 'idea'), why = b.why || '';
+  if ((await env.DB.prepare('UPDATE today SET yes = ?, why = ? WHERE day = ? AND who = ? AND idea = ?').bind(yes, why, day, who, b.idea).run()).meta.changes) return { ok: true, until: dayOf(Date.parse(day) + DAY) + 'T00:00:00Z' };   // changing today's vote
+  if (!(await env.DB.prepare('INSERT INTO seen (idea, part, n) VALUES (?1, ?2, 1) ON CONFLICT (idea, part) DO UPDATE SET n = n + 1 WHERE n < ?3').bind(b.idea, where, LIMITS.perPart).run()).meta.changes) throw full;
   // One statement, so two votes at once can't slip past a limit.
-  const r = await env.DB.prepare(`INSERT INTO today (day, who, net, idea, yes) SELECT ?1, ?2, ?3, ?4, ?5 WHERE EXISTS (SELECT 1 FROM idea WHERE id = ?4 AND state = 'open')
-    AND (SELECT COUNT(*) FROM today WHERE day = ?1 AND idea = ?4 AND net = ?3 AND who <> ?2) < ?6 AND (SELECT COUNT(*) FROM today WHERE day = ?1 AND idea = ?4) < ?7 ON CONFLICT (day, who, idea) DO UPDATE SET yes = excluded.yes`).bind(day, who, net, b.idea, +(b.choice === 'idea'), LIMITS.perNet, LIMITS.votesPerDay).run();
-  if (!r.meta.changes) throw new Stop(409, 'This vote couldn’t be counted. The question may have closed, or enough people have voted from your network today.');
+  const r = await env.DB.prepare(`INSERT INTO today (day, who, net, idea, yes, why) SELECT ?1, ?2, ?3, ?4, ?5, ?8 WHERE EXISTS (SELECT 1 FROM idea WHERE id = ?4 AND state = 'open')
+    AND (SELECT COUNT(*) FROM today WHERE day = ?1 AND idea = ?4 AND net = ?3 AND who <> ?2) < ?6 AND (SELECT COUNT(*) FROM today WHERE day = ?1 AND idea = ?4) < ?7 ON CONFLICT (day, who, idea) DO NOTHING`).bind(day, who, net, b.idea, yes, LIMITS.perNet, LIMITS.votesPerDay, why).run();
+  if (!r.meta.changes) { await less(); throw full; }
   return { ok: true, until: dayOf(Date.parse(day) + DAY) + 'T00:00:00Z' };
 }
 async function suggest(b, req, env, day) {
@@ -76,13 +91,13 @@ async function same(a, b) { const [x, y] = await Promise.all([a, b].map(t => cry
 async function decide(b, env, day) {
   const id = b.id; if (!Number.isSafeInteger(id)) throw new Stop(400, 'id?');
   if (b.do === 'refuse') return { changed: (await env.DB.prepare("DELETE FROM idea WHERE id = ? AND state = 'new'").bind(id).run()).meta.changes };
-  if (b.do === 'close') return { changed: (await env.DB.prepare("UPDATE idea SET state = 'closed' WHERE id = ? AND state = 'open'").bind(id).run()).meta.changes };
+  if (b.do === 'close') { const [c] = await env.DB.batch([env.DB.prepare("UPDATE idea SET state = 'closed', salt = NULL WHERE id = ? AND state = 'open'").bind(id), env.DB.prepare('DELETE FROM seen WHERE idea = ?').bind(id)]); return { changed: c.meta.changes }; }   // the key and the rough codes go with it
   if (b.do !== 'open') throw new Stop(400, 'do?');
   const ok = t => Center.TRUTH.some(([v]) => v === t), text = t => typeof t === 'string' && t.trim();
   if (!ok(b.truth) || !ok(b.now_truth) || !text(b.now) || !text(b.because) || !text(b.now_because) || !Array.isArray(b.sources) || !b.sources.every(s => /^https:\/\//.test(s))) throw new Stop(400, 'Needs now, now_truth, now_because, truth, because and sources.');
   if (b.truth < Center.RULES.passes) throw new Stop(400, 'Below 50% true: refuse it.'); if (b.now_truth < Center.RULES.passes) throw new Stop(400, 'What stands there now is below 50% true: correct it, without a vote.');
   if (b.truth > .5 && !b.sources.length) throw new Stop(400, 'More than a view needs a source.');
-  const r = await env.DB.prepare("UPDATE OR IGNORE idea SET state = 'open', opened = ?, now = ?, now_truth = ?, now_because = ?, truth = ?, because = ?, sources = ? WHERE id = ? AND state = 'new'").bind(day, b.now, b.now_truth, b.now_because, b.truth, b.because, JSON.stringify(b.sources), id).run();
+  const r = await env.DB.prepare("UPDATE OR IGNORE idea SET state = 'open', opened = ?, now = ?, now_truth = ?, now_because = ?, truth = ?, because = ?, sources = ?, rules = ?, salt = ? WHERE id = ? AND state = 'new'").bind(day, b.now, b.now_truth, b.now_because, b.truth, b.because, JSON.stringify(b.sources), Center.LATEST, hex(crypto.getRandomValues(new Uint8Array(32))), id).run();   // it keeps today's rules until it closes
   if (!r.meta.changes) throw new Stop(409, 'Not waiting, or another question about the same thing is open.'); return { changed: 1 };
 }
 
