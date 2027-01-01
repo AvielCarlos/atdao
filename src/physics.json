@@ -1,0 +1,40 @@
+{
+ "note": "The traits that decide how the site moves. 1 is the strength it was built with. Each monthly round may move one trait to its next value, by about a quarter, inside the limits, and keep it only if it did people good. 'now' is live; 'next' waits in line. Anyone can feel a candidate on their own screen before it is live by adding ?physics=ripple:1.25 to a page's address. A visitor who asks for less motion gets none of it.",
+ "traits": {
+  "ripple": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.5,
+   "high": 1.5,
+   "what": "How strongly a touch pushes the light as it crosses the page."
+  },
+  "spread": {
+   "now": 1,
+   "next": 0.8,
+   "low": 0.6,
+   "high": 1.5,
+   "what": "How fast the ring travels outward. Lower lingers."
+  },
+  "sway": {
+   "now": 1,
+   "next": 0.75,
+   "low": 0,
+   "high": 1.25,
+   "what": "How far the words and panels move as a ripple passes."
+  },
+  "open": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.5,
+   "high": 1.6,
+   "what": "How widely the field of light opens around the pointer."
+  },
+  "settle": {
+   "now": 1,
+   "next": 1.25,
+   "low": 0.6,
+   "high": 1.8,
+   "what": "How long a drawn line takes to fold into the heart."
+  }
+ }
+}

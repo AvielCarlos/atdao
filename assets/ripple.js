@@ -24,7 +24,7 @@ function sway(x, y, force) {
     out.push({ el, dx: cx - x, dy: cy - y }); if (out.length > 31) break;
   }
   for (const { el, dx, dy } of out) {
-    const d = Math.hypot(dx, dy) || 1, a = 7 * force * (1 - .65 * d / far), at = k => `${((dx - dy * side) / d * a * k).toFixed(2)}px ${(((dy + dx * side) / d - lift) * a * k).toFixed(2)}px`;
+    const d = Math.hypot(dx, dy) || 1, a = 7 * (window.physics?.('sway') ?? 1) * force * (1 - .65 * d / far), at = k => `${((dx - dy * side) / d * a * k).toFixed(2)}px ${(((dy + dx * side) / d - lift) * a * k).toFixed(2)}px`;
     el.animate({ translate: ['0px 0px', at(k1), at(k2), at(k3), '0px 0px'], offset: [0, .22, .5, .76, 1], easing: 'ease-in-out' }, { duration: long, delay: d / speed * 1000, composite: 'add' });
   }
 }
@@ -77,14 +77,14 @@ glow=born*((.09+.19*smoothstep(-.3,.9,mix(f,h,q.x)))*(1.-.22*a.w)+1.5*exp(-age*1
 
 /* ---------- the touch ---------- */
 function touch(x, y, held = 0) {                                              // a longer press sends a stronger one
-  const quiet = still(), force = Math.min(1.75, (.7 + .25 * Math.min(1, web.n / 30)) * (1 + .35 * Math.min(1, (+held || 0) / 500)) * (1 + .6 * (window.growth?.() || 0))), nx = x / innerWidth * 2 - 1, ny = 1 - y / (field?.height?.() || innerHeight) * 2;
+  const quiet = still(), force = Math.min(1.75, (.7 + .25 * Math.min(1, web.n / 30)) * (1 + .35 * Math.min(1, (+held || 0) / 500)) * (1 + .6 * (window.growth?.() || 0))), push = force * (window.physics?.('ripple') ?? 1), nx = x / innerWidth * 2 - 1, ny = 1 - y / (field?.height?.() || innerHeight) * 2;
   weave(nx, ny); web.n++; keep();
-  if (!quiet) { field?.send?.(nx, ny, force); sway(x, y, force); }
+  if (!quiet) { field?.send?.(nx, ny, push); sway(x, y, force); }
   window.senses?.(x, y, force, web.n);
   if (field?.kick) { field.until = performance.now() + 2600; field.kick(); }
 }
 window.ripple = touch;                                                       // other scripts can start one: ripple(x, y) in page pixels from the top left of the window
-let down = null; const typing = e => e.target.closest?.('input,textarea,select,dialog,[role=dialog],[contenteditable]');
+let down = null; const typing = e => e.target.closest?.('input,textarea,select,dialog,[role=dialog],[contenteditable],.studio');
 addEventListener('pointerdown', e => { if (!e.isPrimary || e.button || typing(e)) return; if (e.pointerType === 'mouse') return touch(e.clientX, e.clientY); down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; }, { passive: true });
 addEventListener('pointerup', e => { if (down && e.isPrimary && e.timeStamp - down.t < 600 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) touch(e.clientX, e.clientY, e.timeStamp - down.t); down = null; }, { passive: true });
 addEventListener('pointercancel', () => down = null, { passive: true });

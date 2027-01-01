@@ -32,6 +32,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Top Websites by Country: What the World Looks Up Most](https://atdao.org/top-websites/): The most looked-up websites in the world and in every country we can count, ranked from open Wikipedia data and updated every two weeks.
 - [Privacy: What atdao.org Counts and What It Never Does](https://atdao.org/privacy/): What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies.
 - [Antifragile Design: A Website That Grows When Touched](https://atdao.org/ideas/): Touch this page and it gains new threads. See what antifragile means, and how ideas from Daniel Schmachtenberger and Forrest Landry shape this site.
+- [Mandala Maker Online, Free: Draw With Light and Give It](https://atdao.org/mandala/): Draw a glowing mandala with one finger, free, no sign-up. Breathe with it, save it as a picture, or send it as a link that opens like a flower.
 - [Top Giving and Charity Websites: The Root Leaderboard](https://atdao.org/top-websites/giving-back/): The ten most looked-up websites for giving and helping, from open Wikipedia data, updated every two weeks. Charities, fundraisers and places to help.
 - [Top Websites for Play and Games: The Sacral Leaderboard](https://atdao.org/top-websites/vitality/): The ten most looked-up websites for play, from open Wikipedia data, updated every two weeks. Games, play and the people you play with.
 - [Top Music, Film, Book and Art Websites: Solar Plexus](https://atdao.org/top-websites/creative-works/): The ten most looked-up websites for every kind of art and media, from open Wikipedia data, updated every two weeks. Music, concerts, film, books, art and more.
@@ -198,6 +199,21 @@ Yes. Use Pause motion at the foot of any page, or the reduced motion setting on 
 
 ### Does the site make sound?
 Yes, softly, from your first touch. Each level has its own note, and quiet echoes point toward what is hidden. The speaker button at the top of every page turns it off, and the site remembers. It starts silent if your device asks for reduced motion.
+
+### How do I make a mandala online?
+Pick a color, then draw inside the circle with a finger or a mouse. Your line is repeated around the center as you move. Add up to 24 lines, or press Grow one for me and it draws itself.
+
+### Is it free?
+Yes. There is nothing to buy and no account to make. The picture you save is yours to use.
+
+### How does giving it away work?
+The link itself holds the drawing and the wish, so nothing is uploaded and we never see it. Anyone with the link can open it, add their own light and pass it on.
+
+### What is a mandala?
+The word is Sanskrit for circle. In Hindu and Buddhist practice a mandala is a sacred map used in meditation and ritual. This is a playful drawing tool inspired by that symmetry, not a ritual one.
+
+### Where is my mandala kept?
+In your browser only, with the lines you draw on other pages of this site. In European time zones it lasts until you close the tab. You can clear it here or on the privacy page.
 
 ### How many petals does each chakra have?
 Root 4, sacral 6, solar plexus 10, heart 12, throat 16, third eye 2 and crown 1,000. The first six add up to 50, one petal for each letter of the Sanskrit alphabet as the tradition counts it.
