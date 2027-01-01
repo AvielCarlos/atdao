@@ -23,8 +23,8 @@ quad = K.quadV;
 } catch (e) { console.warn('portal:', e.message); return; }
 document.getElementById('field').after(canvas); root.classList.add('portals');
 
-const SIZE = .58, LIFT = .04, TURN = Math.PI * 2 / 3, ease = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), touch = matchMedia('(hover:none)');
-const levels = sets.map(el => ({ el, at: +el.dataset.at, links: [...el.querySelectorAll('a[data-k]')], coins: [], open: [0, 0, 0], want: -1, asked: false }));
+const SIZE = .58, LIFT = .04, TURN = Math.PI * 2 / 3, ease = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), touch = matchMedia('(hover:none)'), tall = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
+const levels = sets.map(el => ({ el, at: +el.dataset.at, links: [...el.querySelectorAll('a[data-k]')], text: [...el.parentElement.children].find(x => x !== el && !x.matches('.map')), coins: [], open: [0, 0, 0], want: -1, asked: false }));
 const src = new Set(); let W = 0, H = 0, dpr = 1, trip = null, lull = 0;
 const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.width = Math.round(canvas.clientWidth * dpr); H = canvas.height = Math.round(canvas.clientHeight * dpr); };
 const still = () => document.querySelector('[data-motion]')?.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -48,6 +48,7 @@ field.seen = (c, dt) => {
   const face = [...c.r, 0, ...c.u, 0, ...c.f.map(n => -n), 0], now = c.clock, draws = [];
   for (const v of levels) {
     const near = v.at in c.at ? c.at[v.at] : 0, far = c.path > .02 ? c.path : 0, show = Math.max(ease((near - .35) / .5), far), mine = trip?.v === v, hue = c.hues[v.at], live = near > .8 && !trip;
+    const top = near > .8 && tall.matches && v.text ? v.text.getBoundingClientRect().top : Infinity;      // in a narrow window the text scrolls up over the logos
     v.links.forEach(a => a.classList.toggle('live', near > .8)); if (near > .02 || far) dress(v); if (show < .01) continue;
     const zoomed = far > near, mid = [0, c.step * v.at + (zoomed ? .2 : LIFT), 0], radius = zoomed ? 1.42 : c.aspect < .95 ? 1.34 : 1.52, t = mine ? trip.t : 0, lean = .05 * Math.sin(now * .35 + v.at);
     const turn = touch.matches && v.want < 0 && live ? Math.floor(now / 2.2) % 4 : -1;
@@ -60,7 +61,8 @@ field.seen = (c, dt) => {
       const burst = went ? ease((t - 1.1) / .5) : 0, s = (zoomed ? .6 : SIZE) * show * (1 + .26 * o) * (1 + .35 * in1 + 1.3 * burst), z = .25 + .5 * o + in1 * .6;
       const M = K.mul(B, K.model(x, y, z, .34 * Math.sin(now * .6 + k * 1.9 + v.at) * (1 - o) + in1 * in1 * Math.PI * 2, -.06 + .05 * Math.sin(now * .7 + k))).map((n, i) => i < 12 ? n * s : n), D = K.mul(B, K.model(x, y, z - .12, 0, 0)).map((n, i) => i < 12 ? n * s : n);
       if (near > .8) { const w = VP[3]*M[12] + VP[7]*M[13] + VP[11]*M[14] + VP[15], at = i => (VP[i]*M[12] + VP[4+i]*M[13] + VP[8+i]*M[14] + VP[12+i]) / w, px = (at(0) * .5 + .5) * canvas.clientWidth, py = (.5 - at(1) * .5) * canvas.clientHeight, d = .74 * s / .31998 / w * canvas.clientHeight; 
-        a.style.setProperty('--d', Math.max(48, d) + 'px'); a.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%)`; }
+        a.style.setProperty('--d', Math.max(48, d) + 'px'); a.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%)`;
+        const clear = Math.min(1, Math.max(0, (top - py - d / 2 - 34) / 40)); a.style.setProperty('--f', clear); a.classList.toggle('under', clear < .4); }
       return { M, D, o, s, gone: went ? burst : lost, c: v.coins[k] };
     });
   }

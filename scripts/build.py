@@ -34,7 +34,8 @@ LV = [v for v in topics.levels() if v["ready"]]     # the path, root to crown
 SEAT = {x["project"]: v for v in LV for x in v["places"] if "project" in x}
 for p in P: p["hue"] = CH[SEAT[p["id"]]["at"]]["hue"] if p["id"] in SEAT else "#e6c08a"
 TOP = json.loads(Path(os.environ.get("TOP_DATA", ROOT / "src/top-websites.json")).read_text())   # kept up to date by scripts/top_websites.py
-TP = topics.pages()                          # the leaderboard of each level
+GOOGLE = TOP.get("source") == "google"       # Google search counts, or people opening Wikipedia articles
+TP = topics.pages(GOOGLE)                          # the leaderboard of each level
 T.update(TP)
 COUNT = os.environ.get("COUNT_SITE", "" if PREVIEW else json.loads((ROOT / "src/measure.json").read_text())["site"])   # empty means no counting at all
 TODAY = date.today().isoformat()
@@ -102,7 +103,22 @@ FAQ = {
  ("What does atdao mean?", "It is short for Ascension Technologies DAO, the open community around the company. By happy accident, atdao (also written åtdao) is the word for sun in CHamoru, the language of Guam and the Mariana Islands. We are not connected to the groups there who carry that name."),
 ]}
 
-for k, t in TP.items():
+if GOOGLE:
+    T["top-websites"].update(title="Top Websites by Country: The World’s Most Searched", description="The most searched websites in the world and in every country we can count, ranked by Google searches and renewed whenever Google publishes a new month.")
+    FAQ["top-websites"] = [
+     ("What does this ranking measure?", "How many times people searched Google for each website in the month shown. We add up the ways people type its name and address. Google rounds these numbers, so treat them as close, not exact."),
+     ("Is this the same as visits?", "No. Many people open a site from an app or a bookmark without searching for it. This shows what people ask Google for."),
+     ("Where do the numbers come from?", "From Google Ads, which shares how often words are searched in each country. We get them through a data company called DataForSEO."),
+     ("How often is it updated?", "We look for new numbers every week. Google publishes a new month about halfway through the next one. If new numbers can’t be fetched, the last good list stays up with its month."),
+     ("Why is my country missing?", "Google does not share search numbers for every country, and a country needs at least ten websites with a count to appear here."),
+     ("What is left out?", "Adult, gambling and piracy sites. Apps and companies count only when they are known mainly as a website or online service. Names that are also ordinary words, such as Line or Threads, count only when the search makes the website clear, so they may sit lower than they should."),
+    ]
+for k, t in TP.items() if GOOGLE else ():
+    FAQ[k] = [
+     ("How was this list made?", f"We chose which websites belong to {t['topic']}. Their order comes only from how often people around the world searched Google for each one in the month shown. It is not a count of visits."),
+     ("Why is a website I know missing?", "It may sit under another level, or be searched for too rarely to reach the top ten."),
+     ("How often does it change?", "Once a month, when Google publishes new numbers. If they can’t be fetched, the last good list stays up with its month.")]
+for k, t in TP.items() if not GOOGLE else ():
     FAQ[k] = [
      ("How was this list made?", f"We chose which websites belong to {t['topic']}. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits."),
      ("Why is a website I know missing?", "It may sit under another level, have no article of its own, or be looked up too rarely to be counted."),
@@ -168,7 +184,7 @@ def ld(key):
             g.append({"@type": "Article", "@id": url + "#article", "headline": t["title"], "description": t["description"], "image": pic, "author": {"@id": SITE + "#org"}, "publisher": {"@id": SITE + "#org"}, "datePublished": "2026-12-31", "dateModified": TODAY, "mainEntityOfPage": {"@id": url + "#page"}, "citation": [u for _, u in SOURCES]})
         if key == "top-websites" or key in TP:
             ranked = TOP["lists"]["topic:" + TP[key]["id"] if key in TP else "world"]
-            g.append({"@type": "ItemList", "@id": url + "#ranking", "name": f"Most looked-up websites for {TP[key]['topic']}" if key in TP else "Most looked-up websites in the world", "itemListOrder": "https://schema.org/ItemListOrderAscending", "numberOfItems": len(ranked), "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": TOP["sites"][x[0]][0]} for i, x in enumerate(ranked)]})
+            g.append({"@type": "ItemList", "@id": url + "#ranking", "name": f"Most {MOST} websites for {TP[key]['topic']}" if key in TP else f"Most {MOST} websites in the world", "itemListOrder": "https://schema.org/ItemListOrderAscending", "numberOfItems": len(ranked), "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": TOP["sites"][x[0]][0]} for i, x in enumerate(ranked)]})
             page.update(dateModified=TOP["updated"])
         if key == "connectome": g.append(item(next(p for p in P if p["id"] == "connectome")))
         g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ascension Technologies", "item": SITE}, {"@type": "ListItem", "position": 2, "name": "Top websites" if key in TP else key.replace("-", " ").capitalize(), "item": SITE + T["top-websites"]["path"] if key in TP else url}] + ([{"@type": "ListItem", "position": 3, "name": TP[key]["name"], "item": url}] if key in TP else [])})
@@ -246,7 +262,8 @@ def moved(k, old):
     if not TOP["before"]: return "<i></i>"
     return '<i class="new">New</i>' if old is None else f'<i class="rise">Up {old - k}</i>' if old > k else f'<i class="fall">Down {k - old}</i>' if old < k else "<i>Same</i>"
 tname = lambda x: TOP["sites"][x[0]][0]
-SPAN = f'{day(TOP["from"], TOP["from"][:4] != TOP["to"][:4])} to {day(TOP["to"])}'
+MOST, COUNTS = ("searched", "Google searches") if GOOGLE else ("looked-up", "Look-ups")
+SPAN = f"{date.fromisoformat(TOP['to']):%B %Y}" if GOOGLE else f'{day(TOP["from"], TOP["from"][:4] != TOP["to"][:4])} to {day(TOP["to"])}'
 def steps(rows, d): return "".join(f'<li value="{k}">{tlogo(x[0], d)}<b>{e(tname(x))}</b><span>{e(TOP["sites"][x[0]][1])}</span></li>' for k, x in enumerate(rows[:3], 1))
 def ranks(rows, d): return "".join(f'<li><em>{k}</em>{tlogo(i, d)}<div><b>{e(TOP["sites"][i][0])}</b><span>{e(TOP["sites"][i][2] or TOP["sites"][i][1])}</span></div><small>{n:,}</small>{moved(k, old)}</li>' for k, (i, n, old) in enumerate(rows[3:], 4))
 def topdata(keys, rows=None):
@@ -443,13 +460,13 @@ page("chakras", f'''<nav class="rail" aria-label="Seven chakras">{"".join(f'<a h
 world, lands = TOP["lists"]["world"], sorted((c for c in TOP["lists"] if c in TOP["names"]), key=lambda c: TOP["names"][c])
 def seats(d, skip=""): return '<ul class="seats">' + "".join(f'<li style="--c:{CH[t["at"]]["hue"]}"><a href="{href(d, t["path"])}"><small>{CH[t["at"]]["name"]}</small><b>{e(t["name"])}: {e(t["topic"])}</b><span>{e(", ".join(map(tname, TOP["lists"]["topic:" + t["id"]][:3])))}</span></a></li>' for k, t in reversed(TP.items()) if k != skip) + "</ul>"
 CHAKRAS = f'<section class="band" id="levels" data-cam="above" data-side="0"><div class="wrap pane"><h2>The top ten for each level of our path</h2>{seats(1)}</div></section>' if TP else ""
-SRC = '<h3>Sources</h3><ul class="src"><li><a href="https://meta.wikimedia.org/wiki/Differential_privacy">Wikimedia’s page views by country</a></li><li><a href="https://www.wikidata.org/">Wikidata, for names and addresses</a></li><li>Logos from <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, <a href="https://github.com/gilbarbara/logos">SVG Logos</a> and <a href="https://simpleicons.org/">Simple Icons</a></li></ul><p class="note">Logos belong to their owners. Showing one here does not mean that they endorse this page, or that we endorse them. A letter stands in where we have no logo we may use.</p>'
-page("top-websites", f'''<section class="board" id="top" data-cam="above" data-side=".2"><div class="wrap"><div>{crumb}<h1>The websites people look up most</h1>
-<p class="lead">Ranked for the whole world and for {len(lands)} countries, from how often people look each site up on Wikipedia. Updated every two weeks.</p>
+SRC = '<h3>Sources</h3><ul class="src">' + ('<li>Google Ads search volume, through <a href="https://dataforseo.com/">DataForSEO</a></li>' if GOOGLE else '<li><a href="https://meta.wikimedia.org/wiki/Differential_privacy">Wikimedia’s page views by country</a></li>') + '<li><a href="https://www.wikidata.org/">Wikidata, for names and addresses</a></li><li>Logos from <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, <a href="https://github.com/gilbarbara/logos">SVG Logos</a> and <a href="https://simpleicons.org/">Simple Icons</a></li></ul><p class="note">Logos belong to their owners. Showing one here does not mean that they endorse this page, or that we endorse them. A letter stands in where we have no logo we may use.</p>'
+page("top-websites", f'''<section class="board" id="top" data-cam="above" data-side=".2"><div class="wrap"><div>{crumb}<h1>The websites people {"search for" if GOOGLE else "look up"} most</h1>
+<p class="lead">Ranked for the whole world and for {len(lands)} countries, {"by how often people search Google for each site. Updated when Google publishes a new month." if GOOGLE else "from how often people look each site up on Wikipedia. Updated every two weeks."}</p>
 <label class="pick"><span>Show the ranking for</span><select id="country"><option value="world">The whole world</option>{"".join(f'<option value="{c}">{e(TOP["names"][c])}</option>' for c in lands)}</select></label></div>
 <div class="stage"><canvas id="podium" aria-hidden="true"></canvas><ol class="steps3" aria-label="Top three">{steps(world, 1)}</ol></div></div></section>
-<section class="list" id="ranking" data-cam="above" data-side="0"><div class="wrap pane"><div class="head3"><h2>Next in <span data-where>the world</span></h2><p>Look-ups, {SPAN}</p></div>
-<ol class="ranks" start="4">{ranks(world, 1)}</ol><p class="note" id="few" hidden>This list is shorter because only these sites were looked up often enough here to be counted.</p></div></section>
+<section class="list" id="ranking" data-cam="above" data-side="0"><div class="wrap pane"><div class="head3"><h2>Next in <span data-where>the world</span></h2><p>{COUNTS}, {SPAN}</p></div>
+<ol class="ranks" start="4">{ranks(world, 1)}</ol><p class="note" id="few" hidden>This list is shorter because only these sites were {"searched for" if GOOGLE else "looked up"} often enough here to be counted.</p></div></section>
 {CHAKRAS}<section class="band" id="countries" data-cam="above" data-side="0"><div class="wrap pane"><h2>The top three in every country</h2><ul class="lands">{"".join(f'<li><a href="#ranking" data-go="{c}"><b>{e(TOP["names"][c])}</b><span>{e(", ".join(map(tname, TOP["lists"][c][:3])))}</span></a></li>' for c in lands)}</ul></div></section>
 <section class="band" id="how" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>How it is counted</h2>{SRC}</div><div>{faq_html("top-websites")}</div></div></section>
 {topdata(("before", "names", "sites"))}''', .22)
@@ -459,8 +476,8 @@ for k, t in TP.items():
     page(k, f'''<section class="hero seatpage" id="top" data-cam="{t["at"]}" data-side=".45" data-dim="1" style="--c:{c["hue"]}"><div class="wrap"><div class="copy chakra"><p class="crumb"><a href="{href(2, "", "#" + v["id"])}">{e(v["name"])} on the path</a></p>
 <p class="seat">{c["name"]} chakra · {c["sanskrit"]}</p><h1>Top websites for {e(t["topic"])}</h1><p class="lead">{e(c["text"])}</p><p class="why">On our path this centre is {e(v["name"])}: {e(v["gloss"][0].lower() + v["gloss"][1:])}.</p>
 <dl><div><dt>Petals</dt><dd>{c["petals"]:,}</dd></div><div><dt>Shape</dt><dd>{c["shape"]}</dd></div><div><dt>Element</dt><dd>{c["element"]}</dd></div></dl></div></div></section>
-<section class="board solo" id="three" data-cam="above" data-side="0" data-dim=".22" style="--c:{c["hue"]}"><div class="wrap"><h2>The three most looked up</h2><div class="stage"><canvas id="podium" aria-hidden="true"></canvas><ol class="steps3" aria-label="Top three">{steps(rows_, 2)}</ol></div></div></section>
-<section class="list" id="ranking" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><div class="head3"><h2>The rest of the top {"ten" if len(rows_) == 10 else len(rows_)}</h2><p>Look-ups worldwide, {SPAN}</p></div><ol class="ranks" start="4">{ranks(rows_, 2)}</ol></div></section>
+<section class="board solo" id="three" data-cam="above" data-side="0" data-dim=".22" style="--c:{c["hue"]}"><div class="wrap"><h2>The three most {"searched" if GOOGLE else "looked up"}</h2><div class="stage"><canvas id="podium" aria-hidden="true"></canvas><ol class="steps3" aria-label="Top three">{steps(rows_, 2)}</ol></div></div></section>
+<section class="list" id="ranking" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><div class="head3"><h2>The rest of the top {"ten" if len(rows_) == 10 else len(rows_)}</h2><p>{COUNTS} worldwide, {SPAN}</p></div><ol class="ranks" start="4">{ranks(rows_, 2)}</ol></div></section>
 <section class="band" id="how" data-cam="{t["at"]}" data-side="0" data-dim=".4"><div class="wrap two pane"><div class="stack"><h2>How it is counted</h2>{SRC}</div><div>{faq_html(k)}</div></div></section>
 <section class="band" id="levels" data-cam="all" data-side="0" data-dim=".5"><div class="wrap pane"><h2>The other levels</h2>{seats(2, k)}<p class="note"><a href="{href(2, "top-websites/")}">See the whole world and every country</a></p></div></section>{topdata((), rows_)}''')
 
