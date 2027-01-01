@@ -13,11 +13,11 @@ require('child_process').execFileSync('python3', [path.join(__dirname, '../scrip
     if (opt.gpc) await c.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
     const p = await c.newPage(); await p.clock.install({ time: new Date('2027-01-05T10:00:00-08:00') });
     const use = async s => { for (let i = 0; i < s; i += 10) { await p.mouse.move(i % 99, 9); await p.clock.runFor(10000); } await new Promise(r => setTimeout(r, 150)); };      // the last request needs a moment to arrive on a busy machine
-    const names = () => sent.filter(x => x.e === 'true').map(x => x.p.replace('atdao ', ''));
-    return { c, p, sent, use, names };
+    const names = () => sent.filter(x => x.e === 'true').map(x => x.p.replace('atdao ', '')), main = () => names().filter(n => !/^(depth|acts|asked)/.test(n));
+    return { c, p, sent, use, names, main };
   };
   let t = await open(); await t.p.goto(base + '/'); await t.use(70);
-  assert.deepStrictEqual(t.names(), ['nth 0', 'time home 10', 'session 10', 'time home 30', 'session 30', 'time home 60', 'session 60']);
+  assert.deepStrictEqual(t.main(), ['nth 0', 'time home 10', 'session 10', 'time home 30', 'session 30', 'time home 60', 'session 60']);
   assert.strictEqual(t.sent[0].p, 'atdao.org/');
   await t.p.clock.runFor(200000); assert(!t.names().includes('time home 120'), 'idle time was counted');
   t.sent.length = 0; await t.p.goto(base + '/about/'); await t.use(30);
@@ -30,7 +30,24 @@ require('child_process').execFileSync('python3', [path.join(__dirname, '../scrip
   await t.p.goto(base + '/privacy/'); await t.p.click('[data-count-choice]'); t.sent.length = 0; await t.use(40); await t.p.goto(base + '/'); await t.use(40);
   assert.strictEqual(t.sent.length, 0, 'the off switch'); assert.strictEqual(await t.p.evaluate(() => localStorage.days || localStorage.visit || ''), '');
   t = await open({ zone: 'Europe/Paris' }); await t.p.goto(base + '/'); await t.use(40);
-  assert.deepStrictEqual(t.names(), ['time home 10', 'time home 30']); assert.strictEqual(await t.p.evaluate(() => localStorage.length), 0, 'nothing kept in Europe');
-  for (const o of [{ gpc: true }, { asVisitor: true }]) { t = await open(o); await t.p.goto(base + '/'); await t.use(40); assert.strictEqual(t.sent.length, 0, JSON.stringify(o)); }
-  console.log('ok: counting, breaks, return days, off switch, Europe and privacy signals'); await b.close(); srv.close();
+  assert.deepStrictEqual(t.main(), ['time home 10', 'time home 30']); assert.strictEqual(await t.p.evaluate(() => localStorage.length), 0, 'nothing kept in Europe');
+  // Depth, acts and the question
+  const end = () => t.p.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })), shown = () => t.p.evaluate(() => { const s = document.querySelector('[data-helped]'); return !!s && !s.hidden; });
+  t = await open(); await t.p.goto(base + '/about/'); await t.use(10);
+  assert(!t.names().includes('depth about 100') && !t.names().some(n => n.startsWith('asked')), 'nobody has reached the end yet: ' + t.names());
+  await end(); await t.use(10); assert(['50', '75', '100'].every(d => t.names().filter(n => n === 'depth about ' + d).length === 1), 'depth: ' + t.names());
+  await t.p.locator('[data-helped]').scrollIntoViewIfNeeded(); await t.use(10); assert.strictEqual(t.names().filter(n => n === 'asked about').length, 1, 'asked');
+  await t.p.locator('details').first().evaluate(d => { d.open = true; }); await t.p.waitForTimeout(100); assert(t.names().includes('acts about 1'), 'acts: ' + t.names());
+  const before = t.names().filter(n => n.startsWith('acts')).length;
+  await t.p.click('[data-helped] button[value=no]'); await t.p.waitForTimeout(150);
+  assert.strictEqual(t.names().filter(n => n === 'helped about no').length, 1); assert.strictEqual(t.names().filter(n => n.startsWith('acts')).length, before, 'answering is not engagement');
+  assert(/Thank you/.test(await t.p.textContent('[data-helped] [role=status]')) && !(await t.p.isVisible('[data-helped] button')));
+  await t.p.goto(base + '/contribute/'); assert.strictEqual(await shown(), false, 'asked once in a visit'); await t.use(20);
+  await t.p.goto(base + '/links/'); assert.strictEqual(await shown(), false, 'the visit still remembers after counting on');
+  await t.p.clock.setSystemTime(new Date('2027-01-05T14:00:00-08:00')); await t.p.goto(base + '/'); assert.strictEqual(await shown(), true, 'a new visit may be asked again');
+  await t.p.goto(base + '/privacy/'); assert.strictEqual(await t.p.locator('[data-helped]').count(), 0, 'never on the privacy page');
+  t = await open({ zone: 'Europe/Paris' }); await t.p.goto(base + '/about/'); assert.strictEqual(await shown(), true); await t.p.evaluate(() => { location.href = '/links/'; }); await t.p.waitForURL('**/links/'); assert.strictEqual(await shown(), false, 'Europe: only the first page asks');
+  assert.strictEqual(await t.p.evaluate(() => localStorage.length), 0);
+  for (const o of [{ gpc: true }, { asVisitor: true }]) { t = await open(o); await t.p.goto(base + '/'); await t.use(40); assert.strictEqual(t.sent.length, 0, JSON.stringify(o)); assert.strictEqual(await shown(), false); }
+  console.log('ok: counting, depth, acts, the question, breaks, return days, off switch, Europe and privacy signals'); await b.close(); srv.close();
 })().catch(e => { console.error(e.message); process.exit(1); });

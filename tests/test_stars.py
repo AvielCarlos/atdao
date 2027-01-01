@@ -1,0 +1,22 @@
+"""The stars on the home page: six words a level, each facing its mirror, every site and logo in place, every hint with a source, nothing sent."""
+import html, json, re
+from pathlib import Path
+R = Path(__file__).resolve().parent.parent
+S = json.loads((R / "src/stars.json").read_text())["levels"]; home = (R / "index.html").read_text()
+on = "stars" in json.loads((R / "src/genes.json").read_text())["home"]
+assert list(S) == [v["id"] for v in json.loads((R / "src/levels.json").read_text())["levels"]]
+for i, d in S.items():
+    words = [w for s in "tw" for w in d[s]]
+    assert len(d["t"]) == len(d["w"]) == 3 and len({w[0] for w in words}) == 6, i
+    for w, line, sites in words:
+        assert line.endswith(".") and len(sites) >= 2, (i, w)
+        for name, addr, n, img, light in sites:
+            assert re.fullmatch(r"[a-z0-9.-]+\.[a-z]+(/\S*)?", addr), addr
+            assert not img or (R / img).exists(), img
+        assert not on or f"<b>{html.escape(w)}</b>" in home, (i, w)
+js = {k: (R / f"assets/{k}.js").read_text() for k in ("inner", "merkaba", "stars")}
+for k, t in js.items(): assert not re.search(r"fetch\(|sendBeacon|XMLHttpRequest|WebSocket", t), f"{k} promises to send nothing"
+assert js["stars"].count("tale: '") == js["stars"].count("translated by") >= 8, "every parable stands beside a credited line"
+for k in js: assert on == (f"assets/{k}.js" in home), "rebuild the site"
+if on: assert "hidden star" in (R / "privacy/index.html").read_text(), "say on the privacy page what the stars keep"
+print("ok: stars,", sum(len(d["t"]) + len(d["w"]) for d in S.values()), "points")
