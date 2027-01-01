@@ -12,4 +12,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pages, links and search data are complete and consistent
-        run: python3 tests/test_site.py && python3 tests/test_reach.py && python3 tests/test_watch.py && python3 tests/test_top.py && python3 tests/test_visits.py && python3 tests/test_genes.py && python3 tests/test_stars.py && python3 tests/test_route.py
+        run: python3 tests/test_site.py && python3 tests/test_reach.py && python3 tests/test_watch.py && python3 tests/test_top.py && python3 tests/test_visits.py && python3 tests/test_genes.py && python3 tests/test_stars.py && python3 tests/test_route.py && python3 tests/test_quiet.py

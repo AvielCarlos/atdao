@@ -12,7 +12,7 @@ const HUES = ['#ff6a6a', '#ff9a4d', '#ffd257', '#54e39a', '#58b4ff', '#8b8dff', 
 const hueAt = el => { const c = getComputedStyle(el).getPropertyValue('--c').trim(); return c && c !== plain ? c : HUES[here()]; };
 
 /* ---------- sound ---------- */
-let on = false, ac = null, out = null, sleep = 0; try { on = localStorage.getItem('sound') === 'on'; } catch {}
+let on = false, found = false, ac = null, out = null, sleep = 0; try { const s = localStorage.getItem('sound'); on = s === 'on'; found = !!s; } catch {}
 function wake() {
   const A = window.AudioContext || window.webkitAudioContext; if (!on || !A) return null;
   if (!ac) {
@@ -91,7 +91,11 @@ addEventListener('scroll', () => { if (!on || !ac || performance.now() - then < 
 let over = null; addEventListener('pointerover', e => { if (!on || !ac || e.pointerType !== 'mouse') return; const a = e.target.closest?.('a,button,summary'); if (a && a !== over) { const pan = e.clientX / innerWidth * 1.6 - .8; bowl(root() * 4, .018, pan, 0, .7); if (a.host && a.host !== location.host) bowl(root() * 6, .012, pan, .08, .7); } over = a; }, { passive: true });
 const buttons = document.querySelectorAll('[data-sound]'), label = () => buttons.forEach(b => { const t = on ? 'Turn sound off' : 'Turn sound on'; if (b.dataset.sound === 'icon') { b.setAttribute('aria-label', t); b.title = t; b.classList.toggle('mute', !on); } else b.textContent = t; });
 if (window.AudioContext || window.webkitAudioContext) {
-  buttons.forEach(b => { b.hidden = false; b.addEventListener('click', () => { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} label(); if (on) { last = here(); const r = root(); [1, 1.5, 2].forEach((k, i) => bowl(r * k * 2, .1, 0, i * .12)); } else ac?.suspend(); }); });
+  /* the switch is something to find: a silent bell at the throat. Ringing it turns sound on, and from then on the speaker stays at the top of every page */
+  const bell = document.querySelector('[data-bell]'), show = () => buttons.forEach(b => b.hidden = !found); show();
+  if (bell) { bell.hidden = false; bell.classList.toggle('rung', found && on); bell.addEventListener('click', () => { const first = !found; found = true; if (!on) buttons[0].click(); else bowl(root() * 2, .12); show(); bell.classList.add('rung');
+    if (first) { const p = document.createElement('p'); p.className = 'kept'; p.setAttribute('role', 'status'); document.body.append(p); p.textContent = 'You found its voice. The speaker at the top turns it off.'; setTimeout(() => p.remove(), 6000); } }); }
+  buttons.forEach(b => { b.addEventListener('click', () => { on = !on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {} label(); if (on) { last = here(); const r = root(); [1, 1.5, 2].forEach((k, i) => bowl(r * k * 2, .1, 0, i * .12)); } else ac?.suspend(); }); });
   label();
 }
 addEventListener('visibilitychange', () => { if (document.hidden) ac?.suspend(); });

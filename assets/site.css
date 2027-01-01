@@ -166,6 +166,23 @@ body[data-genes~=draw]{touch-action:pan-y pinch-zoom}html.zoomed body[data-genes
 .fine button~button{margin-left:0}.ear{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:50%}.ear[hidden]{display:none}.ear .x,.ear.mute .w{display:none}.ear.mute .x{display:inline}.ear.mute{color:var(--soft)}@media(max-width:900px){.top .wrap{gap:6px}}@media(max-width:400px){.top .brand{font-size:1rem;gap:9px}.top .menu summary{padding:0 12px}}[data-sound][hidden]{display:none}
 button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:pointer}button.btn.main{color:#150d1d}
 
+/* quiet by default: one thing to notice at a time, the rest on reach (the rule is in FAMILY.md, its limits in src/calm.json) */
+.deeper>summary,.ask-need>summary,.whyso>summary{list-style:none;cursor:pointer}.deeper>summary::-webkit-details-marker,.ask-need>summary::-webkit-details-marker,.whyso>summary::-webkit-details-marker{display:none}
+.deeper>summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--soft)}.deeper>summary:hover{color:var(--ink)}.deeper>summary::after{content:'+';font:300 1.35rem/1 'Instrument Sans'}.deeper[open]>summary::after{content:'\2212'}
+.deeper p{margin:0 0 14px}.deeper .why{color:#e0d7de}.stars .deeper~.two h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ask-need>summary h2{font:inherit;letter-spacing:0;margin:0}.ask-need>summary{width:fit-content}.ask-need>.picks{margin-top:18px}.route.live:not(.answered) :is(.says,ol,.whyso){display:none}
+.answered .picks [aria-pressed=false],.routed .up{display:none}.route~.begin{display:none}.stops>a{display:flex;align-items:center;gap:12px}.stops>a b{line-height:1}.stops span{opacity:0;transition:opacity .3s}.stops a:is(:hover,:focus-visible) span{opacity:1}.rail{transition:opacity .4s,visibility .4s}body:has(.stops.on) .rail{opacity:0;visibility:hidden}
+.up p{opacity:0;transition:opacity .4s;color:var(--soft)}.up a:is(:hover,:focus-visible)+p{opacity:1}@media(hover:none){.up p{display:none}}
+/* a star's words come when someone reaches for it */
+.stars .pt.live b{transition:opacity .35s}.stars .merk:not(:has(:is(.pt,.heart):is(:hover,:active,:focus-visible))) .pt.live b{opacity:0}
+/* the silent bell: sound stays off, and its switch stays away, until someone finds this (assets/senses.js) */
+.bell{position:absolute;left:-17px;top:50%;translate:0 -50%;width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}.bell[hidden]{display:none}.seat{position:relative}
+.bell::before,.bell::after{content:'';position:absolute;inset:10px;border:1px solid var(--c);border-radius:50%;opacity:.3}.bell::after{inset:3px;opacity:.14}
+.bell:is(:hover,:focus-visible)::before{opacity:.9}.bell:is(:hover,:focus-visible)::after{opacity:.5}
+@media(prefers-reduced-motion:no-preference){.bell::before,.bell::after{animation:toll 7s ease-in-out infinite}.bell::after{animation-delay:.9s}.bell.rung::before,.bell.rung::after{animation-duration:2.4s}@keyframes toll{0%,100%{scale:.7;opacity:0}45%{opacity:.55}90%{scale:1.15;opacity:0}}}
+.merk .deeper~.two{margin-top:0}.stars .merk{margin-top:14px}.merk+.up{margin-top:6px}
+.list .more{text-align:center}.more a{display:inline-flex;align-items:center;min-height:44px}
+
 /* the path on the home page */
 .stops{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.stops.on{opacity:1;visibility:visible}.no-gl :is(.stops,.map){display:none}
 .stops a{position:absolute;left:0;top:0;pointer-events:auto;text-decoration:none;display:block;padding:5px 12px 5px 30px;min-height:44px;line-height:1.25;white-space:nowrap;text-shadow:0 1px 14px #0c0812,0 0 30px #0c0812}
@@ -180,4 +197,4 @@ button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:
 .dir small q{quotes:"“" "”"}.dir small{display:block;font-size:.94rem;margin-top:3px}.dir small.off{color:#ffd9a0}.places [id],.dir [id]{scroll-margin-top:30vh}
 @media(max-width:900px),(max-aspect-ratio:95/100){.path .copy{width:auto}.map{display:block;min-height:calc(100svh - 72px)}.stops b{font-size:1.2rem}.stops a{padding-left:24px}.stops a::before{width:15px}}
 q{quotes:'“' '”'}
-.kept{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));translate:-50% 0;z-index:30;padding:11px 20px;border-radius:99px;background:#170f20;border:1px solid var(--line)}
+.kept{position:fixed;width:max-content;max-width:calc(100vw - 32px);left:50%;bottom:calc(76px + env(safe-area-inset-bottom));translate:-50% 0;z-index:30;padding:11px 20px;border-radius:99px;background:#170f20;border:1px solid var(--line)}
