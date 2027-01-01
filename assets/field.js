@@ -204,7 +204,7 @@ const VIEWS = { hero: { y: mid - .2, d: 17.5, pitch: .34, yaw: -.5, roll: -.2, x
   above: { oy: -.3, y: STEP * 6, d: 11.5, pitch: 1.55, yaw: 8.2, roll: 0, x: 0, f: -2 }, rest: { y: -1, d: 15, pitch: .62, yaw: 9.4, roll: 0, x: 0, f: -3 },
   ground: { y: -1.5, d: 11.6, pitch: .5, yaw: -.35, roll: 0, x: -.48, f: -4 } };
 VIEWS.path = { y: mid + 1.75, d: 50, pitch: .2, yaw: -.5, roll: 0, x: .3, f: -5 }; VIEWS.floor = { ...VIEWS.ground, f: -6 };      // the whole spine at once, and the ground without its domes
-for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8.6, pitch: [.42,.5,.44,.52,.46,.4,.36][i], yaw: .4 + i * .85, roll: 0, x: i % 2 ? -.44 : .44, f: i, oy: i === 6 ? -.11 : 0 };
+for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8.6, pitch: [.42,.5,.44,.52,.46,.4,.36][i], yaw: .4 + i * .85, roll: 0, x: i % 2 ? -.44 : .44, f: i };
 const ready = [...(document.body.dataset.ready || '1111111')].map(Number), stops = document.querySelector('.stops'), marksAt = stops ? [...stops.children] : [], phone = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
 const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, dim: +(el.dataset.dim || document.body.dataset.dim || 1), v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
 let dimAll = 1;
@@ -219,7 +219,13 @@ const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 const formOf = (f, i) => i === 0 || f === -5 ? 0 : f >= 0 ? [1, 3, 4, 5, 6, 7, 8][f] : f === -2 ? 8 : 9;                        // which form mind.js takes in each view
 let marks = [], ends = [];
 // a level arrives at marks and holds until ends. Upright screens show the figure above the words, so there it has to arrive with the top of its section, not the middle
-const measure = () => { const tall = innerWidth < innerHeight; marks = []; ends = []; for (const s of sections) { const r = s.el.getBoundingClientRect(), top = r.top + scrollY, mid = top + r.height / 2, up = tall && s.v.f >= 0, at = up ? Math.min(mid, top + innerHeight * .5) : mid; marks.push(at); ends.push(up ? Math.max(at, top + r.height - innerHeight * .5) : at); } };
+/* where a level's star may stand: below the header, and on an upright screen above the words. stand() moves and, only if it must, steps the camera back until both tips fit */
+let room = null; const level0 = document.querySelector('.center .merk')?.closest('.center'), bar = document.querySelector('.top');
+const tips = (v, i, oy) => { const Y = v.u.map((n, j) => n * .982 - v.f[j] * .25), l = Math.hypot(...Y), m = v.vp; return [1, -1].map(g => { const q = Y.map((n, j) => n / l * STEP / 2 * g + (j === 1 ? STEP * i + share.coreAt(i) : 0)); return (m[1] * q[0] + m[5] * q[1] + m[9] * q[2] + m[13]) / (m[3] * q[0] + m[7] * q[1] + m[11] * q[2] + m[15]) + oy; }); };
+const stand = (c, v, oy, aspect, calm) => { const i = cur.at.indexOf(Math.max(...cur.at)), w = ease(Math.min(1, Math.max(0, cur.at[i] * 2 - 1))) * calm; if (!room || w <= 0 || !root.classList.contains('stars')) return [v, oy]; const [T, B] = room; let [t, b] = tips(v, i, oy);
+  for (let n = 0; n < 3 && t - b > T - B; n++) { c.d *= 1 + ((t - b) / (T - B) - 1) * w; v = viewProj(c, aspect); [t, b] = tips(v, i, oy); if (w < 1) break; }
+  return [v, oy + w * (t > T ? T - t : b < B ? Math.min(B - b, T - t) : 0)]; };
+const measure = () => { const tall = innerWidth < innerHeight, high = canvas.clientHeight || innerHeight; room = level0 && bar ? [1 - 2 * (bar.offsetHeight + 24) / high, innerWidth / innerHeight < .95 ? 1 - 2 * (parseFloat(getComputedStyle(level0).paddingTop) - 17) / high : -1] : null; marks = []; ends = []; for (const s of sections) { const r = s.el.getBoundingClientRect(), top = r.top + scrollY, mid = top + r.height / 2, up = tall && s.v.f >= 0, at = up ? Math.min(mid, top + innerHeight * .5) : mid; marks.push(at); ends.push(up ? Math.max(at, top + r.height - innerHeight * .5) : at); } };
 const weights = f => Array.from({ length: 7 }, (_, i) => f >= 0 ? (i === f ? 1 : .045) : f === -5 ? (i === 6 ? 1.5 : 3.1) : f === -1 ? 1.2 : f === -2 ? [1.5,1.4,1.3,1.1,.95,.9,.36][i] : f === -4 || f === -6 ? [.3,.12,.05,.05,.05,.05,.05][i] : .1);
 const hueOf = f => f >= 0 ? HUE[f] : f === -5 ? [.34,.24,.56] : f === -1 ? [.42,.3,.72] : f === -2 ? [.52,.36,.8] : f === -4 || f === -6 ? [.6,.4,.18] : [.7,.22,.3];
 const floorOf = f => ({ '-6': 1.25, '-4': 1.25, '-3': 1, '-2': .5, 0: .5 })[f] ?? .3, domeOf = f => ({ '-4': 1.15, '-3': .4, '-2': 0, '-1': .45, 0: .12 })[f] ?? 0;
@@ -277,7 +283,7 @@ function draw() {
   if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
   dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
   c.oy = cur.oy; c.yaw += px * .16; c.pitch += py * .08;
-  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = c.oy + (tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0);
+  const offX = c.x, [{ eye, vp, r, u, f }, offY] = stand(c, viewProj(c, aspect), c.oy + (tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0), aspect, 1 - z);
   if (stops) label(vp, offX, offY);
   share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
   const M = [], C = [], behind = root.classList.contains('stars');      // a flower behind a star steps back, so the glass is what you see
