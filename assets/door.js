@@ -12,7 +12,7 @@ const now = new Date(), YEAR = String(now.getFullYear()), DIGITS = {"0":{"w":0.6
 
 /* ---------- the page over the picture ---------- */
 const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; };
-const words = el('div', 'd-words'), h = el('h1', '', now.getMonth() ? `Welcome to ${YEAR}` : 'Happy New Year'), sub = el('p', 'd-sub', now.getMonth() ? '' : `Welcome to ${YEAR}.`), riddle = el('p', 'd-riddle', 'Six crystals have turned from the light.'), acts = el('div', 'd-acts');
+const words = el('div', 'd-words'), h = el('p', 'd-hail', now.getMonth() ? `Welcome to ${YEAR}` : 'Happy New Year'), sub = el('p', 'd-sub', now.getMonth() ? '' : `Welcome to ${YEAR}.`), riddle = el('p', 'd-riddle', 'Six crystals have turned from the light.'), acts = el('div', 'd-acts');
 riddle.setAttribute('aria-live', 'polite');
 const mark = el('div', 'd-mark'); mark.innerHTML = '<svg viewBox="-50 -56 100 112" aria-hidden="true"><path class="hex" d="M0-50 43.3-25V25L0 50-43.3 25V-25z"/><g class="six"></g><path class="tri" d="M0-27 24 15H-24zM0-27V3M-24 15 0 3 24 15"/></svg><b>ASCENSION</b>';
 const P6 = [[0, -50], [43.3, -25], [43.3, 25], [0, 50], [-43.3, 25], [-43.3, -25]], six = mark.querySelector('.six'); P6.forEach((p, i) => { const q = P6[(i + 1) % 6], l = document.createElementNS('http://www.w3.org/2000/svg', 'path'); l.setAttribute('d', `M${p}L${q}`); six.append(l); });

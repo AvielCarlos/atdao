@@ -235,12 +235,12 @@ HELPED = '''<div class="wrap pane helped" data-helped hidden><h2>Did this help y
 # Every style sheet and script link carries a version made from the file's contents. Browsers keep files for ten minutes or more, and without this
 # a new page can run with an old script, which once left the stars undrawn. A script's version also covers the style sheet of the same name, which it may load.
 # The front door: a puzzle in front of the home page, for someone's first arrival only. Off until "door" joins "home" in src/genes.json; DOOR=1 switches it on for a preview.
-# The page itself stays whole underneath, so search engines, people without 3D, people following a link to a part of the page and people already on the site all walk straight in
+# The page itself stays whole underneath, so search engines, people without 3D and people who followed any link here, from another site or this one, all walk straight in. The puzzle meets those who type the address or open it from a bookmark
 DOOR = "door" in GENES.get("home", []) or os.environ.get("DOOR") == "1"
 def door(up):
     tag = {x: hashlib.sha256((ROOT / "assets" / x).read_bytes()).hexdigest()[:8] for x in ("door.js", "door.css")}
     return f'''<script>(() => {{ const d = document, root = d.documentElement, K = "atdao.door", kept = () => {{ try {{ return localStorage.getItem(K); }} catch {{}} }};
-if (location.hash || kept() || (d.referrer && new URL(d.referrer).origin === location.origin && location.origin !== "null") || !window.WebGL2RenderingContext) return;
+if (location.hash || kept() || (d.referrer && location.origin !== "null") || !window.WebGL2RenderingContext) return;
 const box = d.createElement("div"), css = d.createElement("link"), js = d.createElement("script"), wake = () => {{ root.classList.remove("under"); window.field?.kick?.(); }}, away = () => {{ box.remove(); root.classList.remove("locked"); wake(); }};
 box.id = "door"; box.style.cssText = "position:fixed;inset:0;z-index:9999;background:#020609"; css.rel = "stylesheet"; css.href = "{up}assets/door.css?v={tag["door.css"]}"; js.src = "{up}assets/door.js?v={tag["door.js"]}"; js.onerror = away;
 root.classList.add("under", "locked"); d.head.append(css); d.body.prepend(box); new MutationObserver(() => box.classList.contains("gone") && wake()).observe(box, {{ attributes: true, attributeFilter: ["class"] }});
