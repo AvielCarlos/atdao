@@ -6,7 +6,7 @@ data, sitemap, robots.txt, llms.txt) comes from the same data as the visible pag
 adding a project once updates all of it.   python3 scripts/build.py
 Preview copy with explicit file links:     python3 scripts/build.py --preview OUTDIR
 """
-import hashlib, html, json, os, re, shutil, sys
+import math, hashlib, html, json, os, re, shutil, sys
 from datetime import date
 from pathlib import Path
 
@@ -150,16 +150,23 @@ def href(depth, path, anchor=""):
     if PREVIEW: base += "index.html"
     return (base or "./") + anchor
 
+# the menu is one seed of life. Seven circles, each just wide enough to reach the next; inside each circle the same seven again, and in those again at a third (seed-geometry). The crown stands on top, the heart is the center
+SIX = [(round(math.sin(math.pi * k / 3), 4), round(-math.cos(math.pi * k / 3), 4)) for k in range(6)]
+def ring(r, x=0, y=0): return "".join(f'<circle cx="{round(x + a * r, 3):g}" cy="{round(y + b * r, 3):g}" r="{r:g}"/>' for a, b in [(0, 0)] + SIX)
+SEED = '<svg class="defs" width="0" height="0" aria-hidden="true"><defs><g id="seed-in">' + ring(.5) + '</g><g id="seed-deep">' + "".join(ring(.1667, a * .5, b * .5) for a, b in SIX) + '</g></defs></svg>'
+SPOT = {6: 0, 4: 1, 1: 2, 0: 3, 2: 4, 5: 5}      # level: its place on the ring, clockwise from the top; the heart (3) is in the middle
+def glyph(): return '<svg class="glyph" viewBox="-2.1 -2.1 4.2 4.2" aria-hidden="true">' + "".join(f'<circle cx="{(SIX[SPOT[i]] if i in SPOT else (0, 0))[0]:g}" cy="{(SIX[SPOT[i]] if i in SPOT else (0, 0))[1]:g}" r="1" stroke="{CH[i]["hue"]}"/>' for i in range(7)) + "</svg>"
+
 def nav(depth, key):
     items = [("home", "", "#projects", "Projects"), ("connectome", "connectome/", "", "Connectome"), ("contribute", "contribute/", "", "Contribute"), ("about", "about/", "", "About")]
     links = "".join(f'<a href="{href(depth, p, a)}" data-key="{k}"{" aria-current=page" if k == key and k != "home" else ""}>{n}</a>' for k, p, a, n in items)
     tg = f'<a href="{TELEGRAM}">Community</a>'
-    levels = "".join(f'<a href="{href(depth, "", "#" + v["id"])}" style="--c:{CH[v["at"]]["hue"]}">{e(v["name"])}</a>' for v in reversed(LV))      # the crown on top, as in the picture
+    levels = "".join(f'<a href="{href(depth, "", "#" + v["id"])}" style="--c:{CH[v["at"]]["hue"]};--x:{(SIX[SPOT[v["at"]]] if v["at"] in SPOT else (0, 0))[0]:g};--y:{(SIX[SPOT[v["at"]]] if v["at"] in SPOT else (0, 0))[1]:g}"><svg viewBox="-1.02 -1.02 2.04 2.04" aria-hidden="true"><circle class="rim" r="1"/><use href="#seed-in"/><use class="deep" href="#seed-deep"/></svg><span>{e(v["name"])}</span></a>' for v in reversed(LV))      # the crown on top, as in the picture
     pages = "".join(f'<a href="{href(depth, p, a)}"{" aria-current=page" if k == key else ""}>{n}</a>' for k, p, a, n in [("projects", "", "#projects", "All projects"), ("mandala", "mandala/", "", "Your mandala"), ("top-websites", "top-websites/", "", "Top websites"), ("contribute", "contribute/", "", "Contribute"), ("about", "about/", "", "About")])
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a>
 <nav class="links" aria-label="Main">{links}{tg}</nav>
-{EAR}<details class="menu"><summary>Menu</summary><div><nav class="levels" aria-label="The seven levels">{levels}</nav><nav class="pages" aria-label="Pages">{pages}{tg}</nav></div></details></div></header>'''
+{EAR}<details class="menu"><summary>{glyph()}<span>Menu</span></summary><div class="sheet">{SEED}<button type="button" class="shut">{glyph()}<span>Close</span></button><nav class="levels" aria-label="The seven levels"><svg class="web" viewBox="-4 -4 8 8" aria-hidden="true">{ring(1)}{ring(2)}</svg>{levels}</nav><nav class="pages" aria-label="Pages">{pages}{tg}</nav></div></details></div></header>'''
 
 def footer(depth):
     proj = "".join(f'<li><a href="{e(p["url"])}">{e(p["name"])}</a></li>' for p in P)
@@ -227,6 +234,20 @@ HELPED = '''<div class="wrap pane helped" data-helped hidden><h2>Did this help y
 '''
 # Every style sheet and script link carries a version made from the file's contents. Browsers keep files for ten minutes or more, and without this
 # a new page can run with an old script, which once left the stars undrawn. A script's version also covers the style sheet of the same name, which it may load.
+# The front door: a puzzle in front of the home page, for someone's first arrival only. Off until "door" joins "home" in src/genes.json; DOOR=1 switches it on for a preview.
+# The page itself stays whole underneath, so search engines, people without 3D, people following a link to a part of the page and people already on the site all walk straight in
+DOOR = "door" in GENES.get("home", []) or os.environ.get("DOOR") == "1"
+def door(up):
+    tag = {x: hashlib.sha256((ROOT / "assets" / x).read_bytes()).hexdigest()[:8] for x in ("door.js", "door.css")}
+    return f'''<script>(() => {{ const d = document, root = d.documentElement, K = "atdao.door", kept = () => {{ try {{ return localStorage.getItem(K); }} catch {{}} }};
+if (location.hash || kept() || (d.referrer && new URL(d.referrer).origin === location.origin && location.origin !== "null") || !window.WebGL2RenderingContext) return;
+const box = d.createElement("div"), css = d.createElement("link"), js = d.createElement("script"), wake = () => {{ root.classList.remove("under"); window.field?.kick?.(); }}, away = () => {{ box.remove(); root.classList.remove("locked"); wake(); }};
+box.id = "door"; box.style.cssText = "position:fixed;inset:0;z-index:9999;background:#020609"; css.rel = "stylesheet"; css.href = "{up}assets/door.css?v={tag["door.css"]}"; js.src = "{up}assets/door.js?v={tag["door.js"]}"; js.onerror = away;
+root.classList.add("under", "locked"); d.head.append(css); d.body.prepend(box); new MutationObserver(() => box.classList.contains("gone") && wake()).observe(box, {{ attributes: true, attributeFilter: ["class"] }});
+addEventListener("atdao:entered", e => {{ if (e.detail.how !== "no-webgl") try {{ localStorage.setItem(K, "1"); }} catch {{}} wake(); }}, {{ once: true }});
+d.addEventListener("DOMContentLoaded", () => d.body.append(js)); setTimeout(() => {{ if (!box.classList.contains("ready") && box.isConnected && !box.querySelector("canvas")) away(); }}, 12000); }})()</script>
+'''
+
 def versioned(doc):
     def v(m):
         name = m[2]; files = [ROOT / "assets" / name] + ([ROOT / "assets" / name.replace(".js", ".css")] if name.endswith(".js") else [])
@@ -286,7 +307,7 @@ def page(key, body, dim=1):
 <script type="application/ld+json">{ld(key)}</script>
 </head>
 <body data-page="{key}" data-dim="{dim}"{ready}{genes}>
-<canvas id="field" aria-hidden="true"></canvas>
+{door(up) if DOOR and key == "home" else ""}<canvas id="field" aria-hidden="true"></canvas>
 {nav(depth, key)}
 <main id="main">
 {body}
@@ -548,7 +569,7 @@ counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div
 page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>{"We count visits, never people" if COUNT else "We don’t count your visits"}</h1>
 <p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
 {counted}
-<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound on and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"It keeps your answer to “What do you need today?” until you close the tab. " if "route" in GENES.get("home", []) else ""}{"If you solve a point on a star or light a hidden star on the home page, it remembers which, and whether you solved the last question, until you begin again or press the button below. In European time zones that lasts only until you close the tab. " if SKY else ""}{GROWN}{NOT_SENT}. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound on and, until you close the tab, the threads your touches have added to the figure. {"Once you have come through the puzzle at the front door, it remembers that, so you walk straight in next time. " if DOOR else ""}{"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{"It keeps your answer to “What do you need today?” until you close the tab. " if "route" in GENES.get("home", []) else ""}{"If you solve a point on a star or light a hidden star on the home page, it remembers which, and whether you solved the last question, until you begin again or press the button below. In European time zones that lasts only until you close the tab. " if SKY else ""}{GROWN}{NOT_SENT}. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):

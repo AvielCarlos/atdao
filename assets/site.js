@@ -15,19 +15,28 @@ if (rail.length) {
 /* something that opens below the edge of the screen looks as if nothing happened, so what was opened comes into view */
 let pressed = null; addEventListener('click', e => { pressed = e.target.closest?.('summary')?.parentElement; }, true);      // a key press on a summary is a click too
 document.querySelector('main').addEventListener('toggle', e => { const d = e.target; if (!d.open || d !== pressed) return; pressed = null; const r = d.getBoundingClientRect(), by = Math.min(r.bottom + 24 - innerHeight, r.top - 96); if (by > 0) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, true);
-/* the menu covers the page. It closes on a link, on Close, on an empty spot, with Escape and with the phone's Back button, and the page beneath is out of reach until then */
+/* the menu is a seed: the small seven circles in the header open into the large ones, and fold back into the small ones. The sheet sits in the browser's top layer, where nothing in the page can squeeze, move or blur it.
+   It closes on Close, a link, an empty spot, Escape and the phone's Back button, and the page beneath rests and is out of reach until then */
 const menu = document.querySelector('.menu');
 if (menu) {
-  const sheet = menu.querySelector('div'), key = menu.querySelector('summary'), behind = document.querySelectorAll('main,footer,.rail,.stops,.skip'); let watch = null;
-  const close = () => { menu.open = false; };
-  menu.addEventListener('click', e => { if (e.target.closest('a') || !e.target.closest('summary,a')) close(); });
-  menu.addEventListener('toggle', () => { const on = menu.open; for (const x of behind) x.inert = on; watch?.destroy(); watch = null;
-    if (!on) { if (sheet.contains(document.activeElement) || document.activeElement === document.body) key.focus({ preventScroll: true }); return; }
-    const now = document.querySelector('.rail a[aria-current]')?.hash; for (const a of sheet.querySelectorAll('.levels a')) { if (home && a.hash === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
-    sheet.scrollTop = 0; if (window.CloseWatcher) { watch = new CloseWatcher(); watch.onclose = close; } });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) close(); });
-  addEventListener('popstate', close);
-  matchMedia('(max-width:900px)').addEventListener('change', e => { if (!e.matches) close(); });
+  const root = document.documentElement, sheet = menu.querySelector('.sheet'), key = menu.querySelector('summary'), shut = menu.querySelector('.shut'), web = menu.querySelector('.web'), nodes = [...sheet.querySelectorAll('.levels a')], behind = document.querySelectorAll('main,footer,.rail,.stops,.skip'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let watch = null, busy = null; const mid = r => [r.left + r.width / 2, r.top + r.height / 2];
+  /* every circle travels between its own place and one point: the small seed, or the circle that was chosen */
+  const fold = (to, out) => { if (calm.matches || !sheet.animate) return []; const time = out ? 610 : 1050, ease = 'cubic-bezier(.16,1,.3,1)', moves = [sheet.animate({ backgroundColor: out ? ['rgb(10,6,16)', 'rgba(10,6,16,0)'] : ['rgba(10,6,16,0)', 'rgb(10,6,16)'], backgroundSize: ['100% 100%', '100% 100%'] }, { duration: out ? 610 : 350, fill: 'both', easing: out ? 'ease-in' : 'ease-out' })];
+    for (const [i, n] of [web, ...nodes].entries()) { const [x, y] = mid(n.getBoundingClientRect()), small = { transform: `translate(${to[0] - x}px,${to[1] - y}px) scale(.09) rotate(-60deg)`, opacity: 0 }, full = { transform: 'none', opacity: 1 }, wait = out || !i ? 0 : 35 * (n.style.getPropertyValue('--x') === '0' && n.style.getPropertyValue('--y') === '0' ? 0 : i);
+      moves.push(n.animate(out ? [full, { opacity: 1, offset: .5 }, small] : [small, { opacity: 1, offset: .25 }, full], { duration: time, delay: wait, easing: out ? 'cubic-bezier(.6,0,.8,.4)' : ease, fill: 'both' })); }
+    moves.push(sheet.querySelector('.pages').animate({ opacity: out ? [1, 0] : [0, 1], translate: out ? ['0 0', '0 17px'] : ['0 29px', '0 0'] }, { duration: out ? 350 : 610, delay: out ? 0 : 350, easing: ease, fill: 'both' })); return moves; };
+  const rest = on => { root.classList.toggle('under', on); for (const x of behind) x.inert = on; if (!on) window.field?.kick?.(); };
+  const open = () => { if (menu.open) return; menu.open = true; try { sheet.popover = 'manual'; sheet.showPopover(); } catch {} sheet.scrollTop = 0; rest(true);
+    const now = document.querySelector('.rail a[aria-current]')?.hash; for (const a of nodes) { if (home && a.hash === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+    busy = fold(mid(key.querySelector('svg').getBoundingClientRect()), false); shut.focus({ preventScroll: true }); if (window.CloseWatcher) { watch = new CloseWatcher(); watch.onclose = () => close(); } };
+  const close = (to, fast) => { if (!menu.open || sheet.classList.contains('going')) return; sheet.classList.add('going'); watch?.destroy(); watch = null; busy?.forEach(m => m.cancel()); for (const x of behind) x.inert = false;
+    const done = () => { moves.forEach(m => m.cancel()); sheet.classList.remove('going'); rest(false); try { sheet.hidePopover(); } catch {} menu.open = false; if (!to) key.focus({ preventScroll: true }); }, moves = fast ? [] : fold(to || mid(key.querySelector('svg').getBoundingClientRect()), true);
+    if (moves.length) { let ended = false; const once = () => { if (!ended) { ended = true; done(); } }; Promise.all(moves.map(m => m.finished)).then(once, once); setTimeout(once, 900); } else done(); };
+  key.addEventListener('click', e => { e.preventDefault(); open(); });
+  sheet.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) close(mid(a.getBoundingClientRect())); } else close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) close(); }); addEventListener('popstate', () => { if (!sheet.classList.contains('going')) close(null, true); }); addEventListener('pagehide', () => close([0, 0], true));
+  matchMedia('(max-width:900px)').addEventListener('change', e => { if (!e.matches) close(null, true); });
 }
 })();
 /* arrival: what is still below the screen waits a little lower, then rises once (assets/look.css). Nothing waits if motion is unwelcome, or if this can't run */

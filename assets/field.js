@@ -336,7 +336,7 @@ function frame(now) {
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
   if (!paused || move > .002 || share.busy || now < share.until) kick();
 }
-const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
+const kick = () => { if (!raf && !document.hidden && !root.classList.contains('under')) raf = requestAnimationFrame(frame); };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no-gl'); });
 addEventListener('resize', () => { size(); kick(); });
 addEventListener('scroll', kick, { passive: true });
