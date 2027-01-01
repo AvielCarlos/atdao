@@ -33,9 +33,9 @@ try {
 K = Coins(gl); const { prog } = K;
 lineP = prog(`layout(location=0)in vec2 q;layout(location=1)in vec3 a;layout(location=2)in vec3 b;layout(location=3)in vec4 g;uniform mat4 VP;uniform vec3 at[3],hue[3];uniform float lit[3];uniform vec2 res;uniform float px;out float d,w,t;out vec3 c;
 void main(){int k=int(g.x);vec4 A=VP*vec4(a+at[k],1.),B=VP*vec4(b+at[k],1.);vec2 D=normalize((B.xy/B.w-A.xy/A.w)*res+1e-5);vec4 P=mix(A,B,q.x);w=g.w*px*.75;float r=w+px*6.;d=q.y*r;P.xy+=vec2(-D.y,D.x)*d/res*2.*P.w;gl_Position=P;t=mix(g.y,g.z,q.x);c=hue[k]*lit[k];}`,
-`in float d,w,t;in vec3 c;uniform float time;out vec4 o;void main(){float x=abs(d),core=1.-smoothstep(max(w-.7,0.),w+.7,x),glow=exp(-x*x/(w*w*6.+9.))*.16,p=pow(.5+.5*cos(6.2832*(t-time*.1)),8.);o=vec4((mix(c,vec3(1.),core*(.2+.4*p))*core*.7+c*glow)*(.62+p*.7),0.);}`);
+`in float d,w,t;in vec3 c;uniform float time;out vec4 o;void main(){float x=abs(d),core=1.-smoothstep(max(w-.7,0.),w+.7,x),glow=exp(-x*x/(w*w*6.+9.))*.16,p=pow(max(0.,.5+.5*cos(6.2832*(t-time*.1))),8.);o=vec4((mix(c,vec3(1.),core*(.2+.4*p))*core*.7+c*glow)*(.62+p*.7),0.);}`);
 meshP = prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 g;uniform mat4 VP;uniform vec3 at[3],hue[3],eye;uniform float lit[3];out vec3 N,E,c;out float u;void main(){int k=int(g.x);vec3 W=p+at[k];N=n;E=eye-W;u=g.y;c=hue[k]*lit[k];gl_Position=VP*vec4(W,1.);}`,
-`in vec3 N,E,c;in float u;out vec4 o;void main(){vec3 v=normalize(E),n=normalize(N);float rim=pow(1.-abs(dot(n,v)),2.2),s=pow(abs(dot(n,normalize(v+normalize(vec3(.4,.85,.3))))),40.);o=vec4(c*(.03+.17*rim+.15*u*u*u)+s*.06,.05);}`);
+`in vec3 N,E,c;in float u;out vec4 o;void main(){vec3 v=normalize(E),n=normalize(N);float rim=pow(max(0.,1.-abs(dot(n,v))),2.2),s=pow(abs(dot(n,normalize(v+normalize(vec3(.4,.85,.3))))),40.);o=vec4(c*(.03+.17*rim+.15*u*u*u)+s*.06,.05);}`);
 digitP = prog(`layout(location=0)in vec2 q;uniform mat4 VP,M;uniform vec3 s;out vec2 uv;void main(){uv=vec2(q.x*.5+.5,.5-q.y*.5);gl_Position=VP*M*vec4(q*s.xy,s.z,1.);}`,
 `in vec2 uv;uniform sampler2D face;uniform vec4 tint;out vec4 o;void main(){o=vec4(tint.rgb*texture(face,uv).a*tint.a,0.);}`);
 } catch (e) { console.warn('podium:', e.message); return; }

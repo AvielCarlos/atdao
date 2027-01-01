@@ -13,7 +13,7 @@ float e=t*t*(3.-2.*t),edge=e*(far+.35),petal=.5+.5*cos(a*12.+clock*.6),open=edge
 float veil=inward>.5?smoothstep(open-.02,open+.3*e+.02,r):1.-smoothstep(open-.3*e-.02,open,r);
 float lines=0.;for(int i=0;i<4;i++){float z=fract(float(i)/4.+clock*.16),s=exp2(1.5-z*4.),w=sin(3.14159*z);vec2 q=rot(float(i)*.5236+clock*.05)*p/s;
 float d=flower(q)*s*min(res.x,res.y);lines+=w*(exp(-d*d*.55)*.75+exp(-d*.16)*.13);}
-float ring=exp(-pow((r-open)*26.,2.))+.5*exp(-pow((r-open*.72)*34.,2.)),rays=pow(.5+.5*cos(a*12.-clock*.4),9.)*exp(-r*2.2)*.5;
+float ring=exp(-pow(abs((r-open)*26.),2.))+.5*exp(-pow(abs((r-open*.72)*34.),2.)),rays=pow(max(0.,.5+.5*cos(a*12.-clock*.4)),9.)*exp(-r*2.2)*.5;
 float heart=exp(-r*r*mix(60.,7.,e))*(inward>.5?1.-e:1.);vec3 warm=mix(hue,vec3(1.,.97,.9),.45);
 vec3 c=(hue*.10+vec3(.035,.022,.055))*veil+(mix(hue,warm,.4)*lines*(.35+.9*exp(-r*1.5))+hue*rays)*veil+warm*(ring*(1.-.6*e)+heart*.9)*(inward>.5?1.-e:1.);
 float fade=inward>.5?1.-smoothstep(.72,1.,t):1.;o=vec4(c*fade,veil*fade);}`;

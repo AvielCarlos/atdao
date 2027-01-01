@@ -280,6 +280,7 @@ def page(key, body, dim=1):
 <link rel="preload" href="{up}assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/site.css">{css}
+<link rel="stylesheet" href="{up}assets/look.css">
 <script type="application/ld+json">{ld(key)}</script>
 </head>
 <body data-page="{key}" data-dim="{dim}"{ready}{genes}>
@@ -289,6 +290,7 @@ def page(key, body, dim=1):
 {body}
 </main>
 {footer(depth)}
+<script src="{up}assets/glow.js" defer></script>
 <script src="{up}assets/field.js" defer></script>
 <script src="{up}assets/site.js" defer></script>{count}
 </body>
@@ -413,7 +415,7 @@ page("home", f'''{voices}{SKY}{rail}
 <p><a href="{href(0, "chakras/")}">See the shape and petals of each chakra up close</a></p>
 <div class="scroll"><table><thead><tr><th scope="col">Centre</th><th scope="col">Petals</th><th scope="col">Form inside</th><th scope="col">On our path</th></tr></thead><tbody>{forms}</tbody></table></div></div></details></div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>Come build it with us</h2><p class="lead">Bring an idea, a skill or just an honest opinion. There is nothing to buy, and every real contribution is recognized.</p>
-<div class="row"><a class="btn main" href="{TELEGRAM}">Join the community</a></div></div></section>''')
+<div class="row"><a class="btn main" href="{TELEGRAM}">Join on Telegram</a></div></div></section>''')
 
 # ---------- connectome ----------
 def fresh():
@@ -439,7 +441,7 @@ page("connectome", f'''<section class="sub hero" data-cam="3" data-side=".45"><d
 <div class="stack"><p>atdao.org looks in on every project site four times a day. When a site changes its headline, adds a page, moves or goes offline, this one follows. It also checks that every site links back.</p>
 <p>It then shares what it saw as <a href="sites.json">one open list</a>. Any site in the family can read that list, so news can travel from each site to all the others.</p>{fresh()}</div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Questions about Connectome</h2><div>{faq_html("connectome")}</div></div></section>
-<section class="band join" data-cam="above"><div class="wrap"><h2>Take the next real step</h2><div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a><a class="btn" href="{href(1, "contribute/")}">Help build it</a></div></div></section>''')
+<section class="band join" data-cam="above"><div class="wrap"><h2>Take the next real step</h2><div class="row"><a class="btn main" href="{e(APP)}">Open Connectome</a><a class="btn" href="{href(1, "contribute/")}">See how to help</a></div></div></section>''')
 
 # ---------- contribute ----------
 earn = [("Share quick feedback", "2"), ("Submit a suggestion", "5"), ("Your suggestion is accepted", "25"), ("Your suggestion ships", "50"), ("Fix a bug", "50 to 150"), ("Ship a small feature", "200 to 400"), ("Build a major system", "500 to 1,000")]

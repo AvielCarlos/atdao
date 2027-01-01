@@ -65,4 +65,8 @@ for key, t in T.items():
 ok(("does not count visits" in (R / "privacy/index.html").read_text()) != bool(site), "privacy page does not match src/measure.json")
 key = (R / "src/indexnow.txt").read_text().strip()
 ok((R / f"{key}.txt").read_text().strip() == key, "IndexNow key file")
+# on a Mac's graphics chip a power of a number just below 0 is not a number, and the glow spreads it into a black block
+for f in (Path(__file__).parent.parent / "assets").glob("*.js"):
+    hit = re.search(r"pow\((\.5\+\.5\*|1\.-)[^`]{0,40}", f.read_text())
+    ok(not hit, f"{f.name}: guard the base with max(0.,…): {hit and hit[0]}")
 print("\n".join(bad) or f"ok: {len(T)} pages, {len(P)} projects"); sys.exit(bool(bad))
