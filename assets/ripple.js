@@ -84,7 +84,7 @@ function touch(x, y, held = 0) {                                              //
   if (field?.kick) { field.until = performance.now() + 2600; field.kick(); }
 }
 window.ripple = touch;                                                       // other scripts can start one: ripple(x, y) in page pixels from the top left of the window
-let down = null; const typing = e => e.target.closest?.('input,textarea,select,dialog,[role=dialog],[contenteditable]');
+let down = null; const typing = e => e.target.closest?.('input,textarea,select,dialog,[role=dialog],[contenteditable],.studio');
 addEventListener('pointerdown', e => { if (!e.isPrimary || e.button || typing(e)) return; if (e.pointerType === 'mouse') return touch(e.clientX, e.clientY); down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; }, { passive: true });
 addEventListener('pointerup', e => { if (down && e.isPrimary && e.timeStamp - down.t < 600 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) touch(e.clientX, e.clientY, e.timeStamp - down.t); down = null; }, { passive: true });
 addEventListener('pointercancel', () => down = null, { passive: true });

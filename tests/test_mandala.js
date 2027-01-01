@@ -1,0 +1,30 @@
+// Draw, keep, give and open a mandala in a real browser. Needs Playwright: node tests/test_mandala.js
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const R = path.join(__dirname, '..'), OUT = process.env.SHOTS, TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+(async () => {
+  const srv = http.createServer((q, s) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); s.end(b); }); }).listen(0);
+  const U = `http://localhost:${srv.address().port}/`, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), phone = { viewport: { width: 412, height: 860 }, hasTouch: true, isMobile: true };
+  const open = async (o, url) => { const c = await b.newContext(o), p = await c.newPage(); await c.route(/field\.js/, r => r.fulfill({ body: '' })); p.bad = []; p.out = []; p.on('pageerror', e => p.bad.push(e.message)); p.on('request', r => p.out.push(r.url())); await p.goto(url); await p.waitForTimeout(700); return p; };
+  const shot = (p, n) => OUT && p.screenshot({ path: path.join(OUT, n + '.png') }), kept = p => p.evaluate(() => JSON.parse(localStorage.mandala || '[]').length);
+  const stroke = async (p, f) => { const r = await p.evaluate(() => { const r = document.querySelector('.studio').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width / 2]; }); for (let i = 0; i <= 24; i++) { const [x, y] = f(i / 24); await p.mouse.move(r[0] + x * r[2], r[1] + y * r[2]); if (!i) await p.mouse.down(); } await p.mouse.up(); };
+  const p = await open({ viewport: { width: 1280, height: 860 }, permissions: ['clipboard-read', 'clipboard-write'] }, U + 'mandala/');
+  await p.evaluate(() => document.querySelector('.studio').scrollIntoView({ block: 'center', behavior: 'instant' })); await shot(p, 'empty');
+  assert(await p.isDisabled('[data-do=give]'), 'an empty mandala can be given');
+  const webBefore = await p.evaluate(() => sessionStorage.web);
+  for (const [l, f] of [[3, t => [.1 + .7 * t, -.15 * Math.sin(t * 6)]], [6, t => [.5 + .3 * Math.cos(t * 5), .3 * Math.sin(t * 5)]], [2, t => [.15 + .25 * t, .25 * Math.sin(t * 3.1)]], [4, t => [.75 + .1 * Math.sin(t * 9), .05 + .2 * t]]]) { await p.click(`[data-level="${l}"]`); await p.evaluate(() => document.querySelector('.studio').scrollIntoView({ block: 'center', behavior: 'instant' })); await stroke(p, f); }
+  assert.strictEqual(await kept(p), 4); await p.waitForTimeout(300); await shot(p, 'drawn');
+  await p.click('[data-do=undo]'); assert.strictEqual(await kept(p), 3);
+  await p.click('[data-do=breathe]'); await p.waitForTimeout(250); assert.match(await p.textContent('[data-say]'), /Breathe in/); await p.click('[data-do=breathe]');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-do=save]')]); if (OUT) await dl.saveAs(path.join(OUT, 'picture.png')); assert.strictEqual(dl.suggestedFilename(), 'my-mandala.png');
+  await p.click('[data-do=give]'); await p.click('[data-wish] >> nth=2'); await p.click('[data-do=copy]'); const link = await p.inputValue('[data-link]'), wish = await p.textContent('[data-wish] >> nth=2'); await shot(p, 'giving'); assert(link.length < 1200, 'link is long: ' + link.length);
+  assert.deepStrictEqual(p.bad, []);
+  await p.context().close(); const g = await open(phone, link); await shot(g, 'gift'); assert.match(await g.textContent('h1'), /made this for you/); await g.tap('[data-do=open]'); await g.waitForSelector('.words:not([hidden])', { timeout: 15000 }); await g.waitForTimeout(OUT ? 1700 : 0); assert.strictEqual((await g.textContent('.words')).trim(), wish); await shot(g, 'opened');
+  assert.strictEqual(await kept(g), 0, 'opening a gift changed their own'); await g.tap('[data-do=add]'); await g.evaluate(() => document.querySelector('.studio').scrollIntoView({ block: 'center', behavior: 'instant' })); await stroke(g, t => [.2 + .5 * t, .3 * t]); await g.tap('[data-do=give]'); await g.tap('[data-do=copy]'); const on = await g.inputValue('[data-link]'); assert.notStrictEqual(on, link);
+  assert(!g.out.concat(p.out).some(u => u.includes('g=')), 'the gift left the browser'); assert.strictEqual(await g.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'sideways overflow'); await shot(g, 'phone');
+  await g.context().close(); const h = await open(phone, on); assert.match(await h.textContent('[data-hands]'), /^2 people/); await h.context().close();
+  for (const x of ['AQ', 'AQEAGA____________', 'x'.repeat(5000)]) { const w = await open(phone, U + 'mandala/#g=' + x); assert.deepStrictEqual(w.bad, [], 'a broken link broke the page'); assert(!/made this/.test(await w.textContent('h1'))); await w.context().close(); }
+  const q = await open({ ...phone, reducedMotion: 'reduce' }, U + 'mandala/'); await q.tap('[data-do=grow]'); await q.waitForTimeout(900); assert(await kept(q) >= 8); await shot(q, 'grown'); await q.context().close();
+  const m = await open({ viewport: { width: 1280, height: 760 } }, U + 'about/'); for (let k = 0; k < 2; k++) { await m.mouse.move(900, 200); await m.mouse.down(); for (let i = 0; i < 20; i++) await m.mouse.move(900 + i * 9, 200 + 60 * Math.sin(i / 3)); await m.mouse.up(); await m.waitForTimeout(1300); } assert.strictEqual(await kept(m), 2, 'a line drawn elsewhere was not kept'); assert(await m.isVisible('.kept'));
+  await m.evaluate(() => dispatchEvent(new CustomEvent('atdao:spark', { detail: { hue: '#58b4ff' } }))); assert.strictEqual(await kept(m), 3); await m.click('.kept'); await m.waitForURL('**/mandala/'); await m.waitForTimeout(600); assert.match(await m.textContent('[data-say]'), /on your way/);
+  await b.close(); srv.close(); console.log('ok: mandala draws, keeps, gives, opens, passes on and survives broken links');
+})().catch(e => { console.error(e); process.exit(1); });
