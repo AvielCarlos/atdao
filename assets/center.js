@@ -36,7 +36,7 @@ const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement
 const box = el('dialog', { id: 'center' }), cv = el('canvas'), g = cv.getContext('2d'), ask = el('h2', { id: 'center-q', tabIndex: -1 }), say = el('p', { className: 'reply' }), list = el('ol', { className: 'lit' }), tell = el('div', { className: 'tell' }), shut = el('button', { type: 'button', className: 'shut', textContent: 'Leave', onclick: () => box.close() });
 const input = el('input', { type: 'text', maxLength: 80, autocomplete: 'off', spellcheck: false, enterKeyHint: 'go' }), form = el('form', {}, input, el('button', { className: 'go', textContent: 'Answer' })), nudge = el('button', { type: 'button', className: 'quiet', textContent: 'A nudge' });
 input.setAttribute('aria-labelledby', 'center-q'); input.setAttribute('autocapitalize', 'off'); cv.setAttribute('aria-hidden', 'true'); say.setAttribute('role', 'status'); box.setAttribute('aria-labelledby', 'center-q'); list.setAttribute('aria-label', 'What the seven lights say');
-box.append(cv, shut, el('div', { className: 'top' }, ask, form, say, list, nudge), tell); document.body.append(box);
+box.append(cv, shut, el('div', { className: 'asking' }, ask, form, say, list, nudge), tell); document.body.append(box);
 let phase = '', at0 = 0, last = 0, raf = 0, timers = [], lit = 0, tries = 0, W = 0, H = 0, heat = 0, run = 0, hues = [], sent = null;
 const later = (ms, f) => timers.push(setTimeout(f, ms)), go = p => { phase = p; at0 = performance.now(); box.dataset.phase = p; }, ready = () => found.has(DONE) || ids.every(inner.full);
 const fit = () => { W = box.clientWidth; H = box.clientHeight; const d = Math.min(devicePixelRatio || 1, 1.5); cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); };
