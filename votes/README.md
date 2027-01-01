@@ -3,7 +3,7 @@
 Visitors can send an idea for a level, its center or one of its six points, and vote on ideas the owner has opened. The service runs at https://atdao-votes.atdao.workers.dev. If `src/votes.json` has no address or key, the site shows no button and loads none of this.
 
 - `worker.js`: the service, with its `limits.js`. `bundle.js` is both and the rules in one file, for pasting into Cloudflare’s editor. Make it again after a change: `npx wrangler deploy --dry-run --outdir out`, then copy `out/worker.js`.
-- `schema.sql`: everything it keeps. `wrangler.jsonc`: its settings.
+- `schema.txt`: everything it keeps. `wrangler.jsonc`: its settings.
 - `organism/center.js`: the rules, by version. People × truth; a vote ends when the answer is clear, no sooner than 50 votes and 28 days and no later than 84 days; one day counts for at most three usual days. `RULES.md` says how they change.
 - `assets/votes.js` and `assets/votes.css`: the button and window on the home page.
 - Tests: `node tests/test_votes.mjs`, `node tests/test_center.mjs` and `node tests/sim_center.mjs` (Node 22.5 or newer).
@@ -25,7 +25,7 @@ The console skips the checks that `/decide` makes, so use only the truth ratings
 
 ## Setting it up again (each step needs the owner's yes)
 1. In a free Cloudflare account, create a Turnstile widget for `atdao.org`. Its site key is public, its secret key is not.
-2. `npx wrangler d1 create atdao-votes`, put the id in `wrangler.jsonc`, then `npx wrangler d1 execute atdao-votes --remote --file schema.sql`.
+2. `npx wrangler d1 create atdao-votes`, put the id in `wrangler.jsonc`, then `npx wrangler d1 execute atdao-votes --remote --file schema.txt`.
 3. `npx wrangler secret put TURNSTILE` (the secret key) and, if wanted, `npx wrangler secret put ADMIN` (random, 32 characters or more). Never write either in this repository.
 4. `npx wrangler deploy`, then open `/open` on its address: it should answer `{"open":[]}`.
 5. Put the address and the site key in `src/votes.json` and run `python3 scripts/build.py`. That adds the button, and a section to the privacy page.
@@ -37,7 +37,7 @@ The database first, one statement at a time in its console on Cloudflare, then t
 - `ALTER TABLE idea ADD COLUMN rules INTEGER NOT NULL DEFAULT 1;`
 - `ALTER TABLE idea ADD COLUMN salt TEXT;`
 - `ALTER TABLE today ADD COLUMN why TEXT NOT NULL DEFAULT '';`
-- the two `CREATE TABLE` lines for `seen` and `reason` at the end of `schema.sql`.
+- the two `CREATE TABLE` lines for `seen` and `reason` at the end of `schema.txt`.
 
 ## Limits
 - Free plan: 100,000 requests and 100,000 written rows a day, 10 ms of computing per request (Cloudflare's documentation, January 2027). Past that it stops answering until midnight UTC. It doesn't start charging.

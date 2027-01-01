@@ -1,3 +1,4 @@
+-- The database, as SQL. Named .txt because the site publishes this folder and refuses database files.
 -- What the vote service keeps. No names, accounts, email or network addresses.
 CREATE TABLE IF NOT EXISTS salt (day TEXT PRIMARY KEY, salt TEXT NOT NULL);                       -- random, one a day, deleted the next day
 CREATE TABLE IF NOT EXISTS idea (id INTEGER PRIMARY KEY, target TEXT NOT NULL, says TEXT NOT NULL, source TEXT NOT NULL DEFAULT '', day TEXT NOT NULL,
