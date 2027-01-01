@@ -1,6 +1,10 @@
 {
  "note": "The suggested route on the home page. Each level's order comes from how easily someone can step in today: doIt counts double, the rest once (see ease() in scripts/build.py). Check these facts whenever a project opens or changes. watch: while that site is offline, the level counts as not working and shows 'paused' instead of 'open'.",
  "checked": "2027-01-01",
+ "straight": {
+  "note": "Needs that one project answers by itself. Each is a plain link out, shown after the level it belongs to.",
+  "links": [{"say": "To decorate an event", "url": "https://eventbeautification.ca/", "to": "Event Beautification Victoria", "after": "aventi"}]
+ },
  "needs": {
   "vitality": "To feel alive again",
   "creative-works": "To make or enjoy something",

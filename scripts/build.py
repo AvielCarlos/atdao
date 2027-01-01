@@ -403,7 +403,8 @@ def route():
     if "route" not in GENES.get("home", []): return ""
     L = {v["id"]: v for v in LV}; R = {k: (sum((2 if c == "doIt" else 1) * ok for c, ok in ease(r).items()) / 6, r.get("paused", r["open"]) if ease(r) != r["access"] else r["open"]) for k, r in ROUTE["levels"].items() if k in L}; hue = {k: CH[L[k]["at"]]["hue"] for k in R}
     way = sorted(R, key=lambda k: (-R[k][0], not ease(ROUTE["levels"][k])["works"], L[k]["at"]))
-    picks = "".join(f'<a href="#{k}" data-id="{k}" style="--c:{hue[k]}">{e(say)}</a>' for k, say in ROUTE["needs"].items() if k in R)
+    out = lambda k: "".join(f'<a class="out" href="{x["url"]}" style="--c:{hue[k]}">{e(x["say"])}<span class="sr"> with {e(x["to"])}</span></a>' for x in ROUTE["straight"]["links"] if x["after"] == k)      # a need that one project answers goes straight there
+    picks = "".join(f'<a href="#{k}" data-id="{k}" style="--c:{hue[k]}">{e(say)}</a>{out(k)}' for k, say in ROUTE["needs"].items() if k in R)
     steps = "".join(f'<li data-id="{k}"{"" if R[k][0] else ' class="shut"'}><a href="#{k}" style="--n:{hue[k]}">{e(L[k]["name"])}</a>{"" if R[k][0] else f'<small>{e(ROUTE["levels"][k].get("shut", "nothing open yet"))}</small>'}</li>' for k in way)
     why = "".join(f'<tr><th scope="row">{e(L[k]["name"])}</th><td>{R[k][0]:.0%}</td><td style="white-space:normal;color:var(--soft)">{e(R[k][1])}</td></tr>' for k in way)
     return f'''<div class="route"><details class="ask-need"><summary class="btn main"><h2 id="need">What do you need today?</h2></summary><div class="picks" role="group" aria-labelledby="need">{picks}</div><p class="says" role="status">Or start with what is easiest to step into today:</p><ol>{steps}</ol>
