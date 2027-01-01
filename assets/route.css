@@ -1,0 +1,9 @@
+/* "What do you need today?" on the home page (assets/route.js) */
+.route{margin-top:26px;max-width:620px}.route h2{font:600 1.05rem/1.4 'Instrument Sans',sans-serif;margin-bottom:10px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}.picks :is(a,button){display:inline-flex;align-items:center;font:500 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;text-decoration:none;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,244,230,.34);background:rgba(20,12,28,.62)}
+.picks :is(a,button):hover{border-color:var(--c)}.picks button[aria-pressed=true]{background:var(--c);color:#150d1d;border-color:transparent}
+.route .says{margin:20px 0 0}
+.route ol{list-style:none;display:flex;flex-wrap:wrap;gap:0 8px;margin:6px 0 0;padding:0}.route li{display:flex;align-items:center;gap:8px}.route li:not(:last-child)::after{content:'›';color:var(--soft)}
+.route li a{display:inline-flex;align-items:center;min-height:44px;text-decoration-color:var(--n);text-decoration-thickness:2px}.route li.shut a{color:var(--soft);text-decoration:none}
+.route summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)}.route table{font-size:.95rem}.route :is(td,th){padding:8px 12px 8px 0}.route td+td{white-space:nowrap}
+.on-route{margin-top:20px;color:var(--soft)}.on-route a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}

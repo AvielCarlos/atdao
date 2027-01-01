@@ -1,0 +1,87 @@
+{
+ "note": "The suggested route on the home page. Each level's order comes from how easily someone can step in today: doIt counts double, the rest once (see ease() in scripts/build.py). Check these facts whenever a project opens or changes. watch: while that site is offline, the level counts as not working and shows 'paused' instead of 'open'.",
+ "checked": "2027-01-01",
+ "needs": {
+  "vitality": "To feel alive again",
+  "creative-works": "To make or enjoy something",
+  "connectome": "To see my next step",
+  "eviva": "To help, or be helped",
+  "ivive": "To rest or grow",
+  "aventi": "To go out and have fun",
+  "giving-back": "To give something back"
+ },
+ "levels": {
+  "giving-back": {
+   "access": {
+    "doIt": false,
+    "works": true,
+    "free": true,
+    "anywhere": true,
+    "noAccount": true
+   },
+   "open": "You can read The Stewardship. Giving hasn’t started."
+  },
+  "vitality": {
+   "access": {
+    "doIt": true,
+    "works": true,
+    "free": true,
+    "anywhere": true,
+    "noAccount": true
+   },
+   "open": "The whole text is open to read."
+  },
+  "creative-works": {
+   "access": {
+    "doIt": true,
+    "works": true,
+    "free": true,
+    "anywhere": true,
+    "noAccount": true
+   },
+   "open": "The songs and the art are open to everyone."
+  },
+  "connectome": {
+   "access": {
+    "doIt": true,
+    "works": true,
+    "free": true,
+    "anywhere": true,
+    "noAccount": false
+   },
+   "open": "You can open the app and sign in.",
+   "watch": "connectome",
+   "paused": "The app is paused, because its server is off."
+  },
+  "eviva": {
+   "access": {
+    "doIt": false,
+    "works": true,
+    "free": true,
+    "anywhere": false,
+    "noAccount": false
+   },
+   "open": "You can send a request. No checked providers have joined yet."
+  },
+  "ivive": {
+   "access": {
+    "doIt": false,
+    "works": false,
+    "free": false,
+    "anywhere": false,
+    "noAccount": false
+   },
+   "open": "Nothing is public here yet."
+  },
+  "aventi": {
+   "access": {
+    "doIt": true,
+    "works": true,
+    "free": true,
+    "anywhere": false,
+    "noAccount": false
+   },
+   "open": "You can find something to do tonight, in the places Aventi covers."
+  }
+ }
+}
