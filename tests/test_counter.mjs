@@ -2,7 +2,7 @@
 /* Runs the counter against a real SQLite database: what it accepts, what it refuses and what it keeps. Node 22.5 or newer. */
 import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { readFileSync } from 'node:fs';
 import worker, { known, NAMES, PER_DAY } from '../count/worker.js';
-const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('../count/schema.sql', import.meta.url), 'utf8'));
+const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('../count/tables.txt', import.meta.url), 'utf8'));
 let clock = Date.parse('2027-02-01T23:59:00Z'), broken = false;
 const env = { CLOCK: () => clock, DB: { prepare: sql => ({ bind: (...a) => ({ async run() { if (broken) throw new Error('down'); return { meta: { changes: Number(db.prepare(sql).run(Object.fromEntries(a.map((x, i) => [i + 1, x]))).changes) } }; } }) }) } };
 const call = async (body, { origin = 'https://atdao.org', method = 'POST', path = '/count' } = {}) => (await worker.fetch(new Request('https://c.test' + path, { method, headers: { Origin: origin, 'CF-Connecting-IP': '203.0.113.5', 'User-Agent': 'Someone' }, ...(method === 'POST' ? { body } : {}) }), env)).status;

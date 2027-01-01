@@ -6,7 +6,7 @@ It is off while `to` in `src/measure.json` is empty.
 
 ## Switching it on
 
-1. In Cloudflare, make a D1 database named `atdao-count` and run `schema.sql` in its console.
+1. In Cloudflare, make a D1 database named `atdao-count` and run `tables.txt` in its console.
 2. Make a Worker named `atdao-count` from `worker.js`. Bind the database to it as `DB`, and keep logs off.
 3. Check that `https://atdao-count.atdao.workers.dev/count` answers 405 in a browser.
 4. Put that address in `to` in `src/measure.json`, build, and release. If `src/immune.json` exists, list the host there too.
