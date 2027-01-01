@@ -34,24 +34,9 @@ const tri = (a, b, c, g, ua, ub, uc) => {
 const circle = (r, y, g, w, n = 96, cx = 0, cz = 0) =>
   line(Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos(i / n * TAU), y, cz + r * Math.sin(i / n * TAU)]), g, w);
 
-function petal({ a, r0, len, w, lift, cup, y = 0, g, segs = SEGS, lw = 1, vein = false }) {
-  const ca = Math.cos(a), sa = Math.sin(a);
-  const P = (u, v) => {
-    const half = w * Math.sin(Math.PI * Math.pow(u, .78));
-    const r = r0 + len * u * (1 - .12 * u * (lift > .6 ? 1 : 0)), t = half * v;
-    const h = y + lift * u * u + cup * v * v * half;
-    return [r * ca - t * sa, h, r * sa + t * ca];
-  };
-  const edge = s => Array.from({ length: segs + 1 }, (_, i) => P(i / segs, s));
-  line(edge(1), g, lw); line(edge(-1), g, lw);
-  if (vein) line(edge(0), g, lw * .45);
-  const V = [-1, -.5, 0, .5, 1], m = Math.max(4, segs - 2);
-  for (let i = 0; i < m; i++) for (let j = 0; j < 4; j++) {
-    const u0 = i / m, u1 = (i + 1) / m, a0 = P(u0, V[j]), b0 = P(u0, V[j+1]), a1 = P(u1, V[j]), b1 = P(u1, V[j+1]);
-    if (i) tri(a0, b0, b1, g, u0, u0, u1);
-    tri(a0, b1, a1, g, u0, u1, u1);
-  }
-}
+/* a petal is a few numbers: where it starts, how long and wide it is, how it rises and cups. The graphics chip grows it from those (petalP) */
+const LEAF = []; let leaves = [];
+const petal = ({ a, r0, len, w, lift, cup, y = 0, g }) => LEAF.push(a, r0, len, w, lift, cup, y, g);
 
 function solid(points, g, scale, w = 1.2) {
   const p = points.map(q => norm(q).map(v => v * scale));
@@ -81,23 +66,20 @@ const dodeca = cube.concat(S.flatMap(a => S.flatMap(b => [[0, a/PHI, b*PHI], [a/
 const cubocta = S.flatMap(a => S.flatMap(b => [[a, b, 0], [a, 0, b], [0, a, b]]));
 
 for (let i = 0; i < 6; i++) {
-  const n = PETALS[i], two = n === 2;
+  const from = LEAF.length / 8, n = PETALS[i], two = n === 2;
   const w = two ? .92 : Math.min(.74, 1.42 * Math.PI / n * 1.12), off = two ? 0 : Math.PI / 4;
-  for (let k = 0; k < n; k++) {
-    petal({ a: off + k / n * TAU, r0: .78, len: two ? 1.75 : 1.3, w, lift: .34, cup: .5, g: G.lotus(i), lw: 1.35, segs: 16, vein: true });
-    petal({ a: off + (k + (two ? 0 : .5)) / n * TAU, r0: .7, len: two ? 1.05 : .86, w: w * .74, lift: .72, cup: .6, g: G.inner(i), lw: .9, segs: 12 });
-  }
-  circle(.78, 0, G.lotus(i), 1.3); circle(.7, 0, G.inner(i), .7); circle(2.3, .1, G.inner(i), .45);
+  /* three rings, each the last one divided by the square root of three, and each opened a little less */
+  for (let q = 0; q < 3; q++) for (let k = 0; k < n; k++) { const m = 3 ** (-q / 2);
+    petal({ a: off + (k + (q % 2) / 2) / n * TAU, r0: [.3, .2, .1][q], len: (two ? 2.1 : 1.78) * (q ? m * 1.16 : 1), w: Math.max(w * m * 1.08, .15), lift: [.42, .82, .98][q], cup: [.55, .7, .9][q], y: .03 * q, g: q % 2 ? G.inner(i) : G.lotus(i) }); }
+  circle(2.3, .1, G.inner(i), .45); leaves.push([from, LEAF.length / 8 - from]);
 }
 /* crown: twenty rings of fifty petals */
+const crown = LEAF.length / 8;
 for (let t = 0; t < 20; t++) {
-  const f = t / 19, el = f * 1.32, R = 1.72;
-  for (let k = 0; k < 50; k++) {
-    const r = R * Math.cos(el) + .06;
-    petal({ a: (k + (t % 2) / 2) / 50 * TAU, r0: r * .8, len: .2 + .46 * (1 - f), w: Math.max(.018, r * TAU / 50 * .46), lift: .3 + .2 * f, cup: .3, y: R * .62 * Math.sin(el) - .3, g: t % 2 ? G.inner(6) : G.lotus(6), segs: 5, lw: .5 });
-  }
+  const f = t / 19, n = 50, out = 1.66 * (1 - f) ** .8 + .3;
+  for (let k = 0; k < n; k++) petal({ a: (k + (t % 2) / 2 + t * .11) / n * TAU, r0: .16 + .12 * (1 - f), len: out, w: .05 + .1 * (1 - f * .6), lift: .12 + 2.3 * f * f + .55 * f, cup: .5, y: -.06 + .1 * f, g: t % 2 ? G.inner(6) : G.lotus(6) });
 }
-circle(2.45, -.1, G.lotus(6), .8);
+leaves.push([crown, LEAF.length / 8 - crown]); circle(2.45, -.1, G.lotus(6), .8);
 
 solid(cube, G.solid(0), .5); solid(icosa, G.solid(1), .52); solid(tetra, G.solid(2), .62);
 solid(tetra, G.solid(3), .64); solid(tetra.map(p => p.map(v => -v)), G.solid(3), .64); solid(dodeca, G.solid(4), .54);
@@ -142,7 +124,7 @@ const WAVE = `uniform vec4 R[3],RE;uniform float rasp,rup;vec3 wave(vec2 s){vec3
 const LENS = `uniform vec3 pnt;uniform vec3 pull;vec3 lens(vec2 s,float j){vec2 e=(s-pnt.xy)*vec2(rasp,1.);float d=dot(e,e),f=exp(-d*5.5)*pnt.z,v=length(pull.xy);vec2 m=v>1e-4?pull.xy/v:vec2(0.),o=e*inversesqrt(d+.012)*f*(.25+.16*j);o+=m*(dot(e,m)*2.+(j-.35)*.8)*f*min(v,1.);return vec3(o/vec2(rasp,1.),f*(.35+.65*min(v,1.)));}`;
 const HEAD = WAVE + `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 C[${N_GROUPS}]; uniform vec2 off;`;
 
-let bgP, lineP, meshP, dustP;
+let bgP, lineP, meshP, dustP, petalP;
 try {
 bgP = prog(`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`,
 `uniform vec2 res,at;uniform vec3 hue;uniform float dim,beat,fog;out vec4 o;${WAVE}
@@ -180,6 +162,26 @@ vec3 l=normalize(vec3(.4,.85,.3));float s=pow(abs(dot(n,normalize(l+v))),40.);
 vec3 skin=.5+.5*cos(6.2832*(f*1.2+u*.4+vec3(0.,.33,.67))),tint=mix(col.rgb,col.rgb*.45+skin*.7,min(1.,(.24+.6*rim)*skinned));float heart=exp(-u*4.)*step(.001,u)*(1.-step(13.5,g0));
 o=vec4((tint*(.03+.25*rim+.085*u*u*u+.15*heart)+vec3(1.,.96,.9)*s*sp*1.5)*col.a,1.);}`);
 
+/* living glass. Light is born in the heart of the flower, runs up through each petal, pools where it is thick and leaves by the edge */
+petalP = prog(`layout(location=0)in vec2 q;layout(location=1)in vec4 a;layout(location=2)in vec4 b;${HEAD}uniform vec3 eye;uniform float beat;out vec3 N,E;out vec2 uv;out vec3 hue;flat out float id;
+vec3 leaf(float u,float v){float h=a.w*pow(max(sin(3.14159*pow(u,.78)),0.),.9),r=a.y+a.z*u*(1.-.14*u*u*b.x),t=h*v;return vec3(r,b.z+b.x*u*u*a.z*.72+b.y*v*v*h*(1.-.35*u)+.018*sin(beat*.9+a.x*3.)*u*u,t);}
+void main(){int i=int(b.w);float u=q.y,v=q.x;vec3 p=leaf(u,v),d=leaf(min(u+.02,1.),v)-leaf(max(u-.02,0.),v),c=leaf(clamp(u,.06,.94),v+.05)-leaf(clamp(u,.06,.94),v-.05);float x=cos(a.x),z=sin(a.x);mat3 T=mat3(x,0.,z,0.,1.,0.,-z,0.,x);
+vec4 W=M[i]*vec4(T*p,1.);N=mat3(M[i])*(T*cross(c,d));E=eye-W.xyz;uv=vec2(v,u);hue=C[i].rgb;id=fract(a.x*7.13);vec4 P=VP*W;P.xy+=off*P.w;vec3 k=wave(P.xy/max(P.w,.1));P.xy+=k.xy*P.w;gl_Position=P;}`,
+`in vec3 N,E;in vec2 uv;in vec3 hue;flat in float id;uniform float op,lum,skinned,beat,small;out vec4 o;void main(){vec3 v=normalize(E),n=normalize(N);float f=dot(n,v);if(f<0.){n=-n;f=-f;}float t=uv.y,s=abs(uv.x),rim=pow(max(0.,1.-f),3.);
+vec3 deep=hue*hue*.16+hue*.03,mid=hue*.42,pale=mix(hue,vec3(1.,.97,.93),.5);
+vec3 L=normalize(vec3(-.35,.85,.4));float lamb=.5+.5*dot(n,L),through=pow(max(0.,.5-.5*dot(n,L)),1.5);
+float born=exp(-t*3.2),thin=smoothstep(.35,1.,max(s,t*t));
+vec3 c=mix(deep,mid,.05+.72*lamb*lamb)*(.5+.5*t)+hue*through*.2+mix(hue,pale,.55)*born*.55+mix(hue,pale,.4)*thin*thin*.16;
+/* veins, as fine as the distance allows */
+float ws=fwidth(s)+1e-5,wt=fwidth(t)+1e-5,k=t*10.-s*2.4,wk=fwidth(k)+1e-5,vein=(1.-smoothstep(0.,wk*1.4,abs(fract(k)-.5)-.012))*smoothstep(.45,.08,wk)*(1.-s)*(1.-small);float rib=(1.-smoothstep(0.,ws*1.6,s-.006))*(1.-t)*(1.-small);
+c+=pale*(vein*.13+rib*.4);
+/* a skin thin enough to split light */
+vec3 skin=.5+.5*cos(6.2832*(f*1.15+t*.45+id*.3+beat*.012+vec3(0.,.33,.67)));c+=mix(pale,skin,.72)*(.05+.62*rim)*min(1.,skinned*.75);
+vec3 R=reflect(-v,n);float h=pow(max(dot(R,L),0.),60.),h2=pow(max(dot(R,normalize(vec3(.7,.3,.6))),0.),24.);c+=vec3(1.,.97,.92)*h*.9+skin*h2*.14;
+float edge=smoothstep(1.-ws*1.8-.02,1.,s)*(1.-small*.6)+smoothstep(1.-wt*2.-.01,1.,t);c+=pale*clamp(edge,0.,1.)*.62;
+float run=pow(max(0.,.5+.5*cos(6.2832*(t*.6-beat*.09+id*.2))),10.);c+=pale*run*(.05+.2*edge+.25*rib);
+float al=op*clamp(.72+.2*rim+.25*born+.3*edge,0.,1.);o=vec4(c*lum*op,al);}`);
+
 dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,beat,px,sp;out float a;out float m;${WAVE}${LENS}
 void main(){vec3 q=p.xyz;float lo=-5.,h=31.;q.y=lo+mod(q.y-lo+time*(.05+.14*p.w),h);float r=time*.03*(.4+p.w);q.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*q.xz;
 vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;vec3 k=wave(P.xy/max(w,.1));P.xy+=k.xy*w*1.6;vec3 z=lens(P.xy/max(w,.1),p.w);P.xy+=z.xy*w;gl_Position=P;gl_PointSize=clamp(px*(1.+p.w*2.)*(13.+22.*smoothstep(.93,1.,p.w))/w,1.,26.*px);m=(q.y+1.)/20.;
@@ -188,7 +190,7 @@ a=smoothstep(.6,3.,w)*(1.-smoothstep(16.,44.,w))*(.35+.65*sin(beat*(.3+p.w)+p.x*
 float x=clamp(m,0.,.999)*6.;int i=int(x);vec3 h=mix(H[i],H[min(i+1,6)],fract(x));o=vec4(mix(h,vec3(1.),.35)*exp(-d*3.5)*a*.55*dim,1.);}`);
 } catch (err) { console.warn('field:', err.message); root.classList.add('no-gl'); return; }
 
-const film = window.Glow?.(gl, innerWidth < 900, true) || null;      // soft bloom and a film-like roll-off (assets/glow.js); without it everything still draws, a little flatter
+const film = window.Glow?.(gl, innerWidth < 900) || null;      // soft bloom and a film-like roll-off (assets/glow.js); without it everything still draws, a little flatter
 const buf = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b; };
 const vao = (setup) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); setup(); gl.bindVertexArray(null); return v; };
 const attr = (loc, size, stride, at, div) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride * 4, at * 4); if (div) gl.vertexAttribDivisor(loc, 1); };
@@ -196,6 +198,9 @@ const lineV = vao(() => { buf([0,-1, 1,-1, 0,1, 1,1]); attr(0, 2, 2, 0); buf(L);
 const meshV = vao(() => { buf(T); attr(0, 3, 8, 0); attr(1, 3, 8, 3); attr(2, 2, 8, 6); });
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const DUST = 900, dustV = vao(() => { buf(Array.from({ length: DUST }, () => { const a = rnd() * TAU, r = 1 + 11 * Math.sqrt(rnd()); return [r * Math.cos(a), rnd() * 31 - 5, r * Math.sin(a), rnd()]; }).flat()); attr(0, 4, 4, 0); });
+const FINE = innerWidth < 900 ? [6, 12] : [8, 18], leafQ = []; { const [A, B] = FINE, at = (x, y) => [x / A * 2 - 1, y / B]; for (let y = 0; y < B; y++) for (let x = 0; x < A; x++) leafQ.push(...at(x, y), ...at(x + 1, y), ...at(x + 1, y + 1), ...at(x, y), ...at(x + 1, y + 1), ...at(x, y + 1)); }
+const LOW = [4, 7], lowQ = []; { const [A, B] = LOW, at = (x, y) => [x / A * 2 - 1, y / B]; for (let y = 0; y < B; y++) for (let x = 0; x < A; x++) lowQ.push(...at(x, y), ...at(x + 1, y), ...at(x + 1, y + 1), ...at(x, y), ...at(x + 1, y + 1), ...at(x, y + 1)); }      // the crown's thousand are small, so each needs less
+const leafV = leaves.map(([from], i) => vao(() => { buf(i === 6 ? lowQ : leafQ); attr(0, 2, 2, 0); buf(LEAF); attr(1, 4, 8, from * 8, 1); attr(2, 4, 8, from * 8 + 4, 1); }));
 const nLines = L.length / 10, nTris = T.length / 8;
 
 /* ---------- camera views ---------- */
@@ -206,7 +211,7 @@ const VIEWS = { hero: { y: mid - .2, d: 17.5, pitch: .34, yaw: -.5, roll: -.2, x
 VIEWS.path = { y: mid + 1.75, d: 50, pitch: .2, yaw: -.5, roll: 0, x: .3, f: -5 }; VIEWS.floor = { ...VIEWS.ground, f: -6 };      // the whole spine at once, and the ground without its domes
 for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8.6, pitch: [.42,.5,.44,.52,.46,.4,.36][i], yaw: .4 + i * .85, roll: 0, x: i % 2 ? -.44 : .44, f: i };
 const ready = [...(document.body.dataset.ready || '1111111')].map(Number), stops = document.querySelector('.stops'), marksAt = stops ? [...stops.children] : [], phone = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
-const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, dim: +(el.dataset.dim || document.body.dataset.dim || 1), v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
+const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, rest: el.matches('.band,.list,.slim,#mandala') ? .36 : 1, dim: +(el.dataset.dim || document.body.dataset.dim || 1), v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
 let dimAll = 1;
 /* How a ripple moves at each level, root to crown: speed, rings, sharpness, swirl, lift, fading. Earth is slow and heavy, water runs in rings, fire leaps up,
    air turns, space rings on, mind is a quick fine line, and the crown opens wide and slowly. */
@@ -225,7 +230,7 @@ const tips = (v, i, oy) => { const Y = v.u.map((n, j) => n * .982 - v.f[j] * .25
 const stand = (c, v, oy, aspect, calm) => { const i = cur.at.indexOf(Math.max(...cur.at)), w = ease(Math.min(1, Math.max(0, cur.at[i] * 2 - 1))) * calm; if (!room || w <= 0 || !root.classList.contains('stars')) return [v, oy]; const [T, B, tallest] = room, fit = Math.min(T - B, tallest); let [t, b] = tips(v, i, oy);
   for (let n = 0; n < 3 && t - b > fit; n++) { c.d *= 1 + ((t - b) / fit - 1) * w; v = viewProj(c, aspect); [t, b] = tips(v, i, oy); if (w < 1) break; }
   return [v, oy + w * (t > T ? T - t : b < B ? Math.min(B - b, T - t) : 0)]; };
-const measure = () => { const tall = innerWidth < innerHeight, high = canvas.clientHeight || innerHeight; room = level0 && bar ? [1 - 2 * (bar.offsetHeight + 24) / high, innerWidth / innerHeight < .95 ? 1 - 2 * (parseFloat(getComputedStyle(level0).paddingTop) - 17) / high : -1, innerWidth / innerHeight < .95 ? 2 : 2 * (innerWidth * .5 - 24) / 1.15 / high] : null;      /* beside the words, its side points need half the width */ marks = []; ends = []; for (const s of sections) { const r = s.el.getBoundingClientRect(), top = r.top + scrollY, mid = top + r.height / 2, up = tall && s.v.f >= 0, at = up ? Math.min(mid, top + innerHeight * .5) : mid; marks.push(at); ends.push(up ? Math.max(at, top + r.height - innerHeight * .5) : at); } };
+const measure = () => { const tall = innerWidth < innerHeight, high = canvas.clientHeight || innerHeight; room = level0 && bar ? [1 - 2 * (bar.offsetHeight + 24) / high, innerWidth / innerHeight < .95 ? 1 - 2 * (parseFloat(getComputedStyle(level0).paddingTop) - 17) / high : -1, innerWidth / innerHeight < .95 ? 2 : 2 * (innerWidth * .5 - 29) / 1.24 / high] : null;      /* beside the words, its side points need half the width */ marks = []; ends = []; for (const s of sections) { const r = s.el.getBoundingClientRect(), top = r.top + scrollY, mid = top + r.height / 2, up = tall && s.v.f >= 0, at = up ? Math.min(mid, top + innerHeight * .5) : mid; marks.push(at); ends.push(up ? Math.max(at, top + r.height - innerHeight * .5) : at); } };
 const weights = f => Array.from({ length: 7 }, (_, i) => f >= 0 ? (i === f ? 1 : .045) : f === -5 ? (i === 6 ? 1.5 : 3.1) : f === -1 ? 1.2 : f === -2 ? [1.5,1.4,1.3,1.1,.95,.9,.36][i] : f === -4 || f === -6 ? [.3,.12,.05,.05,.05,.05,.05][i] : .1);
 const hueOf = f => f >= 0 ? HUE[f] : f === -5 ? [.34,.24,.56] : f === -1 ? [.42,.3,.72] : f === -2 ? [.52,.36,.8] : f === -4 || f === -6 ? [.6,.4,.18] : [.7,.22,.3];
 const floorOf = f => ({ '-6': 1.25, '-4': 1.25, '-3': 1, '-2': .5, 0: .5 })[f] ?? .3, domeOf = f => ({ '-4': 1.15, '-3': .4, '-2': 0, '-1': .45, 0: .12 })[f] ?? 0;
@@ -240,7 +245,8 @@ function target() {
   const wa = weights(a.f), wb = weights(b.f), ha = hueOf(a.f), hb = hueOf(b.f);
   o.w = wa.map((v, k) => lerp(v, wb[k], t)); o.h = ha.map((v, k) => lerp(v, hb[k], t));
   o.floor = lerp(floorOf(a.f), floorOf(b.f), t); o.dome = lerp(domeOf(a.f), domeOf(b.f), t); o.earth = lerp(+(a.f === -4 || a.f === -6), +(b.f === -4 || b.f === -6), t); o.path = lerp(+(a.f === -5), +(b.f === -5), t);
-  o.dim = lerp(sections[i].dim, sections[j].dim, t); o.at = weights(-9).map((_, k) => lerp(+(a.f === k), +(b.f === k), t));
+  o.dim = lerp(sections[i].dim, sections[j].dim, t); o.rest = lerp(sections[i].rest, sections[j].rest, t);      // where words stand in the middle, the flowers behind them rest
+  o.at = weights(-9).map((_, k) => lerp(+(a.f === k), +(b.f === k), t));
   o.open = lerp(a.f === -2 ? 1 : 0, b.f === -2 ? 1 : 0, t);
   o.form = lerp(formOf(a.f, i), formOf(b.f, j), t);
   o.turn = share.layer && a.f >= 0 && b.f >= 0 ? Math.sin(Math.PI * t) : 0;                                                        // between two levels the lotuses step back and the change of form takes the light
@@ -290,7 +296,7 @@ function draw() {
   for (let k = 0; k < N_GROUPS; k++) { M.push(null); C.push(null); }
   const breathe = i => 1 + .025 * Math.sin(clock * .8 - i * .9);
   for (let i = 0; i < 7; i++) {
-    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (1 - .14 * body) * (1 - .3 * cur.turn) * dimAll * (ready[i] ? 1 : .3) * (1 - .56 * cur.open) * (1 - .5 * (behind ? cur.at[i] : 0)), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 - .2 * (cur.at[6] || 0) : 1;
+    const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 - (behind ? .2 * cur.at[i] : 0)) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (1 - .14 * body) * (1 - .3 * cur.turn) * dimAll * (ready[i] ? 1 : .3) * (1 - .56 * cur.open) * (1 - .5 * (behind ? cur.at[i] : 0)), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 - .2 * (cur.at[6] || 0) : 1;
     M[G.lotus(i)] = model(y, clock * .11 * dir + i, 0, s); C[G.lotus(i)] = [...h, a * dense];
     M[G.inner(i)] = model(y + .04, -clock * .15 * dir + i, 0, s); C[G.inner(i)] = [...h.map(v => v * .8 + .15), a * .7 * dense];
     M[G.solid(i)] = model(y + (share.coreAt(i)) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s * (1 + .38 * (share.swell?.[i] || 0))); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core * (1 + .9 * (share.swell?.[i] || 0)) * (1 - (share.hush?.[i] || 0))];
@@ -302,16 +308,21 @@ function draw() {
   M[G.dome] = model(-2.1, clock * .035, 0, land); C[G.dome] = [1, .8, .52, cur.dome * dimAll];
   const ms = new Float32Array(M.flatMap(m => [...m])), cs = new Float32Array(C.flat());
 
-  film?.begin(W, H); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
+  film?.begin(W, H); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, cur.h); gl.uniform1f(bgP.u.dim, dimAll); gl.uniform1f(bgP.u.beat, beat); gl.uniform1f(bgP.u.fog, tuned('mist')); share.setWave(bgP.u); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  /* the flowers, farthest first. Only one that is fully there hides what is behind it */
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.useProgram(petalP.p); share.setWave(petalP.u); gl.uniformMatrix4fv(petalP.u.VP, false, vp); gl.uniformMatrix4fv(petalP.u.M, false, ms); gl.uniform4fv(petalP.u.C, cs); gl.uniform2f(petalP.u.off, offX, offY); gl.uniform3fv(petalP.u.eye, eye); gl.uniform1f(petalP.u.beat, beat); gl.uniform1f(petalP.u.skinned, tuned('skin'));
+  for (const i of [0, 1, 2, 3, 4, 5, 6].sort((a, b) => Math.hypot(eye[0], eye[1] - STEP * b, eye[2]) - Math.hypot(eye[0], eye[1] - STEP * a, eye[2]))) { const op = Math.min(1, cur.w[i] * (1 - .3 * cur.turn)) * (ready[i] ? 1 : .4) * Math.min(1, dimAll * 1.4) * (.55 + .45 * cur.rest), lum = Math.min(1, dimAll * 1.2) * cur.rest * (1 - .22 * (behind ? cur.at[i] : 0)) * (i === 6 ? .84 : 1); if (op < .01) continue;
+    gl.depthMask(op > .6); gl.uniform1f(petalP.u.op, op); gl.uniform1f(petalP.u.lum, lum); gl.uniform1f(petalP.u.small, i === 6 ? 1 : 0); gl.bindVertexArray(leafV[i]); gl.drawArraysInstanced(gl.TRIANGLES, 0, (i === 6 ? lowQ : leafQ).length / 2, leaves[i][1]); }
+  gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE);
   for (const [P, v] of [[meshP, meshV], [lineP, lineV]]) {
     gl.useProgram(P.p); share.setWave(P.u); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, ms); gl.uniform4fv(P.u.C, cs); gl.uniform2f(P.u.off, offX, offY); gl.bindVertexArray(v);
     if (P === meshP) { gl.uniform3fv(P.u.eye, eye); gl.uniform1f(P.u.skinned, tuned('skin')); gl.drawArrays(gl.TRIANGLES, 0, nTris); }
     else { gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.px, scale); gl.uniform1f(P.u.time, beat); gl.uniform1f(P.u.film, film ? 1 : 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nLines); }
   }
   gl.useProgram(dustP.p); share.setWave(dustP.u); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.beat, beat); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll * .55); gl.uniform3fv(dustP.u.H, HUE.flat());
-  gl.bindVertexArray(dustV); gl.drawArrays(gl.POINTS, 0, DUST);
+  gl.bindVertexArray(dustV); gl.drawArrays(gl.POINTS, 0, DUST); gl.disable(gl.DEPTH_TEST);
   share.layer?.(share.view, cur.form, body * dimAll * (1 - share.zoom) * (1 + .2 * cur.turn), cur.h, cur.y, step);
   share.web?.(share.view, dimAll * (1 - share.zoom), cur.h, step, woven);
   film?.end(.62 * tuned('glow'));
