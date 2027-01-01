@@ -13,6 +13,12 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Connectome](https://avielcarlos.github.io/connectome-web/): Personal AI operating system. A personal AI that starts from where you are and where you want to be, then helps you take the next real step.
 - [The Stewardship](https://stewardship.atdao.org/): Doctrine for AI that serves life. AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 
+## The path, from the first level to the top
+- Vitality (what brings you alive): Everything here grew from one question: what brings you alive? True Vitality is the philosophy under these projects, and the places it could become. None of the places are built yet.
+- Creative works (songs, art and stories): Stories you can sing, and art to sit with. Made by Aviel, the founder.
+- Eviva (care of others): What you give becomes another’s growth and another’s joy. Eviva is care of others. Here it means honest work: someone needs a thing done, and someone nearby does it well.
+- Aventi (life, directly enjoyed): Play, friends, music, the thrill of the new. The top of the path is not an app. It is being there. These two help you get out of the house and make the day worth remembering.
+
 ## Pages on this site
 - [Ascension Technologies: Seven Living Projects, Victoria BC](https://atdao.org/): Ascension Technologies in Victoria, BC is home to Aventi, Connectome, Musical Summaries and more. See all seven public projects and how they fit together.
 - [Connectome: A Personal AI Operating System for Your Life](https://atdao.org/connectome/): Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step.
@@ -20,9 +26,10 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Aviel Carlos Andromeda, Founder of Ascension Technologies](https://atdao.org/about/): Aviel Carlos Andromeda founded Ascension Technologies in Victoria, BC, and makes Aventi, Connectome and Musical Summaries. Read the mission and the story.
 - [Aviel Carlos: All Links, Music and Projects](https://atdao.org/links/): Every public link from Aviel Carlos in one place: Aventi, Connectome, Musical Summaries, Rapavi and Tasoavi on Spotify, and where to follow along.
 - [7 Chakra Shapes, Petals and Geometry: Interactive 3D Chart](https://atdao.org/chakras/): See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern.
+- [Privacy: What atdao.org Counts and What It Never Does](https://atdao.org/privacy/): What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies.
 
 ## Sister site
-- [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy beneath these projects, and the hostels and villages planned from it.
+- [Vitality](https://vitality.atdao.org/): True Vitality, the philosophy these projects grew from, and the hostels and villages planned from it.
 
 ## Community
 - [Telegram community](https://t.me/ascensiontechai)
@@ -34,6 +41,9 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [Tasoavi](https://open.spotify.com/artist/7qJqS1SogpYvQdukN5nSl7): Artist on Spotify
 - [Musical Summaries](https://open.spotify.com/artist/7kHDV2upBcolFSzYWFCXm1): Songs based on great books and beyond, on Spotify
 - [AVI](https://open.spotify.com/playlist/15bH7V1oQlkmheBS9gz7kx): Playlist by Aviel
+
+## Art
+- [Ascension Relics](https://relics.atdao.org/): Four one-of-one digital artworks
 
 ## Vitality
 - [Visit Vitality](https://vitality.atdao.org/): vitality.atdao.org
@@ -48,49 +58,49 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [X](https://x.com/CarlosAndromed8): @CarlosAndromed8
 
 ## Find Great Service
-Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work. The root is about solid ground: a roof that holds, power that works, someone you can call.
+Tell it what you need done, in plain words. It turns that into a clear job brief and sends it to professionals who do that work.
 - In-person trades across Canada, plus online services
 - See low, average and high price ranges before you post
 - Up to 3 checked providers can get your contact details, only if you agree when you send
 - Website: https://service.atdao.org
 
 ## Event Beautification Victoria
-Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have. The sacral centre is creativity and celebration. This is where a plain room becomes the place everyone remembers.
+Balloon garlands, flower walls, styled tables and full event décor, planned around the room you already have.
 - Weddings, birthdays, showers, proposals and company events
 - Setup and day-of coordination across Greater Victoria
 - Free written quotes
 - Website: https://eventbeautification.ca/
 
 ## Find Great Leads
-The other half of Find Great Service. If you do the work, this is where the jobs come to you. The solar plexus is will and drive: your skill, your price, your own business.
+The other half of Find Great Service. If you do the work, this is where the jobs come to you.
 - Job briefs with the details already gathered
 - Local trades and online professional services
 - Customers agree before their contact details are shared
 - Website: https://work.atdao.org
 
 ## Aventi
-Everything happening in Victoria, one card at a time. Swipe right on what looks good, make a plan with friends, and go. The heart is connection. Good things happen when people leave the house and meet each other.
+Everything happening in Victoria, one card at a time. Swipe right on what looks good, make a plan with friends, and go.
 - Live music, comedy, markets, food, outdoors and free events
 - New events every day, and past ones drop off by themselves
 - Free to use, made in Victoria by Ascension Technologies Inc.
 - Website: https://aventi.app/
 
 ## Musical Summaries
-Great books, told as songs. Each one carries the whole story, from The Great Gatsby to A Christmas Carol. The throat is voice. A story you can sing is a story you keep.
+Great books, told as songs. Each one carries the whole story, from The Great Gatsby to A Christmas Carol.
 - Every song tells one book from beginning to end
 - Free to hear on the site
 - Also on Spotify, Apple Music and YouTube
 - Website: https://musicalsummaries.com/
 
 ## Connectome
-A personal AI that starts from where you are and where you want to be, then helps you take the next real step. The third eye is insight: seeing your own path clearly enough to walk it.
+A personal AI that starts from where you are and where you want to be, then helps you take the next real step.
 - Aura, its intelligence, learns what matters to you
 - A living map of opportunities, not another feed
 - You approve anything sensitive before it happens
 - Website: https://avielcarlos.github.io/connectome-web/
 
 ## The Stewardship
-AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people. The crown is the view from the top: what all of this is for, and the lines it will not cross.
+AI as steward of life, not master of it. An open doctrine for how intelligent systems should treat people.
 - Ten principles, starting with “Protect autonomy”
 - Personal, community and civilisational layers
 - Open to read, share and propose changes to
@@ -176,6 +186,12 @@ No. Traditions differ, and older texts and Tibetan Buddhist sources list other n
 
 ### Are chakras scientifically proven?
 Chakras come from yoga and tantra, where they are a map for meditation. They are not organs that medicine can measure, and nothing on this page is medical advice.
+
+### Does atdao.org use cookies?
+No.
+
+### Does atdao.org count visits?
+No.
 
 ### Who is Aviel Carlos?
 Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries.

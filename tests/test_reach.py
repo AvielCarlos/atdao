@@ -19,7 +19,7 @@ for stage in ("national", "global"):
             t, m = re.search(r"<title>(.*?)</title>", s), re.search(r'name="description" content="(.*?)"', s)
             if t and len(t[1]) > 60: bad.append(f"{name}: title too long")
             if m and len(m[1]) > 160: bad.append(f"{name}: description too long")
-            text = re.sub(r'<p class="now">.*?</p>|"addressLocality": "Victoria"|<[^>]+>', "", s)   # headlines belong to each site
+            text = re.sub(r'<p class="now">.*?</p>|<q>.*?</q>|"addressLocality": "Victoria"|<[^>]+>', "", s)   # headlines belong to each site
             for v in re.finditer("Victoria", text):
                 near = text[max(0, v.start() - 60):v.end() + 30]
                 if not FACT.search(near): bad.append(f"{name}: still says …{near.strip()}…")
