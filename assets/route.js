@@ -6,7 +6,7 @@ const box = document.querySelector('.route'); if (!box) return;
 const list = box.querySelector('ol'), lead = box.querySelector('.says'), plain = lead.textContent, items = [...list.children], sect = id => document.getElementById(id), name = li => li.textContent, id = li => li.dataset.id;
 let need = null; try { need = sessionStorage.getItem('need'); } catch {}
 const picks = [...box.querySelectorAll('.picks a')].map(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.textContent; b.dataset.id = a.dataset.id; b.style.cssText = a.style.cssText; a.replaceWith(b); b.onclick = () => { need = need === b.dataset.id ? null : b.dataset.id; try { need ? sessionStorage.setItem('need', need) : sessionStorage.removeItem('need'); } catch {} paint(); }; return b; });
-const notes = new Map(items.map(li => { const p = document.createElement('p'), copy = sect(id(li)).querySelector('.copy'); p.className = 'on-route'; p.hidden = true; copy.insertBefore(p, copy.querySelector('.orbs,.up')); return [li, p]; }));
+const notes = new Map(items.map(li => { const p = document.createElement('p'), copy = sect(id(li)).querySelector('.copy'); p.className = 'on-route'; p.hidden = true; copy.insertBefore(p, copy.querySelector('.merk,.orbs,.up')); return [li, p]; }));
 function paint() {
   const mine = items.find(li => id(li) === need), shut = mine?.classList.contains('shut'), order = mine && !shut ? [mine, ...items.filter(li => li !== mine)] : items;
   picks.forEach(b => b.setAttribute('aria-pressed', !!mine && b.dataset.id === need));

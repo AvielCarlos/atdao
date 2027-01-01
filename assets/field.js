@@ -135,6 +135,7 @@ const prog = (v, f) => { const p = gl.createProgram(), h = '#version 300 es\npre
   return { p, u }; };
 /* up to three ripples at once (x, y, age, strength): how far the front pushes a point on screen, and how bright it makes it. ripple.js sends them */
 const WAVE = `uniform vec4 R[3],RE;uniform float rasp,rup;vec3 wave(vec2 s){vec3 o=vec3(0.);for(int i=0;i<3;i++){vec2 e=(s-R[i].xy)*vec2(rasp,1.);float l=length(e),f=l-R[i].z*RE.x,g=exp(-f*f*RE.z)*R[i].w,c=cos(f*RE.y)*g;o.xy+=(e+vec2(-e.y,e.x)*RE.w)/max(l,.01)*c;o.y+=rup*g;o.z+=g;}o.xy*=vec2(.085/rasp,.085);return o;}`;
+const LENS = `uniform vec3 pnt;uniform vec3 pull;vec3 lens(vec2 s,float j){vec2 e=(s-pnt.xy)*vec2(rasp,1.);float d=dot(e,e),f=exp(-d*5.5)*pnt.z,v=length(pull.xy);vec2 m=v>1e-4?pull.xy/v:vec2(0.),o=e*inversesqrt(d+.012)*f*(.25+.16*j);o+=m*(dot(e,m)*2.+(j-.35)*.8)*f*min(v,1.);return vec3(o/vec2(rasp,1.),f*(.35+.65*min(v,1.)));}`;
 const HEAD = WAVE + `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 C[${N_GROUPS}]; uniform vec2 off;`;
 
 let bgP, lineP, meshP, dustP;
@@ -168,10 +169,10 @@ col.a*=smoothstep(.3,2.,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
 vec3 l=normalize(vec3(.4,.85,.3));float s=pow(abs(dot(n,normalize(l+v))),40.);
 o=vec4((col.rgb*(.035+.2*rim+.13*u*u*u)+vec3(1.,.96,.9)*s*sp)*col.a,1.);}`);
 
-dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,px,sp;out float a;out float m;${WAVE}
+dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,px,sp;out float a;out float m;${WAVE}${LENS}
 void main(){vec3 q=p.xyz;float lo=-5.,h=31.;q.y=lo+mod(q.y-lo+time*(.05+.14*p.w),h);float r=time*.03*(.4+p.w);q.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*q.xz;
-vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;vec3 k=wave(P.xy/max(w,.1));P.xy+=k.xy*w*1.6;gl_Position=P;gl_PointSize=clamp(px*(1.+p.w*2.)*13./w,1.,11.*px);m=(q.y+1.)/20.;
-a=smoothstep(.6,3.,w)*(1.-smoothstep(16.,44.,w))*(.35+.65*sin(time*(.3+p.w)+p.x*9.)*.5+.3)*(1.+2.*k.z);}`,
+vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;vec3 k=wave(P.xy/max(w,.1));P.xy+=k.xy*w*1.6;vec3 z=lens(P.xy/max(w,.1),p.w);P.xy+=z.xy*w;gl_Position=P;gl_PointSize=clamp(px*(1.+p.w*2.)*13./w,1.,11.*px);m=(q.y+1.)/20.;
+a=smoothstep(.6,3.,w)*(1.-smoothstep(16.,44.,w))*(.35+.65*sin(time*(.3+p.w)+p.x*9.)*.5+.3)*(1.+2.*k.z+1.1*z.z);}`,
 `in float a,m;uniform vec3 H[7];uniform float dim;out vec4 o;void main(){vec2 c=gl_PointCoord*2.-1.;float d=dot(c,c);if(d>1.)discard;
 float x=clamp(m,0.,.999)*6.;int i=int(x);vec3 h=mix(H[i],H[min(i+1,6)],fract(x));o=vec4(mix(h,vec3(1.),.35)*exp(-d*3.5)*a*.55*dim,1.);}`);
 } catch (err) { console.warn('field:', err.message); root.classList.add('no-gl'); return; }
@@ -199,7 +200,7 @@ let dimAll = 1;
    air turns, space rings on, mind is a quick fine line, and the crown opens wide and slowly. */
 const ELEMENTS = [[1.15, 6, 13, 0, -.25, 1.5], [1.35, 15, 9, .12, 0, 1], [2.2, 11, 24, 0, .6, 1.5], [1.6, 6, 7, .95, .12, 1], [1.6, 21, 12, .2, 0, .85], [2.5, 26, 34, -.35, 0, 1.3], [1.15, 7, 6, .5, .2, .8]]; let el = [1.7, 9, 20, 0, 0, 1.15];
 const waves = new Float32Array(12), start = new Float32Array(3);
-const share = window.field = { zoom: 0, busy: false, seen: null, kick: () => kick(), gl, layer: null, web: null, until: 0, pace: null, still: () => paused, height: () => canvas.clientHeight, WAVE, setWave: u => { gl.uniform4fv(u.R, waves); gl.uniform1f(u.rasp, W / H); if (!('RE' in u)) { const p = gl.getParameter(gl.CURRENT_PROGRAM); u.RE = gl.getUniformLocation(p, 'RE'); u.rup = gl.getUniformLocation(p, 'rup'); } gl.uniform4f(u.RE, el[0], el[1], el[2], el[3]); gl.uniform1f(u.rup, el[4]); },
+const share = window.field = { zoom: 0, swell: null, coreAt: i => i === 6 ? 1.05 : .5, busy: false, seen: null, kick: () => kick(), gl, layer: null, web: null, until: 0, pace: null, still: () => paused, height: () => canvas.clientHeight, WAVE, LENS, pnt: [0, 0, 0], pull: [0, 0, 0], over: 0, setWave: u => { if (u.pnt) { gl.uniform3fv(u.pnt, share.pnt); gl.uniform3fv(u.pull, share.pull); } gl.uniform4fv(u.R, waves); gl.uniform1f(u.rasp, W / H); if (!('RE' in u)) { const p = gl.getParameter(gl.CURRENT_PROGRAM); u.RE = gl.getUniformLocation(p, 'RE'); u.rup = gl.getUniformLocation(p, 'rup'); } gl.uniform4f(u.RE, el[0], el[1], el[2], el[3]); gl.uniform1f(u.rup, el[4]); },
   send: (x, y, force) => { el = ELEMENTS[window.senses?.level?.()] || el; waves.copyWithin(4, 0, 8); waves.set([x, y, 0, force], 0); start.copyWithin(1, 0, 2); start[0] = force; },
   push: (x, y) => { let a = 0, b = 0; for (let i = 0; i < 12; i += 4) { const g = waves[i + 3]; if (g < .004) continue; const p = (x - waves[i]) * W / H, q = y - waves[i + 1], l = Math.hypot(p, q), f = l - waves[i + 2] * el[0], n = Math.exp(-f * f * el[2]) * g * .085, k = Math.cos(f * el[1]) * n / Math.max(l, .01); a += (p - q * el[3]) * k; b += (q + p * el[3]) * k + n * el[4]; } return [a, b]; } };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
@@ -271,7 +272,7 @@ function draw() {
     const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (share.layer ? .86 : 1) * (1 - .5 * cur.turn) * dimAll * (ready[i] ? 1 : .3), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 : 1;
     M[G.lotus(i)] = model(y, clock * .11 * dir + i, 0, s); C[G.lotus(i)] = [...h, a * dense];
     M[G.inner(i)] = model(y + .04, -clock * .15 * dir + i, 0, s); C[G.inner(i)] = [...h.map(v => v * .8 + .15), a * .7 * dense];
-    M[G.solid(i)] = model(y + (i === 6 ? 1.75 : .56) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core];
+    M[G.solid(i)] = model(y + (share.coreAt(i)) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s * (1 + .38 * (share.swell?.[i] || 0))); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core * (1 + .9 * (share.swell?.[i] || 0))];
   }
   M[G.spine] = model(0, clock * .05, 0, 1); C[G.spine] = [.95, .84, .7, cur.spine * dimAll];
   const land = 1 - .24 * cur.earth;                                       // drawn in a little, so its rim clears the words
@@ -306,6 +307,7 @@ function frame(now) {
     else { move += Math.abs(goal[key] - cur[key]); cur[key] = lerp(cur[key], goal[key], k); }
   if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt * (share.pace ? share.pace(dt) : 1); }
   for (let i = 0; i < 3; i++) if (waves[i * 4 + 3]) { const t = waves[i * 4 + 2] += dt, g = start[i] * Math.exp(-t * el[5]) * Math.min(1, t * 9); waves[i * 4 + 3] = t > 3.4 ? 0 : Math.max(g, 1e-6); }
+  { const q = share.pnt, v = share.pull, k2 = 1 - Math.exp(-dt * 9); if (share.to) for (const i of [0, 1]) { const d = (share.to[i] - q[i]) * (i ? 1 : W / H) * k2; v[i] += (d / Math.max(dt, .008) * .55 - v[i]) * (1 - Math.exp(-dt * 6)); q[i] += (share.to[i] - q[i]) * k2; } q[2] += ((share.over && !paused ? .6 + .75 * Math.min(1, window.growth?.() || 0) : 0) - q[2]) * (1 - Math.exp(-dt * 4)); }
   draw(); share.seen?.(share.view, dt);
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
   if (!paused || move > .002 || share.busy || now < share.until) kick();
@@ -315,7 +317,8 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.clas
 addEventListener('resize', () => { size(); kick(); });
 addEventListener('scroll', kick, { passive: true });
 addEventListener('load', () => { measure(); kick(); });
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => share.over = 0);
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const n = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / canvas.clientHeight * 2]; if (!share.over && share.pnt[2] < .05) { share.pnt[0] = n[0]; share.pnt[1] = n[1]; } share.to = n; share.over = 1; mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); });
 new ResizeObserver(measure).observe(document.body);
 document.querySelectorAll('[data-motion]').forEach(b => {

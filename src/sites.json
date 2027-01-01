@@ -14,39 +14,204 @@
  "sites": {
   "find-great-service": {
    "title": "FindGreatService.ca — AI Service Concierge Across Canada",
-   "description": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to checked providers with a 4-business-hour response target."
+   "description": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to checked providers with a 4-business-hour response target.",
+   "links_back": true
   },
   "event-beautification-victoria": {
    "title": "Event Decorator in Victoria, BC | Event Beautification",
-   "description": "Event decorator in Victoria, BC: décor, styling, planning and day-of coordination for weddings, birthdays, showers and corporate events in Greater Victoria."
+   "description": "Event decorator in Victoria, BC: décor, styling, planning and day-of coordination for weddings, birthdays, showers and corporate events in Greater Victoria.",
+   "links_back": true,
+   "pages": [
+    "/abkhazi-garden-wedding-decor/",
+    "/adult-birthday-party-ideas-victoria/",
+    "/anniversary-party-decor-victoria/",
+    "/areas-we-serve/",
+    "/baby-shower-decor-saanich/",
+    "/bachelorette-party-decor-victoria/",
+    "/backdrops-flower-walls-victoria/",
+    "/balloon-columns-walls-victoria/",
+    "/balloon-garlands-arches/",
+    "/best-places-to-propose-victoria/",
+    "/birthday-balloon-decor-victoria/",
+    "/book/",
+    "/bouquets/",
+    "/bridal-shower-decor-victoria/",
+    "/celebration-of-life-decor-victoria/",
+    "/christmas-decorating-victoria/",
+    "/church-and-state-wines-wedding-decor/",
+    "/church-community-event-decor-victoria/",
+    "/corporate-event-balloons-victoria/",
+    "/craigdarroch-castle-event-decor/",
+    "/delta-ocean-pointe-event-decor/",
+    "/elopement-styling-victoria/",
+    "/engagement-party-decor-victoria/",
+    "/esquimalt-gorge-park-pavilion-decor/",
+    "/event-decoration-victoria/",
+    "/event-management-victoria/",
+    "/event-planning-coordination-victoria/",
+    "/event-rentals/",
+    "/events/",
+    "/fairmont-empress-wedding-decor/",
+    "/first-birthday-decor-victoria/",
+    "/fundraiser-gala-decor-victoria/",
+    "/gender-reveal-party-decor-victoria/",
+    "/graduation-party-decor-victoria/",
+    "/hatley-castle-wedding-decor/",
+    "/holiday-office-party-decor/",
+    "/hotel-grand-pacific-event-decor/",
+    "/inn-at-laurel-point-wedding-decor/",
+    "/instant-mockup/",
+    "/kids-party-balloons-colwood-langford/",
+    "/kids-party-planning-victoria/",
+    "/launch-events-grand-openings-victoria/",
+    "/lunar-new-year-decor-victoria/",
+    "/luxury-picnic-setup-victoria/",
+    "/money-bouquet-victoria/",
+    "/new-years-eve-party-decor-victoria/",
+    "/oak-bay-beach-hotel-wedding-decor/",
+    "/office-holiday-party-planner-victoria/",
+    "/olympic-view-golf-club-wedding-decor/",
+    "/partners/",
+    "/photo-booth-rental-victoria/",
+    "/pop-the-trunk/",
+    "/prices/",
+    "/proposal-decor-victoria/",
+    "/proposal-planning-victoria/",
+    "/quinceanera-decor-victoria/",
+    "/realtor-open-house-decor/",
+    "/retirement-party-decor-victoria/",
+    "/romantic-room-decoration-victoria/",
+    "/staff-party-ideas-victoria/",
+    "/surprise-party-planning-victoria/",
+    "/trade-show-booth-decor-victoria/",
+    "/union-club-victoria-event-decor/",
+    "/valentines-bouquets-victoria/",
+    "/valentines-day-decor-victoria/",
+    "/vow-renewal-decor-victoria/",
+    "/wedding-balloon-backdrops-oak-bay/",
+    "/wedding-decorations-victoria/",
+    "/wedding-planner-victoria/"
+   ]
   },
   "find-great-leads": {
-   "title": "Work · FindGreatLeads.ca — Priority Service Jobs"
+   "title": "Work · FindGreatLeads.ca — Priority Service Jobs",
+   "links_back": true
   },
   "aventi": {
    "title": "AVENTI · Things to do in Victoria tonight",
-   "description": "Discover and swipe on events from all your favorite apps in one place. Aventi is the new way to get out and do something, without the endless swiping on videos."
+   "description": "Discover and swipe on events from all your favorite apps in one place. Aventi is the new way to get out and do something, without the endless swiping on videos.",
+   "links_back": false
   },
   "musical-summaries": {
    "title": "Musical Summaries: Songs Based on Books and Beyond",
-   "description": "Songs that tell a story, about anything. Hear the first 51, from The Great Gatsby to A Christmas Carol, then ask for a movie, a moment in history or an idea."
+   "description": "Songs that tell a story, about anything. Hear the first 51, from The Great Gatsby to A Christmas Carol, then ask for a movie, a moment in history or an idea.",
+   "links_back": true,
+   "pages": [
+    "/songs/48-laws-of-power/",
+    "/songs/alice-in-wonderland/",
+    "/songs/all-the-kings-men/",
+    "/songs/animal-farm/",
+    "/songs/blue-carbuncle/",
+    "/songs/charlottes-web/",
+    "/songs/christmas-carol/",
+    "/songs/coraline/",
+    "/songs/cuckoos-nest/",
+    "/songs/dead-souls/",
+    "/songs/diary-of-a-wimpy-kid/",
+    "/songs/dracula/",
+    "/songs/education-of-henry-adams/",
+    "/songs/faust/",
+    "/songs/ficciones/",
+    "/songs/frankenstein/",
+    "/songs/game-of-thrones/",
+    "/songs/gift-of-the-magi/",
+    "/songs/gone-with-the-wind/",
+    "/songs/great-gatsby/",
+    "/songs/gullivers-travels/",
+    "/songs/handmaids-tale/",
+    "/songs/harry-potter-sorcerers-stone/",
+    "/songs/hercule-poirots-christmas/",
+    "/songs/how-my-neighbor-stole-christmas/",
+    "/songs/how-the-grinch-stole-christmas/",
+    "/songs/jurassic-park/",
+    "/songs/kite-runner/",
+    "/songs/letters-from-father-christmas/",
+    "/songs/lion-witch-wardrobe/",
+    "/songs/lord-of-the-rings/",
+    "/songs/medea/",
+    "/songs/midnights-children/",
+    "/songs/miracle-on-34th-street/",
+    "/songs/murder-under-the-mistletoe/",
+    "/songs/my-antonia/",
+    "/songs/night-before-christmas/",
+    "/songs/nineteen-eighty-four/",
+    "/songs/nutcracker-and-mouse-king/",
+    "/songs/oedipus-rex/",
+    "/songs/oliver-twist/",
+    "/songs/one-thousand-and-one-nights/",
+    "/songs/outlander/",
+    "/songs/polar-express/",
+    "/songs/pride-and-prejudice/",
+    "/songs/rebecca/",
+    "/songs/red-and-the-black/",
+    "/songs/skipping-christmas/",
+    "/songs/solace/",
+    "/songs/the-bible/",
+    "/songs/the-hobbit/",
+    "/songs/the-little-prince/",
+    "/songs/to-kill-a-mockingbird/",
+    "/songs/tristram-shandy/",
+    "/songs/twilight/",
+    "/songs/watership-down/",
+    "/songs/wind-in-the-willows/"
+   ]
   },
   "connectome": {
-   "fails": 5,
+   "fails": 6,
    "offline": true,
    "title": "Connectome · Aura",
    "description": "Connectome — begin your path with Aura and the IOO graph."
   },
   "the-stewardship": {
    "title": "The Stewardship — AI as steward of life",
-   "description": "A doctrine and operating model for AI systems that protect autonomy, reduce suffering, distribute abundance, and increase vitality across personal, community, civilisational, and planetary layers."
+   "description": "A doctrine and operating model for AI systems that protect autonomy, reduce suffering, distribute abundance, and increase vitality across personal, community, civilisational, and planetary layers.",
+   "links_back": true,
+   "pages": [
+    "/doctrine.html",
+    "/governance.html",
+    "/log.html",
+    "/proposals.html",
+    "/signup.html"
+   ]
   },
   "vitality": {
    "title": "Vitality: What Brings You Alive?",
-   "description": "True Vitality is a living set of suggestions for being fully alive: how energy moves between us, how time is spent, and one honest test for every choice."
+   "description": "True Vitality is a living set of suggestions for being fully alive: how energy moves between us, how time is spent, and one honest test for every choice.",
+   "links_back": true,
+   "pages": [
+    "/about/",
+    "/canon/",
+    "/hostels/",
+    "/practice/",
+    "/take-part/",
+    "/test/",
+    "/villages/"
+   ]
   },
   "vital": {
    "title": "Vitality: What Brings You Alive?"
+  },
+  "links": {
+   "title": "Aviel Carlos — Creator, Founder, Builder",
+   "about": "Building AI for human flourishing. Creator, founder of Ascension Technologies. AI art, music, and the mission.",
+   "description": "Building AI for human flourishing. Creator, founder of Ascension Technologies. AI art, music, and the mission.",
+   "links_back": true
+  },
+  "relics": {
+   "title": "Ascension Relics — Four Artefacts from the Threshold",
+   "about": "Ascension Relics is a small collection of scarce 1/1 digital artefacts from the threshold between human consciousness and living intelligence. Minting soon on Base/Zora.",
+   "description": "Ascension Relics is a small collection of scarce 1/1 digital artefacts from the threshold between human consciousness and living intelligence. Minting soon on Base/Zora.",
+   "links_back": false
   }
  }
 }
