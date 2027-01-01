@@ -1,4 +1,4 @@
-/* Keeps the sign-ups from our own forms. Runs on Cloudflare Workers with a D1 database (schema.sql). It sends no email.
+/* Keeps the sign-ups from our own forms. Runs on Cloudflare Workers with a D1 database (schema.js). It sends no email.
    POST /join   { list, email, agree: true, ...answers }   from that list's own site only
    GET  /leave?c=code   a page with one button. POST /leave?c=code   deletes that person from that list. */
 import { LISTS, LIMITS } from './lists.js';
