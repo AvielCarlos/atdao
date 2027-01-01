@@ -67,6 +67,18 @@
   "title": "7 Chakra Shapes, Petals and Geometry: Interactive 3D Chart",
   "description": "See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern."
  },
+ "top-websites": {
+  "path": "top-websites/",
+  "search": "top websites by country",
+  "variants": [
+   "most searched websites",
+   "most popular websites in the world",
+   "top 10 websites",
+   "most looked up websites"
+  ],
+  "title": "Top Websites by Country: What the World Looks Up Most",
+  "description": "The most looked-up websites in the world and in every country we can count, ranked from open Wikipedia data and updated every two weeks."
+ },
  "privacy": {
   "path": "privacy/",
   "search": "atdao privacy",

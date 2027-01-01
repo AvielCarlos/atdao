@@ -22,3 +22,5 @@ Every page has one main search, a canonical link, a matching visible FAQ and sch
 
 ## Updates from the other sites
 `.github/workflows/site-watch.yml` runs `scripts/watch_sites.py` four times a day. It keeps what it last saw in `src/sites.json`; don't edit that by hand. The top of the script lists what it may publish by itself. Anything else becomes a GitHub issue assigned to the owner.
+
+`.github/workflows/top-websites.yml` ranks the websites on `/top-websites/` again every two weeks. `scripts/top_websites.py` reads Wikimedia's page views by country and writes `src/top-websites.json`; don't edit that by hand. What can be ranked is in `src/top-catalog.json`, and which websites belong to each level is in `src/top-topics.json`. A level's leaderboard and the three logos around its lotus appear once the level is ready in `src/levels.json`. Logos are in `assets/logos`, named by Wikidata id. Emblems protected by law, such as the Red Cross, never get one.

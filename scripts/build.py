@@ -28,9 +28,13 @@ LINKS = json.loads((ROOT / "src/links.json").read_text())
 SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to date by scripts/watch_sites.py
 HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load while their server is down
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
-LV = [v for v in json.loads((ROOT / "src/levels.json").read_text())["levels"] if v["ready"]]     # the path, root to crown
+import topics
+LV = [v for v in topics.levels() if v["ready"]]     # the path, root to crown
 SEAT = {x["project"]: v for v in LV for x in v["places"] if "project" in x}
 for p in P: p["hue"] = CH[SEAT[p["id"]]["at"]]["hue"] if p["id"] in SEAT else "#e6c08a"
+TOP = json.loads(Path(os.environ.get("TOP_DATA", ROOT / "src/top-websites.json")).read_text())   # kept up to date by scripts/top_websites.py
+TP = topics.pages()                          # the leaderboard of each level
+T.update(TP)
 COUNT = os.environ.get("COUNT_SITE", "" if PREVIEW else json.loads((ROOT / "src/measure.json").read_text())["site"])   # empty means no counting at all
 TODAY = date.today().isoformat()
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
@@ -84,11 +88,24 @@ FAQ = {
  ("Who is Aviel Carlos?", "Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries."),
  ("Is this the same as the Linktree?", "It covers the main public links from Aviel’s Linktree, grouped with the rest of the Ascension Technologies projects. The Linktree itself is linked under Follow Aviel."),
 ],
+"top-websites": [
+ ("What does this ranking measure?", "How many times people opened a website’s own article on Wikipedia, counted by country over four weeks. One unusually busy day can’t lift a site by itself. It shows which sites people want to know about. It is not a count of Google searches or of visits to the site."),
+ ("Why not use Google’s search numbers?", "Google does not publish a free list of the most searched websites, and companies that estimate one do not let others republish it. Wikipedia’s counts are open to everyone, cover many countries and can be checked."),
+ ("How often is it updated?", "Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates."),
+ ("Why is my country missing or its list short?", "Wikimedia leaves out some countries to protect readers there, and hides small counts everywhere. A country needs at least three websites above that line to appear here."),
+ ("What is left out?", "Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service."),
+],
 "about": [
  ("Who founded Ascension Technologies?", "Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find."),
  ("Where is Ascension Technologies based?", "In Victoria, British Columbia, Canada."),
  ("What does atdao mean?", "It is short for Ascension Technologies DAO, the open community around the company. By happy accident, atdao (also written åtdao) is the word for sun in CHamoru, the language of Guam and the Mariana Islands. We are not connected to the groups there who carry that name."),
 ]}
+
+for k, t in TP.items():
+    FAQ[k] = [
+     ("How was this list made?", f"We chose which websites belong to {t['topic']}. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits."),
+     ("Why is a website I know missing?", "It may sit under another level, have no article of its own, or be looked up too rarely to be counted."),
+     ("How often does it change?", "Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.")]
 
 def href(depth, path, anchor=""):
     base = "../" * depth + path
@@ -109,7 +126,7 @@ def footer(depth):
     return f'''<footer data-cam="rest"><div class="wrap"><div class="cols">
 <div><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a><p style="color:var(--soft);max-width:22em;margin-top:8px">From intention into fulfilled, conscious, real-world action. Made in Victoria, British Columbia.</p></div>
 <div><h3>Projects</h3><ul>{proj}</ul></div>
-<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li></ul></div>
+<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li><li><a href="{href(depth, "top-websites/")}">Top websites by country</a></li></ul></div>
 <div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{LINKS["linktree"]}">Linktree</a></li></ul></div>
 </div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><a href="{href(depth, "privacy/")}">Privacy</a><button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
 
@@ -148,18 +165,27 @@ def ld(key):
             pic = {"@type": "ImageObject", "contentUrl": SITE + CHART, "width": 1600, "height": 1000, "caption": IMG[key][3], "creditText": "Ascension Technologies", "creator": {"@id": SITE + "#org"}}
             page.update(primaryImageOfPage=pic, about={"@type": "Thing", "name": "Chakra", "sameAs": "https://en.wikipedia.org/wiki/Chakra"})
             g.append({"@type": "Article", "@id": url + "#article", "headline": t["title"], "description": t["description"], "image": pic, "author": {"@id": SITE + "#org"}, "publisher": {"@id": SITE + "#org"}, "datePublished": "2026-12-31", "dateModified": TODAY, "mainEntityOfPage": {"@id": url + "#page"}, "citation": [u for _, u in SOURCES]})
+        if key == "top-websites" or key in TP:
+            ranked = TOP["lists"]["topic:" + TP[key]["id"] if key in TP else "world"]
+            g.append({"@type": "ItemList", "@id": url + "#ranking", "name": f"Most looked-up websites for {TP[key]['topic']}" if key in TP else "Most looked-up websites in the world", "itemListOrder": "https://schema.org/ItemListOrderAscending", "numberOfItems": len(ranked), "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": TOP["sites"][x[0]][0]} for i, x in enumerate(ranked)]})
+            page.update(dateModified=TOP["updated"])
         if key == "connectome": g.append(item(next(p for p in P if p["id"] == "connectome")))
-        g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ascension Technologies", "item": SITE}, {"@type": "ListItem", "position": 2, "name": key.capitalize(), "item": url}]})
+        g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ascension Technologies", "item": SITE}, {"@type": "ListItem", "position": 2, "name": "Top websites" if key in TP else key.replace("-", " ").capitalize(), "item": SITE + T["top-websites"]["path"] if key in TP else url}] + ([{"@type": "ListItem", "position": 3, "name": TP[key]["name"], "item": url}] if key in TP else [])})
     return json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/")
 
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
+EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["coins.js", "bloom.js", "portal.js"])} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
 def page(key, body, dim=1):
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
-    t = T[key]; depth = 1 if t["path"] else 0; up = "../" * depth; url = SITE + t["path"]
+    t = T[key]; depth = t["path"].count("/"); up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
     count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
+    css, js = EXTRA.get(key, ("", []))
+    css = f'\n<link rel="stylesheet" href="{up}assets/{css}">' if css else ""
+    if key in TP: css += "\n<script>try{if(sessionStorage.getItem('bloom'))document.documentElement.classList.add('bloom-in')}catch{}</script>"
+    count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in js) + count
     doc = f'''<!DOCTYPE html>
 <html lang="{LANG}">
 <head>
@@ -190,7 +216,7 @@ def page(key, body, dim=1):
 <link rel="manifest" href="{up}site.webmanifest">
 <link rel="alternate" type="text/plain" href="{up}llms.txt" title="Guide for AI assistants">
 <link rel="preload" href="{up}assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}assets/site.css">
+<link rel="stylesheet" href="{up}assets/site.css">{css}
 <script type="application/ld+json">{ld(key)}</script>
 </head>
 <body data-page="{key}" data-dim="{dim}"{ready}>
@@ -207,6 +233,22 @@ def page(key, body, dim=1):
 '''
     f = OUT / t["path"] / "index.html"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(doc)
 
+# ---------- leaderboard pieces ----------
+def day(s, year=True): d = date.fromisoformat(s); return f"{d.day} {d:%B}" + (f" {d.year}" if year else "")
+def tlogo(i, depth=1):
+    n, _, _, has, light = TOP["sites"][i]
+    return f'<span class="logo{" dark" if has and light else ""}" aria-hidden="true">' + (f'<img src="{"../" * depth}assets/logos/{i}.webp" alt="" loading="lazy">' if has else e(n[0].upper())) + "</span>"
+def moved(k, old):
+    if not TOP["before"]: return "<i></i>"
+    return '<i class="new">New</i>' if old is None else f'<i class="rise">Up {old - k}</i>' if old > k else f'<i class="fall">Down {k - old}</i>' if old < k else "<i>Same</i>"
+tname = lambda x: TOP["sites"][x[0]][0]
+SPAN = f'{day(TOP["from"], TOP["from"][:4] != TOP["to"][:4])} to {day(TOP["to"])}'
+def steps(rows, d): return "".join(f'<li value="{k}">{tlogo(x[0], d)}<b>{e(tname(x))}</b><span>{e(TOP["sites"][x[0]][1])}</span></li>' for k, x in enumerate(rows[:3], 1))
+def ranks(rows, d): return "".join(f'<li><em>{k}</em>{tlogo(i, d)}<div><b>{e(TOP["sites"][i][0])}</b><span>{e(TOP["sites"][i][2] or TOP["sites"][i][1])}</span></div><small>{n:,}</small>{moved(k, old)}</li>' for k, (i, n, old) in enumerate(rows[3:], 4))
+def topdata(keys, rows=None):
+    d = {"sites": {x[0]: TOP["sites"][x[0]] for x in rows}, "lists": {"here": rows}} if rows else {k: TOP[k] for k in keys} | {"lists": {c: v for c, v in TOP["lists"].items() if c[:6] != "topic:"}}
+    return f'<script type="application/json" id="top-data">{json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>'
+
 # ---------- home ----------
 def now(id):
     """The site's own title, as last seen, or a note that it is offline."""
@@ -217,9 +259,18 @@ def now(id):
 
 def place(x):
     p = next((p for p in P if p["id"] == x.get("project")), None)
+    if not p and "path" not in x and "url" not in x: return f'<li><div class="soon"><b>{e(x["name"])}</b><span>{e(x["line"])}</span></div></li>'
     url = p["url"] if p else href(0, x["path"]) if "path" in x else x["url"]
     mark = ' id="%s"' % p["id"] if p and p["id"] not in {v["id"] for v in LV} else ""          # keeps old links to a project working
     return f'<li{mark}><a href="{e(url)}"><div><b>{e(p["name"] if p else x["name"])}</b><span>{e(x["line"])}</span></div><i>{e(x["cta"])}</i></a></li>'
+
+def orbs(v):
+    """The level's top three websites: plain links, which assets/portal.js lifts into a triangle around the lotus."""
+    t = TP.get(LEAD.get(v["at"]))
+    if not t: return ""
+    link = href(0, t["path"]); three = TOP["lists"]["topic:" + t["id"]][:3]; name = lambda i: e(TOP["sites"][i][0])
+    return f'''<div class="orbs" data-at="{v["at"]}"><p><a href="{link}">See the top 10 websites for {e(t["topic"])}</a></p>''' + "".join(f'''<a href="{link}" data-k="{k}" data-img="{f"assets/logos/{i}.webp" if TOP["sites"][i][3] else ""}" data-letter="{name(i)[0].upper()}" data-light="{TOP["sites"][i][4]}" aria-label="{name(i)}, number {k + 1} for {e(t["topic"])}. Opens the top 10.">{tlogo(i, 0)}<b>{name(i)}</b></a>''' for k, (i, *_) in enumerate(three)) + "</div>"
+LEAD = {t["at"]: k for k, t in TP.items()}
 
 def level(k, v):
     c, up = CH[v["at"]], LV[k + 1] if k + 1 < len(LV) else None
@@ -227,7 +278,7 @@ def level(k, v):
     return f'''<section class="center{" right" if v["at"] % 2 else ""}" id="{v["id"]}" data-cam="{v["at"]}" style="--c:{c["hue"]}" aria-labelledby="h-{v["id"]}"><div class="wrap"><div class="copy">
 <p class="seat">{c["name"]} · {e(v["gloss"])}</p><h2 id="h-{v["id"]}">{e(v["name"])}</h2>
 <p class="what">{e(v["text"])}</p><p class="why">{e(v["more"])}</p>
-<div class="pane places"><ul>{"".join(map(place, v["places"]))}</ul></div>{nxt}</div></div></section>'''
+{f'<p class="plan">{e(v["plan"])}</p>' if "plan" in v else ""}<div class="pane places"><ul>{"".join(map(place, v["places"]))}</ul></div>{orbs(v)}{nxt}</div></div></section>'''
 
 def status(id):
     s = SEEN.get(id, {})
@@ -383,6 +434,31 @@ page("chakras", f'''<nav class="rail" aria-label="Seven chakras">{"".join(f'<a h
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The chart as a picture</h2><p>Free to save, print or share for teaching and personal practice. A link back to this page is kind.</p></div><a href="../{CHART}"><img class="wide" src="../{CHART}" alt="{IMG["chakras"][3]}" width="1600" height="1000" loading="lazy"></a></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Questions people ask</h2><h3>Where this comes from</h3><ul class="src">{"".join(f'<li><a href="{u}">{e(n)}</a></li>' for n, u in SOURCES)}</ul></div><div>{faq_html("chakras")}</div></div></section>
 <section class="band join" data-cam="ground" data-side="0"><div class="wrap"><h2>From the map to the walk</h2><p class="lead">Vitality is where we ask what brings you alive. Connectome helps you take the next step toward it.</p><div class="row"><a class="btn main" href="{VITALITY}">Visit Vitality</a><a class="btn" href="{href(1, "connectome/")}">Meet Connectome</a></div></div></section>''')
+
+# ---------- top websites ----------
+world, lands = TOP["lists"]["world"], sorted((c for c in TOP["lists"] if c in TOP["names"]), key=lambda c: TOP["names"][c])
+def seats(d, skip=""): return '<ul class="seats">' + "".join(f'<li style="--c:{CH[t["at"]]["hue"]}"><a href="{href(d, t["path"])}"><small>{CH[t["at"]]["name"]}</small><b>{e(t["name"])}: {e(t["topic"])}</b><span>{e(", ".join(map(tname, TOP["lists"]["topic:" + t["id"]][:3])))}</span></a></li>' for k, t in reversed(TP.items()) if k != skip) + "</ul>"
+CHAKRAS = f'<section class="band" id="levels" data-cam="above" data-side="0"><div class="wrap pane"><h2>The top ten for each level of our path</h2>{seats(1)}</div></section>' if TP else ""
+SRC = '<h3>Sources</h3><ul class="src"><li><a href="https://meta.wikimedia.org/wiki/Differential_privacy">Wikimedia’s page views by country</a></li><li><a href="https://www.wikidata.org/">Wikidata, for names and addresses</a></li><li>Logos from <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, <a href="https://github.com/gilbarbara/logos">SVG Logos</a> and <a href="https://simpleicons.org/">Simple Icons</a></li></ul><p class="note">Logos belong to their owners. Showing one here does not mean that they endorse this page, or that we endorse them. A letter stands in where we have no logo we may use.</p>'
+page("top-websites", f'''<section class="board" id="top" data-cam="above" data-side=".2"><div class="wrap"><div>{crumb}<h1>The websites people look up most</h1>
+<p class="lead">Ranked for the whole world and for {len(lands)} countries, from how often people look each site up on Wikipedia. Updated every two weeks.</p>
+<label class="pick"><span>Show the ranking for</span><select id="country"><option value="world">The whole world</option>{"".join(f'<option value="{c}">{e(TOP["names"][c])}</option>' for c in lands)}</select></label></div>
+<div class="stage"><canvas id="podium" aria-hidden="true"></canvas><ol class="steps3" aria-label="Top three">{steps(world, 1)}</ol></div></div></section>
+<section class="list" id="ranking" data-cam="above" data-side="0"><div class="wrap pane"><div class="head3"><h2>Next in <span data-where>the world</span></h2><p>Look-ups, {SPAN}</p></div>
+<ol class="ranks" start="4">{ranks(world, 1)}</ol><p class="note" id="few" hidden>This list is shorter because only these sites were looked up often enough here to be counted.</p></div></section>
+{CHAKRAS}<section class="band" id="countries" data-cam="above" data-side="0"><div class="wrap pane"><h2>The top three in every country</h2><ul class="lands">{"".join(f'<li><a href="#ranking" data-go="{c}"><b>{e(TOP["names"][c])}</b><span>{e(", ".join(map(tname, TOP["lists"][c][:3])))}</span></a></li>' for c in lands)}</ul></div></section>
+<section class="band" id="how" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>How it is counted</h2>{SRC}</div><div>{faq_html("top-websites")}</div></div></section>
+{topdata(("before", "names", "sites"))}''', .22)
+
+for k, t in TP.items():
+    c, v, rows_ = CH[t["at"]], next(v for v in LV if v["at"] == t["at"]), TOP["lists"]["topic:" + t["id"]]
+    page(k, f'''<section class="hero seatpage" id="top" data-cam="{t["at"]}" data-side=".45" data-dim="1" style="--c:{c["hue"]}"><div class="wrap"><div class="copy chakra"><p class="crumb"><a href="{href(2, "", "#" + v["id"])}">{e(v["name"])} on the path</a></p>
+<p class="seat">{c["name"]} chakra · {c["sanskrit"]}</p><h1>Top websites for {e(t["topic"])}</h1><p class="lead">{e(c["text"])}</p><p class="why">On our path this centre is {e(v["name"])}: {e(v["gloss"][0].lower() + v["gloss"][1:])}.</p>
+<dl><div><dt>Petals</dt><dd>{c["petals"]:,}</dd></div><div><dt>Shape</dt><dd>{c["shape"]}</dd></div><div><dt>Element</dt><dd>{c["element"]}</dd></div></dl></div></div></section>
+<section class="board solo" id="three" data-cam="above" data-side="0" data-dim=".22" style="--c:{c["hue"]}"><div class="wrap"><h2>The three most looked up</h2><div class="stage"><canvas id="podium" aria-hidden="true"></canvas><ol class="steps3" aria-label="Top three">{steps(rows_, 2)}</ol></div></div></section>
+<section class="list" id="ranking" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><div class="head3"><h2>The rest of the top {"ten" if len(rows_) == 10 else len(rows_)}</h2><p>Look-ups worldwide, {SPAN}</p></div><ol class="ranks" start="4">{ranks(rows_, 2)}</ol></div></section>
+<section class="band" id="how" data-cam="{t["at"]}" data-side="0" data-dim=".4"><div class="wrap two pane"><div class="stack"><h2>How it is counted</h2>{SRC}</div><div>{faq_html(k)}</div></div></section>
+<section class="band" id="levels" data-cam="all" data-side="0" data-dim=".5"><div class="wrap pane"><h2>The other levels</h2>{seats(2, k)}<p class="note"><a href="{href(2, "top-websites/")}">See the whole world and every country</a></p></div></section>{topdata((), rows_)}''')
 
 # ---------- links ----------
 def rows(links): return "".join(f'<li><a href="{e(u)}"><b>{e(n)}</b><span>{e(d)}</span></a></li>' for n, d, u in links)

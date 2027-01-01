@@ -1,0 +1,62 @@
+name: Top websites
+
+# Ranks the websites again every two weeks and publishes the new list. It looks every Monday, and
+# scripts/top_websites.py does nothing while the list is under 13 days old, so a failed week is tried again the next.
+# If anything about the new numbers looks wrong, the last good list stays up.
+on:
+  schedule:
+    - cron: '41 9 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths: [scripts/top_websites.py, scripts/topics.py, src/top-*.json, .github/workflows/top-websites.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_top.py
+      - run: TOP_DATA=/tmp/top.json python3 scripts/top_websites.py --force
+
+  rank:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: site-watch
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_top.py
+      - run: python3 scripts/top_websites.py
+      - name: Rebuild only when there is a new list, and check the result
+        id: build
+        run: |
+          if git diff --quiet -- src; then echo "Nothing changed."; exit 0; fi
+          python3 scripts/build.py
+          python3 tests/test_site.py
+          python3 scripts/guard_no_public_secrets.py
+          echo "changed=yes" >> "$GITHUB_OUTPUT"
+      - name: Save and publish
+        if: steps.build.outputs.changed == 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update the website leaderboards"
+          git push
+          gh workflow run deploy.yml --ref main
+      - name: Say so when the list has been stuck for four weeks
+        if: failure()
+        run: |
+          old=$(python3 -c "import json,datetime as d;print((d.date.today()-d.date.fromisoformat(json.load(open('src/top-websites.json'))['updated'])).days)")
+          if [ "$old" -ge 28 ] && [ -z "$(gh issue list --state open --search 'The website leaderboards are out of date in:title' --json number --jq '.[].number')" ]; then
+            gh issue create --title "The website leaderboards are out of date" --body "The list on /top-websites/ is $old days old because the update keeps failing. The last good list is still up. Log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi
