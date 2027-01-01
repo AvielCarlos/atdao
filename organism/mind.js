@@ -7,34 +7,51 @@ const RULES = {
   patience: 3,                          // rounds before an unclear test ends and the plainer, older version stays
   sure: 1.64, harm: 2.33, power: .84,   // about 95% sure to keep, 99% to stop early for harm, 80% chance of seeing a real gain
   aim: .5,                              // the smallest gain a test is sized to see
+  slack: .05,                           // a winner may not leave Freedom x Peace x Pleasure lower than this
+  pageCap: 600, sessionCap: 1800,       // seconds: a tab left open can't count for more
   restDays: 90,                         // a page that moved or was copied then rests, so search engines and people can settle
   maxCopies: 2, maxLinks: 5, scouts: 2, faint: .06,
   may: { link: 'ask', test: 'ask', copy: 'ask', move: 'ask', putBack: 'self' }   // 'self' only once the owner has said so
 };
-const PARTS = ['freedom', 'peace', 'pleasure'];
-const none = () => ({ people: 0, freedom: 0, peace: 0, pleasure: 0 });
+const GOALS = ['freedom', 'peace', 'pleasure'];
+const none = () => ({ people: 0, visits: 0, time: 0, time2: 0, session: 0, session2: 0, back: 0, back2: 0, freedom: 0, peace: 0, pleasure: 0 });
 const add = (a, b) => { for (const k in none()) a[k] += b[k]; return a; };
+/* What one visit reports. nth is 0 the first time in 28 days, then 1, 2, 3 for each later day that browser comes back.
+   Counting 2 x nth - 1 each time keeps the spread of returns per person exact without knowing who anyone is. */
+const num = (x, top) => Math.max(0, Math.min(top, +x || 0));
+function record(v) {
+  const t = num(v.time, RULES.pageCap), s = Math.max(t, num(v.session, RULES.sessionCap)), n = Math.floor(num(v.nth, 27));
+  return { people: +(n === 0), visits: 1, time: t, time2: t * t, session: s, session2: s * s, back: +(n > 0), back2: n && 2 * n - 1, freedom: +!!v.freedom, peace: +!!v.peace, pleasure: +!!(v.pleasure || n) };
+}
 
-/* Freedom: did what they came for. Peace: did not leave at once, get stuck or report a problem.
-   Pleasure: came back, or said it helped. Each is a share of all visitors; the score is the three multiplied,
-   so a page that does badly on one cannot make up for it with the others. */
-const share = (c, k) => (c[k] + 1) / (c.people + 2);
-const score = c => PARTS.reduce((s, k) => s * share(c, k), 1);
-const spread = c => PARTS.reduce((s, k) => { const p = share(c, k); return s + (1 - p) / ((c.people + 2) * p); }, 0);
+/* The main score, what Avi asked every site to grow: time enjoyed on the page, length of the whole session, and how many times
+   people come back. Time and returns weigh the same: √(time x session) x returns per person. */
+const START = { time: [30, 900, 'visits'], session: [60, 3600, 'visits'], back: [.2, .3, 'people'] };   // two pretend visits, so a page nobody has seen yet has a score
+function mean(c, k) {
+  const [m0, v0, of] = START[k], n = c[of] + 2, m = (c[k] + 2 * m0) / n, sq = (c[k + '2'] + 2 * (v0 + m0 * m0)) / n;
+  return { m, v: Math.max(0, sq - m * m) / (n * m * m) };                                   // v: how unsure the average is, as a share of itself
+}
+const score = c => Math.sqrt(mean(c, 'time').m * mean(c, 'session').m) * mean(c, 'back').m;
+const spread = c => ((Math.sqrt(mean(c, 'time').v) + Math.sqrt(mean(c, 'session').v)) / 2) ** 2 + mean(c, 'back').v;   // the two times rise together, so their doubt adds in full
+
+/* The floor, which no gain in time can buy back. Freedom: did what they came for. Peace: did not leave at once, get stuck or
+   report a problem. Pleasure: came back, or said it helped. Each is a share of visits, and the three are multiplied. */
+const share = (c, k) => (c[k] + 1) / (c.visits + 2);
+const good = c => GOALS.reduce((s, k) => s * share(c, k), 1);
+const holds = (a, b) => good(b) >= good(a) * (1 - RULES.slack);
 
 /* Is b better than a? z above zero means yes, and the further from zero the surer. */
 function compare(a, b) {
   const z = Math.log(score(b) / score(a)) / Math.sqrt(spread(a) + spread(b));
-  const worse = PARTS.filter(k => {
-    const p = share(a, k), q = share(b, k), v = (1 - p) / ((a.people + 2) * p) + (1 - q) / ((b.people + 2) * q);
+  const worse = GOALS.filter(k => {
+    const p = share(a, k), q = share(b, k), v = (1 - p) / ((a.visits + 2) * p) + (1 - q) / ((b.visits + 2) * q);
     return Math.log(q / p) / Math.sqrt(v) < -RULES.sure;
   });
-  return { z, gain: score(b) / score(a) - 1, worse };
+  return { z, gain: score(b) / score(a) - 1, goals: good(b) / good(a) - 1, worse, holds: holds(a, b) };
 }
 /* People each version needs before a gain of this size can be told from luck. */
 function peopleNeeded(c, gain = RULES.aim) {
-  const s = PARTS.reduce((t, k) => { const p = share(c, k); return t + (1 - p) / p; }, 0);
-  return Math.max(RULES.minPeople, Math.ceil((RULES.sure + RULES.power) ** 2 * 2 * s / Math.log(1 + gain) ** 2));
+  return Math.max(RULES.minPeople, Math.ceil((RULES.sure + RULES.power) ** 2 * 2 * spread(c) * (c.people + 2) / Math.log(1 + gain) ** 2));
 }
 /* A test is judged once, when it has the people it was planned for. Looking early and stopping at a lucky moment
    would crown winners that are not. Only harm ends a test early. */
@@ -44,7 +61,8 @@ function judge(t, day) {
   if (days < RULES.minDays) return { ...r, verdict: 'wait' };
   if (n < t.need) return days < RULES.patience * RULES.minDays ? { ...r, verdict: 'wait' } : { ...r, verdict: 'unclear', why: 'too few people to tell' };
   if (r.worse.length) return { ...r, verdict: 'drop', why: 'it lowered ' + r.worse.join(' and ') };
-  if (r.z >= RULES.sure) return { ...r, verdict: 'keep', why: 'it helped more people' };
+  if (r.z >= RULES.sure && !r.holds) return { ...r, verdict: 'unclear', why: 'people stayed longer or came back more, but it did not serve them as well' };
+  if (r.z >= RULES.sure) return { ...r, verdict: 'keep', why: 'people enjoyed it longer and came back more' };
   return { ...r, verdict: 'unclear', why: 'no clear difference' };
 }
 
@@ -69,22 +87,24 @@ function may(w, act, cell, ...sites) {
 }
 
 function world({ sites, cells, needs = {}, may: m = {} }) {
-  const w = { day: 0, next: 1, sites: {}, cells: {}, links: {}, trials: [], asks: [], log: [], needs, ideas: {}, usual: .5, may: { ...RULES.may, ...m } };
+  const w = { day: 0, next: 1, sites: {}, cells: {}, links: {}, trials: [], asks: [], log: [], needs, ideas: {}, usual: .25, may: { ...RULES.may, ...m } };
   for (const s of sites) w.sites[s.id] = { allows: 'link', ...s };
   for (const c of cells) w.cells[c.id] = { words: [], kind: 'page', genes: {}, copies: {}, rested: -RULES.restDays, slow: 0, fast: 0, flow: {}, seen: {}, ...c };
   return w;
 }
 const at = (c, site) => c.seen[site] ||= none();
-/* One visit: who it was is never asked. from = the site or cell that led here. */
+/* One visit: who it was is never asked. from = the site or cell that led here. How good it was, 0 to 1, rests on time and returning;
+   a visit that ended badly counts for nothing, however long it was. */
+const worth = o => !o.peace ? 0 : (o.time / (o.time + 60) + o.session / (o.session + 180) + 2 * o.back) / 4;
 function visit(w, v) {
-  const c = w.cells[v.cell], one = { people: 1, freedom: +!!v.freedom, peace: +!!v.peace, pleasure: +!!v.pleasure };
+  const c = w.cells[v.cell], one = record(v);
   add(at(c, v.site), one);
   if (v.via) add(c.flow[v.via] ||= none(), one);
-  const good = (one.freedom + one.peace + one.pleasure) / 3;
-  c.fast += .05 * (good - c.fast); c.slow += .005 * (good - c.slow);
+  const g = worth(one);
+  c.fast += .05 * (g - c.fast); c.slow += .005 * (g - c.slow);
   const l = w.links[v.from + '>' + v.cell];
-  if (l) { l.used++; l.w = Math.max(0, Math.min(1, l.w + .03 * (good - w.usual))); }   // a path grows when it serves people better than usual
-  w.usual += .001 * (good - w.usual);
+  if (l) { l.used++; l.w = Math.max(0, Math.min(1, l.w + .03 * (g - w.usual))); }   // a path grows when it serves people better than usual
+  w.usual += .001 * (g - w.usual);
   const t = w.trials.find(t => t.cell === v.cell && !t.done);
   if (t && v.version) add(v.version === 'b' ? t.b : t.a, one);
 }
@@ -179,12 +199,12 @@ function day(w, rnd = Math.random) {
       const k = c.copies[s], home = none(); for (const f in home) home[f] = Math.max(0, at(c, c.home)[f] - k.base[f]);
       const j = judge({ a: home, b: at(c, s), start: k.day, need: peopleNeeded(home) }, w.day);
       if (j.verdict === 'drop') { const e = w.log.find(e => e.act === 'copy' && e.cell === c.id && e.to === s && e.back); if (e) undo(w, e.id, 'put back by itself: ' + j.why); }
-      if (j.verdict === 'keep' && w.day - c.rested >= RULES.restDays) { const p = { act: 'move', cell: c.id, to: s, why: 'it helps more people there than at home', gain: j.gain }; if (!refused(w, p)) propose(w, p); }
+      if (j.verdict === 'keep' && w.day - c.rested >= RULES.restDays) { const p = { act: 'move', cell: c.id, to: s, why: 'people enjoy it longer there than at home, and come back more', gain: j.gain }; if (!refused(w, p)) propose(w, p); }
     }
     if (w.day - c.rested < RULES.restDays || Object.keys(c.copies).length >= RULES.maxCopies) continue;
     const all = Object.values(c.flow).reduce((t, f) => t + f.freedom, 0);
-    for (const s in c.flow) if (s !== c.home && !c.copies[s] && c.flow[s].people >= RULES.minPeople && c.flow[s].freedom / all > 1 / 3 && score(c.flow[s]) > score(c.flow[c.home] || none())) {
-      const p = { act: 'copy', cell: c.id, to: s, why: `${Math.round(100 * c.flow[s].freedom / all)}% of the people it helps come from there, and it helps them more` }; if (!refused(w, p)) propose(w, p);
+    for (const s in c.flow) if (s !== c.home && !c.copies[s] && c.flow[s].people >= RULES.minPeople && c.flow[s].freedom / all > 1 / 3 && score(c.flow[s]) > score(c.flow[c.home] || none()) && holds(c.flow[c.home] || none(), c.flow[s])) {
+      const p = { act: 'copy', cell: c.id, to: s, why: `${Math.round(100 * c.flow[s].freedom / all)}% of the people it helps come from there, and they enjoy it more` }; if (!refused(w, p)) propose(w, p);
     }
   }
   for (const t of w.trials) if (!t.done) {
@@ -217,6 +237,6 @@ function breed(w, rnd = Math.random) {
 }
 const paths = (w, id) => out(w, id).map(k => ({ to: k.split('>')[1], w: w.links[k].w })).sort((a, b) => b.w - a.w);
 
-const api = { RULES, world, visit, day, breed, answer, undo, propose, act, may, gate, score, share, compare, judge, peopleNeeded, paths, totals, none };
+const api = { RULES, world, visit, day, breed, answer, undo, propose, act, may, gate, score, good, mean, record, share, compare, judge, peopleNeeded, paths, totals, none };
 if (typeof module === 'object' && module.exports) module.exports = api; else root.Mind = api;
 })(typeof self === 'object' ? self : globalThis);
