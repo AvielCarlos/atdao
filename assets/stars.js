@@ -50,8 +50,8 @@ return { F, of: { 'giving-back': ['lift'], vitality: ['cells'], 'creative-works'
 
 const { store, LEVEL, KIND, GIVE, SHAPE, ids, name, hueOf, chord, tone } = inner._, TAU = Math.PI * 2, KEY = 'atdao.stars', el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k); return n; };
 const grow = () => Math.max(0, Math.min(1, window.growth?.() || 0)), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches || !!window.field?.still?.();
-const found = new Set(); try { for (const k of JSON.parse(store.getItem(KEY) || '[]')) if (ids.includes(k) || k === 'major') found.add(k); } catch {}
-const keep = () => { try { store.setItem(KEY, JSON.stringify([...found])); } catch {} window.growth?.act?.(8); paint(); };
+const found = new Set(); try { for (const k of JSON.parse(store.getItem(KEY) || '[]')) if (ids.includes(k) || k === 'major' || k === 'center') found.add(k); } catch {}
+const keep = () => { try { store.setItem(KEY, JSON.stringify([...found])); } catch {} window.growth?.act?.(8); paint(); window.stars?._.painted?.(); };
 /* what each sky hides: how its stars differ, lowest first. `way` is the challenge its hint is for */
 const SKY = {
  'giving-back': { el: 'Earth', way: 'power', clue: 'Begin with the one who has least.', rule: 'They differ in brightness. Go from the dimmest to the brightest.', say: 'brightness', where: 'Look where things are given away.' },
@@ -163,5 +163,5 @@ const pass = new WeakSet();
 addEventListener('click', e => { const s = e.target.closest?.('.spark'), L = s?.closest('section')?.id; if (!s || !SKY[L] || found.has(L) || pass.has(s)) return; e.preventDefault(); e.stopImmediatePropagation(); open(L, () => { pass.add(s); s.click(); pass.delete(s); }); }, true);
 function paint() { const n = ids.filter(k => found.has(k)).length; major.style.setProperty('--n', n); major.setAttribute('aria-label', `The major star. ${n} of 7 lights found`); major.lastChild.textContent = found.has('major') ? 'Whole' : n ? `${n} of 7` : ''; for (const k of ids) document.getElementById(k)?.querySelector('.spark')?.classList.toggle('faint', !found.has(k)); }
 paint(); setTimeout(paint, 600);
-window.stars = { book: w => { const l = pick(w); return `“${l.book[0]}” ${l.book[1].split(',')[0]}`; }, open, found, knows: w => Object.keys(SKY).find(k => SKY[k].way === w && found.has(k)), named: k => SKY[k].el, _: { next: () => pts.find(p => p.k === chain.length), get phase() { return phase; } } };
+window.stars = { book: w => { const l = pick(w); return `“${l.book[0]}” ${l.book[1].split(',')[0]}`; }, open, found, knows: w => Object.keys(SKY).find(k => SKY[k].way === w && found.has(k)), named: k => SKY[k].el, _: { keep, next: () => pts.find(p => p.k === chain.length), get phase() { return phase; } } };
 })();

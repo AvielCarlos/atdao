@@ -113,7 +113,7 @@ function reveal() {                                               // the inner s
   if (!box.open || !done) return; const d = data[id], L = LEVEL[id], list = a => a.map(x => x[0]).join(', '), h = el('h2', { tabIndex: -1, textContent: 'The inner nature of ' + name(id) });
   tell.replaceChildren(h, el('p', { className: 'big', textContent: L.text }),
     el('ol', { className: 'span' }, el('li', {}, el('span', { textContent: 'What the world sees' }), el('b', { textContent: list(d.w) })), el('li', {}, el('span', { textContent: 'What it is, when it’s true' }), el('b', { textContent: list(d.t) })), el('li', {}, el('span', { textContent: 'What it is, all the way in' }), el('b', { textContent: L.facet[0].toUpperCase() + L.facet.slice(1) }))),
-    carry(), ...(id === 'connectome' ? [names()] : []), el('p', { className: 'left' }, seven(), ` ${ids.filter(full).length} of 7 stars are open.`),
+    carry(), ...(id === 'connectome' ? [names()] : []), el('p', { className: 'left' }, seven(), ` ${ids.filter(full).length} of 7 stars are open.` + (!window.center ? '' : ids.every(full) ? ' One last question is ready.' : ' One last question waits for all seven.')), ...(window.center?.ready() ? [el('div', { className: 'row' }, b(center.done() ? 'Return to the center' : 'Answer the last question', () => { box.close(); center.open(); }, 'go'))] : []),
     el('div', { className: 'row' }, b('Go all the way in', whole, 'go'), b('Back to the star', () => box.close())));
   box.classList.add('told'); h.focus({ preventScroll: true }); box.scrollTop = 0; }
 const css = c => `rgb(${c.map(v => v * 255 | 0)})`;

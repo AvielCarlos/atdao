@@ -22,3 +22,8 @@
 @media(max-width:600px){#bold{bottom:74px}.stars .pt.live[data-s=w] b{top:auto;bottom:calc(100% + 3px)}.stars .pt.live b{font-size:.95rem}.stars .pt.live[data-s=t] b{top:calc(100% + 3px)}.two{gap:10px 14px}#point{padding:20px}}
 .stops{overflow:hidden}
 .spinning,.spinning *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}.stars .heart{cursor:pointer}
+/* while a point is touched its site's sculpture shows, and its name stands beside the word in plain text */
+.stars .pt.live.held small{width:auto;height:auto;clip-path:none;overflow:visible;left:50%;top:calc(100% + 27px);translate:calc(-50% + var(--x,0px)) 0;white-space:nowrap;font-size:.8rem;opacity:.85;text-shadow:0 0 6px #0c0812,0 0 14px #0c0812}.stars .pt.live[data-s=w].held small{top:auto;bottom:calc(100% + 27px)}
+.stars .pt.live b{padding:3px 14px;background:radial-gradient(closest-side,#0c0812b8,#0c08127a 55%,transparent);transition:opacity .5s}.stars .merk:has(.pt.held) .pt.live:not(.held) b{opacity:.38}
+.stars .merk:not(.look) .pt.live b{opacity:0}
+.stars .merk .pt.live.held{opacity:1}
