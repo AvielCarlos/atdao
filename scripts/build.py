@@ -417,6 +417,10 @@ page("about", f'''<section class="sub hero" data-cam="6" data-side=".45"><div cl
 
 # ---------- the ideas behind the site ----------
 CE, GEN, IMM, MFLB = "https://civilizationemerging.com/", "https://civilizationemerging.com/solving-generator-function/", "https://civilizationemerging.com/an-immanent-metaphysics/", "https://mflb.com/"
+older = f'''<section class="band" id="older-voices" data-cam="5" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Older voices</h2><p style="color:var(--soft)">Buddhist, Christian and Muslim</p></div><div class="stack">
+<p>Beside each chapter of the <a href="{href(1, "")}">story on the home page</a> you can open a short passage from each of these three traditions, with its source.</p>
+<p>{e(VOICES["use"])}</p><p class="note">{e(VOICES["credit"])}</p></div></div></section>
+''' if "story" in GENES.get("home", []) else ""
 page("ideas", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>Touch this page. It grows.</h1>
 <p class="lead">A ripple crosses everything you can see, then fades. What it leaves behind is a new set of threads, tied to the ones already there. The more it is touched, the more it can hold.</p>
 <div class="row"><a class="btn main" href="#how">See the ideas behind it</a></div></div></div></section>
@@ -437,7 +441,7 @@ page("ideas", f'''<section class="sub hero" data-cam="3" data-side=".45"><div cl
 <p>Two of its ideas become guides for acting well. Symmetry means staying the same when only the surroundings change. Continuity means that small changes have small effects. And on love, in six words: <q>Love is that which enables choice.</q></p>
 <p><b>What we take from it:</b> start from the meeting between a person and the thing in front of them, treat people alike, avoid nasty surprises, and leave them with more choice than they came with.</p>
 <div class="row"><a class="btn" href="{IMM}">About the book</a><a class="btn" href="{MFLB}">Forrest Landry’s site</a></div></div></div></section>
-<section class="band" id="where" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Where you meet them here</h2></div><ul class="src">
+{older}<section class="band" id="where" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Where you meet them here</h2></div><ul class="src">
 <li><a href="{href(1, "")}">The path</a> starts at whichever level fits you, and every level leads on to another.</li>
 <li><a href="{href(1, "connectome/")}">Connectome</a> is meant to learn from what you finish and what you skip, so a wrong suggestion makes the next one better.</li>
 <li><a href="{href(1, "contribute/")}">Contributing</a> is open, with nothing to buy. Each useful thing one person adds is there for everyone.</li>
