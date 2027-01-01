@@ -16,6 +16,11 @@ const [p] = people(); assert.deepEqual(JSON.parse(p.answers), { name: 'Jo', plac
 assert.deepEqual(await join({ ...guest, email: 'jo@example.com', name: 'Someone else' }).then(x => [x.s, x.ok]), [200, true], 'the reply never says who is already on a list'); assert.equal(n(), 1); assert.match(people()[0].answers, /"Jo"/, 'nobody can overwrite it');
 for (const b of [{ list: 'newsletter', email: 'jo@example.com', agree: true }, { list: 'stewardship', email: 'jo@example.com', agree: true, name: 'J', more: 'Hello' }, { list: 'relics', email: 'jo@example.com', agree: true, pieces: [] }]) assert.equal((await join(b)).s, 200, b.list); assert.equal(n(), 4);
 
+// The owner hears which list, never who, and only when someone is new. A broken alert loses nothing.
+const real = globalThis.fetch, told = []; env.ALERT = 'https://alert.test/x'; globalThis.fetch = async (u, o) => { told.push(u + ' ' + o.body); throw new Error('down'); };
+await join(guest); assert.equal(told.length, 0, 'already on the list'); assert.equal((await join({ list: 'newsletter', email: 'new@example.com', agree: true })).s, 200); assert.deepEqual(told, ['https://alert.test/x?joined=newsletter -']);
+globalThis.fetch = real; delete env.ALERT; db.exec("DELETE FROM person WHERE email = 'new@example.com'");
+
 // Refused, with the field to fix.
 for (const [b, field] of [[{ email: 'nope' }, 'email'], [{ email: 'a@b.co\nBcc: x@y.co' }, 'email'], [{ email: 'a,b@c.co' }, 'email'], [{ name: ' ' }, 'name'], [{ places: [] }, 'places'], [{ places: ['<b>x</b>'] }, 'places'], [{ stay: ['A few nights', 'Live there'] }, 'stay'], [{ alive: 'x'.repeat(301) }, 'alive'], [{ agree: false }, 'agree'], [{ agree: 'yes' }, 'agree'], [{ found: { a: 1 } }, 'found']]) { r = await join({ ...guest, ...b }); assert.equal(r.s, 400, JSON.stringify(b)); assert.equal(r.field, field); }
 assert.equal((await join({ ...guest, list: 'relics' }, { origin: 'https://vitality.atdao.org' })).s, 403, 'each list from its own site only'); assert.equal((await join({ ...guest, list: 'constructor' })).s, 403); r = await join(guest, { origin: 'https://evil.test' }); assert.equal(r.s, 403); assert.equal(r.h.get('Access-Control-Allow-Origin'), null);
