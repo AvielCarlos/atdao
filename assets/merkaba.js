@@ -58,7 +58,7 @@ moteP = K.prog(`uniform mat4 VP;uniform vec3 at,R,U,F;uniform float s,open,t,px;
 } catch (e) { console.warn('merkaba:', e.message); return; }
 document.getElementById('field').after(canvas); root.classList.add('stars');
 
-const TAU = Math.PI * 2, ease = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), tall = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)'), LINE = [1, .95, .84];
+const TAU = Math.PI * 2, ease = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), tall = matchMedia('(max-aspect-ratio:95/100),(max-width:600px),(max-width:900px) and (min-height:500px)'), LINE = [1, .95, .84];
 const levels = sets.map(m => ({ m, at: +m.dataset.at, d: data[m.dataset.id], text: [...m.parentElement.children].find(x => x !== m), pts: ['t', 'w'].flatMap(s => [0, 1, 2].map(k => ({ s, k, a: m.querySelector(`[data-s=${s}][data-k="${k}"]`), coin: null, open: 0, want: false }))) }));
 let W = 0, H = 0, lull = 0, bold = 1, stale = true; const grown = () => Math.max(0, Math.min(1, window.growth?.() || 0));
 /* each level's light moves like its element: earth, water, fire, air, space, light, awareness */
@@ -80,11 +80,12 @@ addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) ret
 const drop = () => { held = null; root.classList.remove('spinning'); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 addEventListener('click', e => { if (moved >= 7 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); } moved = 0; }, true);
 
-/* at rest a star is quiet: its words stay hidden until someone points at it, taps it or reaches it by keyboard. On a touch screen the first tap shows the words and the next one opens a word */
+/* at rest a star is quiet: its words stay hidden until someone points at it, taps it or reaches it by keyboard. A touch screen has nothing to point with, so there the words come by themselves once a level has settled, and one tap opens a word */
+const FINGER = matchMedia('(hover:none)'), settled = v => FINGER.matches && v.came > 1.1;
 const inside = (v, e) => v.spot && Math.hypot(e.clientX - v.spot[0], e.clientY - v.spot[1]) < v.spot[2] * 1.12; let first = false;
 const look = (v, on) => { if (!!v.look === on) return; v.look = on; v.m.classList.toggle('look', on); if (!on) for (const p of v.pts) p.hold(false); wake(900); };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') for (const v of levels) look(v, !!inside(v, e)); }, { passive: true });
-addEventListener('pointerdown', e => { first = false; if (e.pointerType === 'mouse' || document.querySelector('dialog[open]')) return; for (const v of levels) { const was = v.look, on = !!inside(v, e), at = e.target.closest('.pt'); look(v, on); if (on) for (const p of v.pts) p.hold(p.a === at); if (on && !was && e.target.closest('.pt')) first = true; } }, true);
+addEventListener('pointerdown', e => { first = false; if (e.pointerType === 'mouse' || document.querySelector('dialog[open]')) return; for (const v of levels) { const was = v.look, on = !!inside(v, e) || settled(v), at = e.target.closest('.pt'); look(v, on); if (on) for (const p of v.pts) p.hold(p.a === at); if (on && !was && e.target.closest('.pt')) first = true; } }, true);
 addEventListener('click', e => { if (first && e.detail && e.target.closest('.pt')) { e.preventDefault(); e.stopImmediatePropagation(); } first = false; }, true);
 for (const v of levels) { v.m.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) look(v, true); }); v.m.addEventListener('focusout', () => look(v, false)); }
 
@@ -117,7 +118,7 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
     if (v.turn) { if (held?.v !== v) { v.fling = (v.fling || 0) * Math.exp(-dt * 1.7); v.turn += v.fling * dt; if (Math.abs(v.fling) < 1.2) v.turn += (Math.round(v.turn / third) * third - v.turn) * (1 - Math.exp(-dt * 4)); if (Math.abs(v.fling) > .02) wake(200); } }
     const sway = (v.turn || 0) * here + (.1 + .05 * here) * Math.sin(now * .28 + v.at) * (1 - far) * (1 - (v.agree || 0) * here) + far * (1 - here) * now * .12, dotY = fwd[0]*Y[0] + fwd[2]*Y[2], Z0 = fwd.map((n, i) => n - dotY * Y[i]), zl = Math.hypot(...Z0), Z1 = Z0.map(n => n / zl), X1 = [Y[1]*Z1[2] - Y[2]*Z1[1], Y[2]*Z1[0] - Y[0]*Z1[2], Y[0]*Z1[1] - Y[1]*Z1[0]];
     const core = c.step * v.at + field.coreAt(v.at), mid = [0, c.step * v.at + field.coreAt(v.at) * here, 0], s = R * (1 + .012 * Math.sin(now * .8 + v.at)), ring = s * .943, P = (h, r, a) => mid.map((m, i) => m + Y[i] * h + r * (Math.cos(a) * Z1[i] * (1 - .12 * here) + Math.sin(a) * X1[i]));
-    field.swell[v.at] += ((!window.inner?.full(v.m.dataset.id) ? 0 : v.in ? (v.at === 6 ? .6 : 1) : v.at === 6 ? .12 : .42) * (1 - .55 * GIVING * (v.give || 0)) - field.swell[v.at]) * (1 - Math.exp(-dt * 7)); v.heart.classList.toggle('live', live); if (!live) { v.spot = null; if (v.look) look(v, false); } v.came = live ? (v.came || 0) + dt : 0; v.glad = (v.glad || 0) + ((v.look || live && v.came < 5 ? 1 : 0) - (v.glad || 0)) * (1 - Math.exp(-dt * 1.4)); v.say = (v.say || 0) + ((v.look ? 1 : 0) - (v.say || 0)) * (1 - Math.exp(-dt * 5));
+    field.swell[v.at] += ((!window.inner?.full(v.m.dataset.id) ? 0 : v.in ? (v.at === 6 ? .6 : 1) : v.at === 6 ? .12 : .42) * (1 - .55 * GIVING * (v.give || 0)) - field.swell[v.at]) * (1 - Math.exp(-dt * 7)); v.heart.classList.toggle('live', live); if (!live) { v.spot = null; if (v.look) look(v, false); } v.came = live ? (v.came || 0) + dt : 0; if (!v.look && settled(v)) look(v, true); v.glad = (v.glad || 0) + ((v.look || live && v.came < 5 ? 1 : 0) - (v.glad || 0)) * (1 - Math.exp(-dt * 1.4)); v.say = (v.say || 0) + ((v.look ? 1 : 0) - (v.say || 0)) * (1 - Math.exp(-dt * 5));
     const still = resting.matches || !!field.still?.(), six = solved(v) === 6, giving = v.m.dataset.id === 'giving-back', slow = still ? 1 : 1 - Math.exp(-dt * 1.6), open = !!document.querySelector('dialog[open]');
     if (!live) v.met = false; else if (!v.met && here > .98) { v.met = true; v.sang = false; if (giving && !six) { offer(v); window.senses?.meaning?.('give', v.at, GIVING); v.sang = true; } }
     if (live && !v.sang && !six && v.came > 3.5 && !v.look && !open) { v.sang = true; window.senses?.meaning?.('balance', v.at, BALANCE); }      // once a visit

@@ -15,14 +15,26 @@ if (rail.length) {
 /* something that opens below the edge of the screen looks as if nothing happened, so what was opened comes into view */
 let pressed = null; addEventListener('click', e => { pressed = e.target.closest?.('summary')?.parentElement; }, true);      // a key press on a summary is a click too
 document.querySelector('main').addEventListener('toggle', e => { const d = e.target; if (!d.open || d !== pressed) return; pressed = null; const r = d.getBoundingClientRect(), by = Math.min(r.bottom + 24 - innerHeight, r.top - 96); if (by > 0) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, true);
+/* the menu covers the page. It closes on a link, on Close, on an empty spot, with Escape and with the phone's Back button, and the page beneath is out of reach until then */
 const menu = document.querySelector('.menu');
-menu?.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
+if (menu) {
+  const sheet = menu.querySelector('div'), key = menu.querySelector('summary'), behind = document.querySelectorAll('main,footer,.rail,.stops,.skip'); let watch = null;
+  const close = () => { menu.open = false; };
+  menu.addEventListener('click', e => { if (e.target.closest('a') || !e.target.closest('summary,a')) close(); });
+  menu.addEventListener('toggle', () => { const on = menu.open; for (const x of behind) x.inert = on; watch?.destroy(); watch = null;
+    if (!on) { if (sheet.contains(document.activeElement) || document.activeElement === document.body) key.focus({ preventScroll: true }); return; }
+    const now = document.querySelector('.rail a[aria-current]')?.hash; for (const a of sheet.querySelectorAll('.levels a')) { if (home && a.hash === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+    sheet.scrollTop = 0; if (window.CloseWatcher) { watch = new CloseWatcher(); watch.onclose = close; } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) close(); });
+  addEventListener('popstate', close);
+  matchMedia('(max-width:900px)').addEventListener('change', e => { if (!e.matches) close(); });
+}
 })();
 /* arrival: what is still below the screen waits a little lower, then rises once (assets/look.css). Nothing waits if motion is unwelcome, or if this can't run */
 (() => {
 if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver || !getComputedStyle(document.documentElement).getPropertyValue('--open')) return;
-const go = () => { const all = [...document.querySelectorAll('main :is(.center .copy,.gather .wrap,.below .wrap,.join .wrap)>*,main .pane:not(.copy .pane)')].filter(x => x.getClientRects().length && x.getBoundingClientRect().top > innerHeight && !x.closest('.wait') && getComputedStyle(x).position !== 'absolute');
-  const io = new IntersectionObserver(es => { let i = 0; for (const { target: x, isIntersecting: on, boundingClientRect: r } of es) if (on || r.top < 0) { io.unobserve(x); x.style.setProperty('--i', on ? Math.min(i++, 6) : 0); x.classList.add('came'); x.classList.remove('wait'); setTimeout(() => x.classList.remove('came'), 2600); } }, { rootMargin: '0px 0px -7% 0px' });
+const go = () => { const all = [...document.querySelectorAll('main :is(.center .copy,.gather .wrap,.below .wrap,.join .wrap)>*,main .pane:not(.copy .pane)')].filter(x => x.getClientRects().length && x.getBoundingClientRect().top > innerHeight && !x.closest('.wait') && !x.matches('.merk') && getComputedStyle(x).position !== 'absolute');
+  const io = new IntersectionObserver(es => { let i = 0; for (const { target: x, isIntersecting: on, boundingClientRect: r } of es) if (on || r.top < 0) { io.unobserve(x); x.style.setProperty('--i', on ? Math.min(i++, 6) : 0); x.classList.add('came'); x.classList.remove('wait'); setTimeout(() => x.classList.remove('came'), 2600); } }, { rootMargin: '0px 0px -2% 0px' });
   for (const x of all) { x.classList.add('wait'); io.observe(x); } };
 if (document.readyState === 'complete') go(); else addEventListener('load', go);
 })();

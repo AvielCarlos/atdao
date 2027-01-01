@@ -205,7 +205,7 @@ const VIEWS = { hero: { y: mid - .2, d: 17.5, pitch: .34, yaw: -.5, roll: -.2, x
   ground: { y: -1.5, d: 11.6, pitch: .5, yaw: -.35, roll: 0, x: -.48, f: -4 } };
 VIEWS.path = { y: mid + 1.75, d: 50, pitch: .2, yaw: -.5, roll: 0, x: .3, f: -5 }; VIEWS.floor = { ...VIEWS.ground, f: -6 };      // the whole spine at once, and the ground without its domes
 for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8.6, pitch: [.42,.5,.44,.52,.46,.4,.36][i], yaw: .4 + i * .85, roll: 0, x: i % 2 ? -.44 : .44, f: i };
-const ready = [...(document.body.dataset.ready || '1111111')].map(Number), stops = document.querySelector('.stops'), marksAt = stops ? [...stops.children] : [], phone = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
+const ready = [...(document.body.dataset.ready || '1111111')].map(Number), stops = document.querySelector('.stops'), marksAt = stops ? [...stops.children] : [], phone = matchMedia('(max-aspect-ratio:95/100),(max-width:600px),(max-width:900px) and (min-height:500px)');
 const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, dim: +(el.dataset.dim || document.body.dataset.dim || 1), v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
 let dimAll = 1;
 /* How a ripple moves at each level, root to crown: speed, rings, sharpness, swirl, lift, fading. Earth is slow and heavy, water runs in rings, fire leaps up,
@@ -225,7 +225,7 @@ const tips = (v, i, oy) => { const Y = v.u.map((n, j) => n * .982 - v.f[j] * .25
 const stand = (c, v, oy, aspect, calm) => { const i = cur.at.indexOf(Math.max(...cur.at)), w = ease(Math.min(1, Math.max(0, cur.at[i] * 2 - 1))) * calm; if (!room || w <= 0 || !root.classList.contains('stars')) return [v, oy]; const [T, B, tallest] = room, fit = Math.min(T - B, tallest); let [t, b] = tips(v, i, oy);
   for (let n = 0; n < 3 && t - b > fit; n++) { c.d *= 1 + ((t - b) / fit - 1) * w; v = viewProj(c, aspect); [t, b] = tips(v, i, oy); if (w < 1) break; }
   return [v, oy + w * (t > T ? T - t : b < B ? Math.min(B - b, T - t) : 0)]; };
-const measure = () => { const tall = innerWidth < innerHeight, high = canvas.clientHeight || innerHeight; room = level0 && bar ? [1 - 2 * (bar.offsetHeight + 24) / high, innerWidth / innerHeight < .95 ? 1 - 2 * (parseFloat(getComputedStyle(level0).paddingTop) - 17) / high : -1, innerWidth / innerHeight < .95 ? 2 : 2 * (innerWidth * .5 - 24) / 1.15 / high] : null;      /* beside the words, its side points need half the width */ marks = []; ends = []; for (const s of sections) { const r = s.el.getBoundingClientRect(), top = r.top + scrollY, mid = top + r.height / 2, up = tall && s.v.f >= 0, at = up ? Math.min(mid, top + innerHeight * .5) : mid; marks.push(at); ends.push(up ? Math.max(at, top + r.height - innerHeight * .5) : at); } };
+const measure = () => { const tall = innerWidth < innerHeight, high = canvas.clientHeight || innerHeight; room = level0 && bar ? [1 - 2 * (bar.offsetHeight + 24) / high, innerWidth / innerHeight < .95 ? 1 - 2 * (parseFloat(getComputedStyle(level0).paddingTop) - 17) / high : -1, innerWidth / innerHeight < .95 ? 2 : 2 * (innerWidth * .5 - 29) / 1.24 / high] : null;      /* beside the words, its side points need half the width */ marks = []; ends = []; for (const s of sections) { const r = s.el.getBoundingClientRect(), top = r.top + scrollY, mid = top + r.height / 2, up = tall && s.v.f >= 0, at = up ? Math.min(mid, top + innerHeight * .5) : mid; marks.push(at); ends.push(up ? Math.max(at, top + r.height - innerHeight * .5) : at); } };
 const weights = f => Array.from({ length: 7 }, (_, i) => f >= 0 ? (i === f ? 1 : .045) : f === -5 ? (i === 6 ? 1.5 : 3.1) : f === -1 ? 1.2 : f === -2 ? [1.5,1.4,1.3,1.1,.95,.9,.36][i] : f === -4 || f === -6 ? [.3,.12,.05,.05,.05,.05,.05][i] : .1);
 const hueOf = f => f >= 0 ? HUE[f] : f === -5 ? [.34,.24,.56] : f === -1 ? [.42,.3,.72] : f === -2 ? [.52,.36,.8] : f === -4 || f === -6 ? [.6,.4,.18] : [.7,.22,.3];
 const floorOf = f => ({ '-6': 1.25, '-4': 1.25, '-3': 1, '-2': .5, 0: .5 })[f] ?? .3, domeOf = f => ({ '-4': 1.15, '-3': .4, '-2': 0, '-1': .45, 0: .12 })[f] ?? 0;
@@ -239,7 +239,7 @@ function target() {
   for (const k of ['y', 'd', 'pitch', 'yaw', 'roll', 'x']) o[k] = lerp(a[k], b[k], t); o.oy = lerp(a.oy || 0, b.oy || 0, t);
   const wa = weights(a.f), wb = weights(b.f), ha = hueOf(a.f), hb = hueOf(b.f);
   o.w = wa.map((v, k) => lerp(v, wb[k], t)); o.h = ha.map((v, k) => lerp(v, hb[k], t));
-  o.floor = lerp(floorOf(a.f), floorOf(b.f), t); o.dome = lerp(domeOf(a.f), domeOf(b.f), t); o.earth = lerp(+(a.f === -4 || a.f === -6), +(b.f === -4 || b.f === -6), t); o.path = lerp(+(a.f === -5), +(b.f === -5), t);
+  o.floor = lerp(floorOf(a.f), floorOf(b.f), t); o.dome = lerp(domeOf(a.f), domeOf(b.f), t); o.earth = lerp(+(a.f === -4 || a.f === -6), +(b.f === -4 || b.f === -6), t); o.path = lerp(+(a.f === -5), +(b.f === -5), t); o.all = lerp(+(a.d === 30), +(b.d === 30), t);
   o.dim = lerp(sections[i].dim, sections[j].dim, t); o.at = weights(-9).map((_, k) => lerp(+(a.f === k), +(b.f === k), t));
   o.open = lerp(a.f === -2 ? 1 : 0, b.f === -2 ? 1 : 0, t);
   o.form = lerp(formOf(a.f, i), formOf(b.f, j), t);
@@ -274,15 +274,15 @@ function label(vp, ox, oy) {
   const on = cur.path > .9; stops.classList.toggle('on', on);
   if (on) for (const el of marksAt) {
     const y = STEP * el.dataset.at + .2, at = k => vp[12 + k] + vp[4 + k] * y, w = at(3);
-    el.style.transform = `translate(${((at(0) / w + ox) * .5 + .5) * innerWidth + (phone.matches ? 62 : 96)}px,${(.5 - (at(1) / w + oy) * .5) * canvas.clientHeight}px) translateY(-50%)`;
+    el.style.transform = `translate(${((at(0) / w + ox) * .5 + .5) * innerWidth + (!phone.matches ? 96 : innerWidth < 700 ? 62 : innerWidth * .066)}px,${(.5 - (at(1) / w + oy) * .5) * canvas.clientHeight}px) translateY(-50%)`;
   }
 }
 
 function draw() {
   const aspect = W / H, tall = aspect < .95, c = { ...cur };
-  if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
+  if (tall) { c.d *= cur.fit; c.x = (innerWidth < 700 ? -.52 : c.x) * cur.path; }
   dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
-  c.oy = cur.oy; c.yaw += px * .16; c.pitch += py * .08;
+  if (!tall) c.d *= 1 + .42 * cur.all; c.oy = cur.oy + cur.all * (1 - 2 * ((bar?.offsetHeight || 67) + 17 + .032 * innerHeight) / (canvas.clientHeight || innerHeight) - (STEP * 6 + 1.35 - mid) * Math.cos(c.pitch) / (c.d * .3205));      /* the crown stands just under the header, and the rest follow it down */ c.yaw += px * .16; c.pitch += py * .08;
   const offX = c.x, [{ eye, vp, r, u, f }, offY] = stand(c, viewProj(c, aspect), c.oy + (tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0), aspect, 1 - z);
   if (stops) label(vp, offX, offY);
   share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
@@ -320,11 +320,11 @@ const fitFor = c => { const a = W / H; return { fit: c.path > .5 ? 1.12 : c.d > 
 
 function frame(now) {
   raf = 0; fitted();
-  const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; step = dt;
+  const gap = (now - last) / 1000 || .016, dt = Math.min(.05, gap); last = now; step = dt;
   const aim = target(); if (!aim) return;
   Object.assign(aim, fitFor(aim));
   if (!cur) cur = aim;
-  const k = calm.matches ? 1 : 1 - Math.exp(-dt * 5.5); let move = 0;
+  const k = calm.matches ? 1 : 1 - Math.exp(-Math.min(.25, gap) * 5.5); let move = 0;
   for (const key in aim) if (Array.isArray(aim[key])) cur[key] = cur[key].map((v, i) => lerp(v, aim[key][i], k));
     else { move += Math.abs(aim[key] - cur[key]); cur[key] = lerp(cur[key], aim[key], k); }
   if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt * (share.pace ? share.pace(dt) : 1); beat += dt; }

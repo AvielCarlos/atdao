@@ -154,10 +154,12 @@ def nav(depth, key):
     items = [("home", "", "#projects", "Projects"), ("connectome", "connectome/", "", "Connectome"), ("contribute", "contribute/", "", "Contribute"), ("about", "about/", "", "About")]
     links = "".join(f'<a href="{href(depth, p, a)}" data-key="{k}"{" aria-current=page" if k == key and k != "home" else ""}>{n}</a>' for k, p, a, n in items)
     tg = f'<a href="{TELEGRAM}">Community</a>'
+    levels = "".join(f'<a href="{href(depth, "", "#" + v["id"])}" style="--c:{CH[v["at"]]["hue"]}">{e(v["name"])}</a>' for v in reversed(LV))      # the crown on top, as in the picture
+    pages = "".join(f'<a href="{href(depth, p, a)}"{" aria-current=page" if k == key else ""}>{n}</a>' for k, p, a, n in [("projects", "", "#projects", "All projects"), ("mandala", "mandala/", "", "Your mandala"), ("top-websites", "top-websites/", "", "Top websites"), ("contribute", "contribute/", "", "Contribute"), ("about", "about/", "", "About")])
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a>
 <nav class="links" aria-label="Main">{links}{tg}</nav>
-{EAR}<details class="menu"><summary>Menu</summary><div>{links}{tg}</div></details></div></header>'''
+{EAR}<details class="menu"><summary>Menu</summary><div><nav class="levels" aria-label="The seven levels">{levels}</nav><nav class="pages" aria-label="Pages">{pages}{tg}</nav></div></details></div></header>'''
 
 def footer(depth):
     proj = "".join(f'<li><a href="{e(p["url"])}">{e(p["name"])}</a></li>' for p in P)
@@ -400,7 +402,7 @@ page("home", f'''{voices}{SKY}{rail}
 {stops}<section class="hero path" id="path" data-cam="path"><div class="wrap"><div class="copy"><h1>A path that leads to living</h1>
 <p class="lead">Find what brings you alive, make something of it, be useful to someone, then go and enjoy the day.</p>
 {route() or f'''<div class="row"><a class="btn main" href="#{LV[0]["id"]}">Start at {e(LV[0]["name"])}</a><a class="btn" href="#{LV[-1]["id"]}">Go straight to {e(LV[-1]["name"])}</a></div>'''}</div></div></section><div class="map" data-cam="path"></div>
-<script>if(matchMedia("(max-width:900px),(max-aspect-ratio:95/100)").matches)document.getElementById("path").dataset.cam="hero"</script>
+<script>if(matchMedia("(max-width:699px) and (max-aspect-ratio:95/100),(max-width:600px)").matches)document.getElementById("path").dataset.cam="hero"</script>
 {"".join(level(k, v) for k, v in enumerate(LV))}
 <section class="gather" id="projects" data-cam="above"><div class="wrap"><h2>Seen from above, it is one thing</h2><p class="lead">The center is everything, the center is everywhere.<br>The whole thing is Connectome.</p></div></section>
 <section class="list" data-cam="above" aria-label="Everything open to the public"><div class="wrap"><ul class="pane dir">{directory}</ul>

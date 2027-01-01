@@ -11,11 +11,12 @@ let web = { n: 0, shell: 0, lit: [] }; try { const s = JSON.parse(sessionStorage
 const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(web)); } catch {} };
 
 /* ---------- the words and panels ---------- */
-const PICK = '.copy>*,.wrap>h2,.wrap>p,.wrap>.row,.pane,.stack>*,.grid>*,.cols>*,.fine,.stage,.brand,nav.links,.menu,.rail a', SKIP = '.merk,.merk *,.orbs,.orbs *,.stops *';
+const PICK = '.copy>*,.wrap>h2,.wrap>p,.wrap>.row,.pane,.stack>*,.grid>*,.cols>*,.fine,.stage,.brand,nav.links,.menu summary,.rail a', SKIP = '.merk,.merk *,.orbs,.orbs *,.stops *';
 // the words move the way the level's element does: [length in ms, steps, sideways turn, lift]
 const MOVES = [[1250, [1, -.25, .06], 0, -.5], [1300, [1, -.75, .45], .25, 0], [700, [1, -.3, .1], 0, .9], [1400, [1, .35, -.25], .9, .2], [1100, [1, -.6, .3], .15, 0], [620, [1, -.5, .2], -.3, 0], [1600, [1, .45, .12], .4, .3]];
 function sway(x, y, force) {
   const [long, [k1, k2, k3], side, lift] = MOVES[window.senses?.level?.() ?? 1];
+  if (document.querySelector('.menu[open]')) return;      /* an open menu holds still, or the page beneath would catch the tap */
   const speed = innerHeight * .85, far = Math.hypot(innerWidth, innerHeight), out = [];
   for (const el of document.querySelectorAll(PICK)) {
     if (el.matches(SKIP) || el.querySelector('.orbs,.merk') || out.some(o => o.el.contains(el))) continue;

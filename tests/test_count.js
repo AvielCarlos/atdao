@@ -39,7 +39,7 @@ const all = [];
   assert(!t.names().includes('depth about 100') && !t.names().some(n => n.startsWith('asked')), 'nobody has reached the end yet: ' + t.names());
   await end(); await t.use(10); assert(['50', '75', '100'].every(d => t.names().filter(n => n === 'depth about ' + d).length === 1), 'depth: ' + t.names());
   await t.p.locator('[data-helped]').scrollIntoViewIfNeeded(); await t.use(10); assert.strictEqual(t.names().filter(n => n === 'asked about').length, 1, 'asked');
-  await t.p.locator('details').first().evaluate(d => { d.open = true; }); await t.p.waitForTimeout(100); assert(t.names().includes('acts about 1'), 'acts: ' + t.names());
+  await t.p.locator('main details:not([open])').first().evaluate(d => { d.open = true; }); await t.p.waitForTimeout(100); assert(t.names().includes('acts about 1'), 'acts: ' + t.names());
   const before = t.names().filter(n => n.startsWith('acts')).length;
   await t.p.click('[data-helped] button[value=no]'); await t.p.waitForTimeout(150);
   assert.strictEqual(t.names().filter(n => n === 'helped about no').length, 1); assert.strictEqual(t.names().filter(n => n.startsWith('acts')).length, before, 'answering is not engagement');
