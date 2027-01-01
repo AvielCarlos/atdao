@@ -12,4 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pages, links and search data are complete and consistent
-        run: python3 tests/test_site.py && python3 tests/test_reach.py && python3 tests/test_watch.py && python3 tests/test_top.py && python3 tests/test_visits.py && python3 tests/test_genes.py && python3 tests/test_stars.py && python3 tests/test_route.py
+        run: python3 tests/test_site.py && python3 tests/test_reach.py && python3 tests/test_watch.py && python3 tests/test_top.py && python3 tests/test_visits.py && python3 tests/test_genes.py && python3 tests/test_stars.py && python3 tests/test_route.py && python3 tests/test_quiet.py
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Everything is in its place on every page, at seven screen sizes
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --silent playwright@1.63.0 && npx playwright install --with-deps chromium >/dev/null
+          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node tests/test_layout.js && NODE_PATH=/tmp/pw/node_modules node tests/test_open.js

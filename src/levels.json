@@ -132,7 +132,12 @@
    "ready": true,
    "text": "More capable, more well, more whole.",
    "more": "iVive is care of self: whatever trains, rests or grows your own mind and body. It is what makes the rest possible.",
+   "idea": { "lead": "The idea behind iVive Centers:", "steps": ["A concierge gets to know you.", "A plan is tailored to you.", "You train in the facility.", "You restore, with practices for rest."], "end": "It is a concept for now. No center is open." },
    "places": [
+    {
+     "name": "iVive Centers",
+     "line": "Holistic centers for wellbeing and fitness. A concept for now."
+    },
     {
      "name": "Autonomous Prioritization Protocol",
      "line": "Not public yet"
