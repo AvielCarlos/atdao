@@ -52,10 +52,10 @@
    "at": 2,
    "id": "creative-works",
    "name": "Creative works",
-   "gloss": "Songs, art and stories",
+   "gloss": "Every form of art and media",
    "ready": true,
-   "text": "Stories you can sing, and art to sit with.",
-   "more": "Made by Aviel, the founder.",
+   "text": "Music, film, books, live shows, and every other way people make something new.",
+   "more": "Any form of creative expression belongs here. The works below are made by Aviel, the founder.",
    "places": [
     {
      "project": "musical-summaries",

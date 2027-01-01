@@ -38,8 +38,14 @@ def rank(days, same, sites, topics=()):
         if len(score) >= LEAST: lists[code] = best(score)
     total = {q: level(d) for q, d in world.items() if len(d) >= SEEN}
     lists["world"] = best(total)
-    for t in topics: lists["topic:" + t["id"]] = best({q: n for q, n in total.items() if q in t["sites"]})
-    return lists, {c: names[c] for c in lists if c in names}
+    return lists | by_topic(topics, total), {c: names[c] for c in lists if c in names}
+
+def by_topic(topics, score):
+    """The ten of each topic, and the first three of each form inside it."""
+    lists = {"topic:" + t["id"]: best({q: n for q, n in score.items() if q in t["sites"]}) for t in topics}
+    for t in topics:
+        for f in t.get("forms", []): lists[f"topic:{t['id']}:{f['name']}"] = best({q: n for q, n in score.items() if q in f["sites"]})[:3]
+    return {k: v for k, v in lists.items() if v}
 
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "website-leaderboard/1.0 (generic client)"}), timeout=90)
@@ -50,8 +56,7 @@ def from_google(cat, topics, last, only=None):
     found, names = google.counts(cat["sites"], last, only); world = found.pop("world")
     lists = {c: best(x) for c, x in found.items() if len(x) >= TOP}
     lists["world"] = best(world)
-    for t in topics: lists["topic:" + t["id"]] = best({q: n for q, n in world.items() if q in t["sites"]})
-    return lists, {c: names[c] for c in lists if c in names}
+    return lists | by_topic(topics, world), {c: names[c] for c in lists if c in names}
 
 def main():
     old = json.loads(OUT.read_text()) if OUT.exists() else None; force, use = "--force" in sys.argv, google.ready() and google.live()
@@ -80,7 +85,7 @@ def main():
     if len(lists["world"]) < TOP or len(names) < 25: sys.exit(f"Too little data: {len(names)} countries")
     if old and len(names) < .6 * len(old["names"]): sys.exit(f"Countries fell from {len(old['names'])} to {len(names)}")
     for t in topics:
-        if len(lists["topic:" + t["id"]]) < LEAST: sys.exit(f"Too few sites for {t['name']}")
+        if len(lists.get("topic:" + t["id"], [])) < LEAST: sys.exit(f"Too few sites for {t['name']}")
     for code, rows in lists.items():
         was = {x[0]: i for i, x in enumerate(old["lists"].get(code, []), 1)} if old else {}
         for x in rows: x.append(was.get(x[0]))

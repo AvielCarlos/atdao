@@ -117,12 +117,12 @@ for k, t in TP.items() if GOOGLE else ():
     FAQ[k] = [
      ("How was this list made?", f"We chose which websites belong to {t['topic']}. Their order comes only from how often people around the world searched Google for each one in the month shown. It is not a count of visits."),
      ("Why is a website I know missing?", "It may sit under another level, or be searched for too rarely to reach the top ten."),
-     ("How often does it change?", "Once a month, when Google publishes new numbers. If they can’t be fetched, the last good list stays up with its month.")]
+     ("How often does it change?", "Once a month, when Google publishes new numbers. If they can’t be fetched, the last good list stays up with its month.")] + ([("What counts as creative work?", t["about"])] if "about" in t else [])
 for k, t in TP.items() if not GOOGLE else ():
     FAQ[k] = [
      ("How was this list made?", f"We chose which websites belong to {t['topic']}. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits."),
      ("Why is a website I know missing?", "It may sit under another level, have no article of its own, or be looked up too rarely to be counted."),
-     ("How often does it change?", "Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.")]
+     ("How often does it change?", "Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.")] + ([("What counts as creative work?", t["about"])] if "about" in t else [])
 
 def href(depth, path, anchor=""):
     base = "../" * depth + path
@@ -266,6 +266,11 @@ MOST, COUNTS = ("searched", "Google searches") if GOOGLE else ("looked-up", "Loo
 SPAN = f"{date.fromisoformat(TOP['to']):%B %Y}" if GOOGLE else f'{day(TOP["from"], TOP["from"][:4] != TOP["to"][:4])} to {day(TOP["to"])}'
 def steps(rows, d): return "".join(f'<li value="{k}">{tlogo(x[0], d)}<b>{e(tname(x))}</b><span>{e(TOP["sites"][x[0]][1])}</span></li>' for k, x in enumerate(rows[:3], 1))
 def ranks(rows, d): return "".join(f'<li><em>{k}</em>{tlogo(i, d)}<div><b>{e(TOP["sites"][i][0])}</b><span>{e(TOP["sites"][i][2] or TOP["sites"][i][1])}</span></div><small>{n:,}</small>{moved(k, old)}</li>' for k, (i, n, old) in enumerate(rows[3:], 4))
+def kinds(t):
+    """The first three of every form inside a topic, such as music or film."""
+    if "forms" not in t: return ""
+    top = lambda f: TOP["lists"].get(f"topic:{t['id']}:{f['name']}", [])
+    return f'''<section class="band" id="forms" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><h2>The first three of every kind</h2><div class="forms">{"".join(f'<div><h3>{e(f["name"])}</h3><ol>' + "".join(f'<li>{tlogo(i, 2)}<b>{e(TOP["sites"][i][0])}</b><small>{n:,}</small></li>' for i, n, _ in top(f)) + "</ol></div>" for f in t["forms"] if top(f))}</div></div></section>'''
 def topdata(keys, rows=None):
     d = {"sites": {x[0]: TOP["sites"][x[0]] for x in rows}, "lists": {"here": rows}} if rows else {k: TOP[k] for k in keys} | {"lists": {c: v for c, v in TOP["lists"].items() if c[:6] != "topic:"}}
     return f'<script type="application/json" id="top-data">{json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>'
@@ -478,7 +483,7 @@ for k, t in TP.items():
 <dl><div><dt>Petals</dt><dd>{c["petals"]:,}</dd></div><div><dt>Shape</dt><dd>{c["shape"]}</dd></div><div><dt>Element</dt><dd>{c["element"]}</dd></div></dl></div></div></section>
 <section class="board solo" id="three" data-cam="above" data-side="0" data-dim=".22" style="--c:{c["hue"]}"><div class="wrap"><h2>The three most {"searched" if GOOGLE else "looked up"}</h2><div class="stage"><canvas id="podium" aria-hidden="true"></canvas><ol class="steps3" aria-label="Top three">{steps(rows_, 2)}</ol></div></div></section>
 <section class="list" id="ranking" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><div class="head3"><h2>The rest of the top {"ten" if len(rows_) == 10 else len(rows_)}</h2><p>{COUNTS} worldwide, {SPAN}</p></div><ol class="ranks" start="4">{ranks(rows_, 2)}</ol></div></section>
-<section class="band" id="how" data-cam="{t["at"]}" data-side="0" data-dim=".4"><div class="wrap two pane"><div class="stack"><h2>How it is counted</h2>{SRC}</div><div>{faq_html(k)}</div></div></section>
+{kinds(t)}<section class="band" id="how" data-cam="{t["at"]}" data-side="0" data-dim=".4"><div class="wrap two pane"><div class="stack"><h2>How it is counted</h2>{SRC}</div><div>{faq_html(k)}</div></div></section>
 <section class="band" id="levels" data-cam="all" data-side="0" data-dim=".5"><div class="wrap pane"><h2>The other levels</h2>{seats(2, k)}<p class="note"><a href="{href(2, "top-websites/")}">See the whole world and every country</a></p></div></section>{topdata((), rows_)}''')
 
 # ---------- links ----------

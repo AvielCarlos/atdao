@@ -5,7 +5,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 def levels(): return json.loads(Path(os.environ.get("LEVELS", ROOT / "src/levels.json")).read_text())["levels"]
-def topics(): return json.loads(Path(os.environ.get("TOPICS", ROOT / "src/top-topics.json")).read_text())["topics"]
+def topics():
+    found = json.loads(Path(os.environ.get("TOPICS", ROOT / "src/top-topics.json")).read_text())["topics"]
+    return [t | {"sites": list(dict.fromkeys(q for f in t["forms"] for q in f["sites"]))} if "forms" in t else t for t in found]
 def pages(google=False):
     """{page key: topic}, for topics whose level is on the path."""
     on = {v["at"] for v in levels() if v["ready"]}
