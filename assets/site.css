@@ -110,12 +110,10 @@ footer li a:hover{color:var(--ink);text-decoration:underline}
 .links{display:none}.menu{display:block;position:relative}
 .menu summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:rgba(14,9,20,.6)}
 .menu summary::-webkit-details-marker{display:none}
-.menu div{position:absolute;right:0;top:54px;width:210px;background:#170f20;border:1px solid var(--line);border-radius:16px;padding:8px}
-.menu div a{display:block;padding:12px 14px;text-decoration:none}
 .two{grid-template-columns:minmax(0,1fr)}
 footer .cols{grid-template-columns:1fr 1fr}
 }
-@media(max-width:900px),(max-aspect-ratio:95/100){
+@media(max-aspect-ratio:95/100),(max-width:600px),(max-width:900px) and (min-height:500px){
 .rail{display:none}
 .hero{align-items:flex-end;padding-bottom:44px}
 .hero .copy{max-width:none}
@@ -169,7 +167,7 @@ button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:
 
 .fine>a{display:inline-flex;align-items:center;min-height:44px}
 /* on small screens the story's light sits in the header, where it covers no words */
-@media(max-width:900px){body #story-open{margin:0;inset:13px calc(clamp(18px,5vw,64px) + 82px) auto auto;z-index:21;border-color:transparent;background:none}body:has(.top .ear:not([hidden])) #story-open{right:calc(clamp(18px,5vw,64px) + 132px)}}
+@media(max-width:900px){body #story-open{margin:0;inset:13px calc(clamp(18px,5vw,64px) + 108px) auto auto;z-index:21;border-color:transparent;background:none}body:has(.top .ear:not([hidden])) #story-open{right:calc(clamp(18px,5vw,64px) + 158px)}}
 @media(max-width:430px){body:has(.top .ear:not([hidden])) .brand{font-size:0;gap:0}}
 @media(min-width:901px) and (max-width:1100px){body #story-open{margin:0;inset:auto auto 8px 2px;border-color:transparent;background:none}}
 /* placement: no lone last words, room behind words that cross the light, one size for panel titles */
@@ -208,7 +206,7 @@ button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:
 .below{text-align:center}.below .lead{margin-inline:auto}.below .row{justify-content:center}.below .wrap{position:relative}.below .wrap::before{content:'';position:absolute;z-index:-1;inset:-90px 0;background:radial-gradient(closest-side,rgba(10,6,14,.9),rgba(10,6,14,.7) 55%,transparent)}
 .path .copy{width:min(560px,46%)}.path h1{font-size:clamp(2.6rem,4.9vw,4.7rem)}.map{display:none}
 .dir small q{quotes:"“" "”"}.dir small{display:block;font-size:.94rem;margin-top:3px}.dir small.off{color:#ffd9a0}.places [id],.dir [id]{scroll-margin-top:30vh}
-@media(max-width:900px),(max-aspect-ratio:95/100){.path .copy{width:auto}.map{display:block;min-height:calc(100svh - 72px)}.stops b{font-size:1.2rem}.stops a{padding-left:24px}.stops a::before{width:15px}}
+@media(max-aspect-ratio:95/100),(max-width:600px),(max-width:900px) and (min-height:500px){.path .copy{width:auto}.map{display:block;min-height:calc(100svh - 72px)}.stops b{font-size:1.2rem}.stops a{padding-left:24px}.stops a::before{width:15px}}
 q{quotes:'“' '”'}
 .kept{position:fixed;width:max-content;max-width:calc(100vw - 32px);left:50%;bottom:calc(76px + env(safe-area-inset-bottom));translate:-50% 0;z-index:30;padding:11px 20px;border-radius:99px;background:#170f20;border:1px solid var(--line)}
 /* when a mouse leaves the page, the page rests a little darker until it is back (the "away" part of assets/site.js) */

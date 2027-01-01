@@ -23,7 +23,7 @@ quad = K.quadV;
 } catch (e) { console.warn('portal:', e.message); return; }
 document.getElementById('field').after(canvas); root.classList.add('portals');
 
-const SIZE = .58, LIFT = .04, TURN = Math.PI * 2 / 3, ease = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), touch = matchMedia('(hover:none)'), tall = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
+const SIZE = .58, LIFT = .04, TURN = Math.PI * 2 / 3, ease = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), touch = matchMedia('(hover:none)'), tall = matchMedia('(max-aspect-ratio:95/100),(max-width:600px),(max-width:900px) and (min-height:500px)');
 const levels = sets.map(el => ({ el, at: +el.dataset.at, links: [...el.querySelectorAll('a[data-k]')], text: [...el.parentElement.children].find(x => x !== el && !x.matches('.map')), coins: [], open: [0, 0, 0], want: -1, asked: false }));
 const src = new Set(); let W = 0, H = 0, dpr = 1, trip = null, lull = 0;
 let stale = true; const size = () => { stale = false; dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.width = Math.round(canvas.clientWidth * dpr); H = canvas.height = Math.round(canvas.clientHeight * dpr); };

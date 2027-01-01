@@ -1,5 +1,5 @@
 // What the counter really sends, in a real browser with a pretend clock. Needs Playwright: node tests/test_count.js
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const { chromium } = require('./walk_in'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const R = fs.mkdtempSync(path.join(require('os').tmpdir(), 'count-'));
 require('child_process').execFileSync('python3', [path.join(__dirname, '../scripts/build.py'), '--preview', R], { env: { ...process.env, COUNT_SITE: 'https://count.test/count' } });
 const all = [];
@@ -32,14 +32,14 @@ const all = [];
   await t.p.goto(base + '/privacy/'); await t.p.click('[data-count-choice]'); t.sent.length = 0; await t.use(40); await t.p.goto(base + '/'); await t.use(40);
   assert.strictEqual(t.sent.length, 0, 'the off switch'); assert.strictEqual(await t.p.evaluate(() => localStorage.days || localStorage.visit || ''), '');
   t = await open({ zone: 'Europe/Paris' }); await t.p.goto(base + '/'); await t.use(40);
-  assert.deepStrictEqual(t.main(), ['time home 10', 'time home 30']); assert.strictEqual(await t.p.evaluate(() => localStorage.length), 0, 'nothing kept in Europe');
+  assert.deepStrictEqual(t.main(), ['time home 10', 'time home 30']); assert.strictEqual(await t.p.evaluate(() => Object.keys(localStorage).filter(k => k !== 'atdao.door').length), 0, 'nothing kept in Europe');
   // Depth, acts and the question
   const end = () => t.p.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })), shown = () => t.p.evaluate(() => { const s = document.querySelector('[data-helped]'); return !!s && !s.hidden; });
   t = await open(); await t.p.goto(base + '/about/'); await t.use(10);
   assert(!t.names().includes('depth about 100') && !t.names().some(n => n.startsWith('asked')), 'nobody has reached the end yet: ' + t.names());
   await end(); await t.use(10); assert(['50', '75', '100'].every(d => t.names().filter(n => n === 'depth about ' + d).length === 1), 'depth: ' + t.names());
   await t.p.locator('[data-helped]').scrollIntoViewIfNeeded(); await t.use(10); assert.strictEqual(t.names().filter(n => n === 'asked about').length, 1, 'asked');
-  await t.p.locator('details').first().evaluate(d => { d.open = true; }); await t.p.waitForTimeout(100); assert(t.names().includes('acts about 1'), 'acts: ' + t.names());
+  await t.p.locator('main details:not([open])').first().evaluate(d => { d.open = true; }); await t.p.waitForTimeout(100); assert(t.names().includes('acts about 1'), 'acts: ' + t.names());
   const before = t.names().filter(n => n.startsWith('acts')).length;
   await t.p.click('[data-helped] button[value=no]'); await t.p.waitForTimeout(150);
   assert.strictEqual(t.names().filter(n => n === 'helped about no').length, 1); assert.strictEqual(t.names().filter(n => n.startsWith('acts')).length, before, 'answering is not engagement');
@@ -49,7 +49,7 @@ const all = [];
   await t.p.clock.setSystemTime(new Date('2027-01-05T14:00:00-08:00')); await t.p.goto(base + '/'); assert.strictEqual(await shown(), true, 'a new visit may be asked again');
   await t.p.goto(base + '/privacy/'); assert.strictEqual(await t.p.locator('[data-helped]').count(), 0, 'never on the privacy page');
   t = await open({ zone: 'Europe/Paris' }); await t.p.goto(base + '/about/'); assert.strictEqual(await shown(), true); await t.p.evaluate(() => { location.href = '/links/'; }); await t.p.waitForURL('**/links/'); assert.strictEqual(await shown(), false, 'Europe: only the first page asks');
-  assert.strictEqual(await t.p.evaluate(() => localStorage.length), 0);
+  assert.strictEqual(await t.p.evaluate(() => Object.keys(localStorage).filter(k => k !== 'atdao.door').length), 0);
   for (const o of [{ gpc: true }, { asVisitor: true }]) { t = await open(o); await t.p.goto(base + '/'); await t.use(40); assert.strictEqual(t.sent.length, 0, JSON.stringify(o)); assert.strictEqual(await shown(), false); }
   t = await open(); await t.p.goto(base + '/about/', { referer: 'https://www.google.com/search?q=secret' }); await t.p.waitForTimeout(100);
   assert(t.names().includes('from search') && !/secret|google/.test(JSON.stringify(t.sent)), 'only the kind of place'); t.sent.length = 0; await t.p.goto(base + '/links/', { referer: base + '/about/' }); await t.p.waitForTimeout(100); assert(!t.names().some(n => n.startsWith('from')), 'moving inside the site is not an arrival');

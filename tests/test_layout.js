@@ -1,10 +1,10 @@
-/* Spacing and placement, measured on every page at seven screen sizes, with everything that opens shut and then open:
+/* Spacing and placement, measured on every page at nine screen sizes, with everything that opens shut and then open:
    nothing wider than the screen, no text on other text, nothing cut off, no button on top of words, no tiny text, room to tap, even gaps in rows.
    It finds what can be measured. Looking at the pages still comes first. Needs Playwright: NODE_PATH=$(npm root -g) node tests/test_layout.js [page] */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+const { chromium } = require('./walk_in'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
-const SIZES = [[360, 740], [412, 860], [768, 1024], [1024, 768], [1280, 800], [1440, 820], [1920, 1080]];
+const SIZES = [[360, 740], [412, 860], [844, 390], [768, 1024], [1024, 1366], [1024, 768], [1280, 800], [1440, 820], [1920, 1080]];
 const pages = process.argv[2] ? [process.argv[2] === 'home' ? '' : process.argv[2]] : [...fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/atdao\.org\/([^<]*)<\/loc>/g)].map(m => m[1]);
 const look = touch => {
   const bad = [], W = document.documentElement.clientWidth, say = (k, el, more = '') => bad.push(`${k}: "${(el.innerText || el.getAttribute('aria-label') || el.className || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 46)}"${more}`);
