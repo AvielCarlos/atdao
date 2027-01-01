@@ -21,6 +21,28 @@ ok("BB" not in lists and names == {"AA": "Aa"}, "a country with one site should 
 ok(lists["world"][0] == ["Q1", 1500], "the world is not the sum of the countries")
 ok([q for q, _ in lists["topic:t"]] == ["Q2", "Q3"], "a topic list holds other sites or the wrong order")
 
+# Google counts, with a stand-in for the paid service
+import os, tempfile
+import google_counts as g
+ok(g.add_up([{"keyword": "A", "monthly_searches": [{"year": 2026, "month": 12, "search_volume": 50}, {"year": 2026, "month": 11, "search_volume": 9}]},
+             {"keyword": "a.com", "monthly_searches": [{"year": 2026, "month": 12, "search_volume": 50}, {"year": 2026, "month": 11, "search_volume": 9}]},
+             {"keyword": "aa", "monthly_searches": [{"year": 2026, "month": 12, "search_volume": 7}]}, {"keyword": "b", "monthly_searches": None},
+             {"keyword": "old", "monthly_searches": [{"year": 2026, "month": 11, "search_volume": 99}]}], {"a": "Q1", "a.com": "Q1", "aa": "Q1", "b": "Q2", "old": "Q3"}, (2026, 12)) == {"Q1": 57}, "Google counts: the same history counted twice, or an old month counted")
+posted, asked = [], []
+def fake(path, body=None):
+    if path == "locations": return [{"result": [{"country_iso_code": c, "location_code": n, "location_name": c * 2, "location_type": "Country"} for n, c in enumerate(("JP", "CA"), 1)] + [{"country_iso_code": "CA", "location_code": 9, "location_name": "Town", "location_type": "City"}]}]
+    if body: posted.extend(body); return [{"status_code": 20100, "id": t["tag"], "cost": .06} for t in body]
+    c = path.split("/")[-1]; asked.append(c)
+    if c == "CA" and asked.count("CA") == 1: return [{"status_code": 40602, "status_message": "Task In Queue."}]
+    return [{"status_code": 20000, "result": [{"keyword": k, "monthly_searches": [{"year": 2026, "month": 12, "search_volume": n}]} for k, n in (("yahoo", 5), ("youtube", 100))]}]
+g.call, g.time.sleep, g.PENDING = fake, lambda s: None, Path(tempfile.mkdtemp()) / "p.json"
+sites = json.loads((R / "src/top-catalog.json").read_text())["sites"]
+found, names = g.counts(sites, "2026-12-31")
+ok(found["CA"] == {"Q37093": 5, "Q866": 100} and found["JP"] == {"Q1146428": 5, "Q866": 100} and set(names) == {"CA", "JP"}, f"Google counts: wrong site or country {found}")
+ok(len(posted) == 3 and "location_code" not in posted[0], "Google counts: wrong tasks")
+g.counts(sites, "2026-12-31"); ok(len(posted) == 3, "Google counts: paid twice for the same month")
+ok(len(g.words(sites)) <= 1000, "too many search words")
+
 D, C, T = (json.loads((R / f"src/{f}.json").read_text()) for f in ("top-websites", "top-catalog", "top-topics"))
 for code, rows in D["lists"].items():
     ok(3 <= len(rows) <= 10 and [x[1] for x in rows] == sorted((x[1] for x in rows), reverse=True), f"{code}: length or order")
