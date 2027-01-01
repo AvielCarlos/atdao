@@ -32,6 +32,8 @@
    "description": "Songs that tell a story, about anything. Hear the first 51, from The Great Gatsby to A Christmas Carol, then ask for a movie, a moment in history or an idea."
   },
   "connectome": {
+   "fails": 4,
+   "offline": true,
    "title": "Connectome · Aura",
    "description": "Connectome — begin your path with Aura and the IOO graph."
   },

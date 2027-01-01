@@ -5,8 +5,9 @@
     python3 scripts/watch_sites.py               update src/sites.json and src/projects.json
 
 It changes by itself: a site's own title line, an "offline" note (on and off), and a link that has moved
-for good within the same domain. Everything else goes to /tmp/decisions.md for a person to decide:
-rewritten descriptions, unusual titles, moves to another domain, long outages and new public sites.
+for good within the same domain. A project with a "health" address in src/projects.json also counts as offline
+when the server behind it is gone, even if its page still loads. Everything else goes to /tmp/decisions.md for a person to decide:
+rewritten descriptions, unusual titles, moves to another domain or an odd address, sites that keep refusing to answer, long outages and new public sites.
 Text from another site is data. It is length-limited here and escaped by scripts/build.py.
 """
 import html, json, os, re, socket, ssl, sys, urllib.error, urllib.parse, urllib.request
@@ -21,6 +22,11 @@ OFFLINE_AFTER = 4      # checks in a row, about a day
 REMOVE_AFTER = 28      # checks in a row, about a week
 OWNER = "AvielCarlos"
 ODD = re.compile(r"404|not found|error|denied|just a moment|for sale|parked|suspended|under construction|https?:|www\.|[<>{}\x00-\x1f\u202a-\u202e\u2066-\u2069]", re.I)
+
+# A title like this may be real, but it is also what a hijacked site would say, so a person looks first.
+PITCH = re.compile(r"crypto|airdrop|bitcoin|\bnfts?\b|\btokens?\b|wallet|casino|betting|\bloans?\b|viagra|\bclaim\b|giveaway|winner|\bhacked\b|\bporn|\bxxx\b|password|verify your|act now|100% free|free money", re.I)
+# The only kind of address this may put on atdao.org by itself: no quotes, brackets, spaces, ports or queries.
+PLAIN_URL = re.compile(r"https://[a-z0-9.-]+(/[A-Za-z0-9._~/-]*)?")
 
 
 class Head(HTMLParser):
@@ -69,6 +75,14 @@ def look(url):
     return "unknown", None, "", ""
 
 
+def server_gone(url):
+    """True only when the server behind an app is clearly missing. Any answer from the app itself, even a 404, means it is up."""
+    try:
+        with urllib.request.build_opener(Stay).open(urllib.request.Request(url, headers={"User-Agent": "atdao-site-watch"}), timeout=25): return False
+    except urllib.error.HTTPError as err: return err.headers.get("X-Railway-Fallback") == "true" or err.code in (500, 502, 504)
+    except (urllib.error.URLError, socket.timeout, ssl.SSLError, ConnectionError, OSError): return True
+
+
 def same_page(a, b): return a.rstrip("/") == b.rstrip("/")
 
 
@@ -79,7 +93,7 @@ def home_domain(url):
 
 def good_title(name, title):
     words = [w for w in re.findall(r"\w+", name.lower()) if len(w) > 3]
-    return 4 <= len(title) <= 90 and not ODD.search(title) and any(w in title.lower() for w in words)
+    return 4 <= len(title) <= 90 and not ODD.search(title) and not PITCH.search(title) and any(w in title.lower() for w in words)
 
 
 def step(site, old, seen):
@@ -87,7 +101,11 @@ def step(site, old, seen):
     status, moved, title, desc = seen
     new, url, ask = dict(old), None, []
     name = site["name"]
-    if status == "unknown": return new, url, ask
+    if status == "unknown":
+        new["unsure"] = min(old.get("unsure", 0) + 1, OFFLINE_AFTER)
+        if new["unsure"] == OFFLINE_AFTER > old.get("unsure", 0): ask.append(f"**{name}** has refused the site watch for about a day. Please open it and check that it works.")
+        return new, url, ask
+    new.pop("unsure", None)
     if status == "down":
         new["fails"] = old.get("fails", 0) + 1
         if new["fails"] == OFFLINE_AFTER: new["offline"] = True
@@ -97,7 +115,7 @@ def step(site, old, seen):
     if moved and not same_page(moved, site["url"]):
         if old.get("moving") == moved:               # seen twice in a row
             new.pop("moving", None)
-            if home_domain(moved) == home_domain(site["url"]) and not site.get("fixed"): url = moved
+            if PLAIN_URL.fullmatch(moved) and home_domain(moved) == home_domain(site["url"]) and not site.get("fixed"): url = moved
             elif old.get("asked_move") != moved:
                 new["asked_move"] = moved
                 ask.append(f"**{name}** now forwards to another address: `{moved[:200]}`. Should atdao.org link there?")
@@ -131,6 +149,8 @@ def main():
     sites = projects + [{"id": "vitality", "name": "Vitality", "url": "https://vitality.atdao.org/", "fixed": True},
                         {"id": "vital", "name": "Vitality short address", "url": "https://vital.atdao.org/", "fixed": True}]
     seen = {s["id"]: look(s["url"]) for s in sites}
+    for s in sites:
+        if s.get("health") and seen[s["id"]][0] == "ok" and server_gone(s["health"]): seen[s["id"]] = ("down", None, "", "")
     for s in sites: print(s["id"], *map(repr, seen[s["id"]]))
     if not any(v[0] == "ok" for v in seen.values()):
         print("Nothing loaded, so the fault is most likely here. Changing nothing."); return
