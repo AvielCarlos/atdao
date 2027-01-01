@@ -22,7 +22,7 @@ const NEAR = [
  [/\b(nothing|nothingness|void|emptiness|zero|silence|stillness|darkness|0)\b/, 'It is quiet enough for that. And still something reaches you from it. What?'],
  [/\b(power|force|strength|will)\b/, 'It is stronger than that, and it never pushes.'],
  [/\b(42|forty two)\b/, 'Good guess. That is how many points you solved to get here. What were they for?'] ];
-const OTHER = ['Look at what has just lit up.', 'Not that, and it was worth asking.', 'The line bends, and comes back to the middle.', 'Listen to what the seven have in common.'];
+const OTHER = ['Look at what has just lit up.', 'Not that, and it was worth asking.', 'The line bends, and comes back to the middle.', 'Look for what the seven have in common.'];
 const FACETS = ids.map(k => LEVEL[k].facet), WIDE = 'Seven ways of doing one thing. What is the thing?';
 const clean = s => s.normalize('NFKC').toLowerCase().replace(/[’']/g, "'").replace(/[^\p{L}\p{M}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 const apart = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] !== b[j-1])); return d[a.length][b.length]; };
