@@ -5,10 +5,8 @@
    POST /idea  { target, says, source, token }
    Owner only, with the ADMIN secret: GET /queue, POST /decide { id, do: 'open' | 'refuse' | 'close', ... } */
 import Center from '../organism/center.js';
+import { LIMITS, TARGETS } from './limits.js';
 
-export const LIMITS = { body: 4000, says: 280, source: 300, perNet: 3, ideasPerNet: 5, ideasPerDay: 200, votesPerDay: 20000, waiting: 1000, keepDays: 90 };
-const LEVELS = ['giving-back', 'vitality', 'creative-works', 'connectome', 'eviva', 'ivive', 'aventi'], PARTS = ['', '/c', '/w0', '/w1', '/w2', '/t0', '/t1', '/t2'];
-export const TARGETS = new Set(LEVELS.flatMap(l => PARTS.map(p => l + p)));
 const DAY = 864e5, dayOf = t => new Date(t).toISOString().slice(0, 10), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 class Stop extends Error { constructor(status, say) { super(say); this.status = status; } }
 
@@ -22,7 +20,7 @@ async function visitor(req, env, day) {
   const net = block(ip); return { net: await code(row.salt, net), who: await code(row.salt, net + '|' + (req.headers.get('User-Agent') || '')) };
 }
 /* Turns finished days into two numbers each and deletes the codes. One transaction, so a day is never added twice. */
-export async function roll(env, day) {
+async function roll(env, day) {
   const old = dayOf(Date.parse(day) - LIMITS.keepDays * DAY);
   await env.DB.batch([
     env.DB.prepare('INSERT INTO tally (idea, day, yes, no) SELECT idea, day, SUM(yes), SUM(1 - yes) FROM today WHERE day < ? GROUP BY idea, day ON CONFLICT (idea, day) DO UPDATE SET yes = yes + excluded.yes, no = no + excluded.no').bind(day),
@@ -32,7 +30,7 @@ export async function roll(env, day) {
 async function human(token, req, env) {
   if (typeof token !== 'string' || !token || token.length > 2048) throw new Stop(403, 'We couldn’t check that you are a person. Please try again.');
   const r = await (env.VERIFY || fetch)('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret: env.TURNSTILE, response: token }) }).then(r => r.json()).catch(() => ({}));
-  if (!r.success || (env.HOST && r.hostname !== env.HOST)) throw new Stop(403, 'We couldn’t check that you are a person. Please try again.');
+  if (!r.success || r.hostname !== (env.HOST || 'atdao.org')) throw new Stop(403, 'We couldn’t check that you are a person. Please try again.');
 }
 const PRIVATE = /[^\s@]+@[^\s@]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){9,}/i;
 function clean(b) {

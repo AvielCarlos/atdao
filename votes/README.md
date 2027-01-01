@@ -2,7 +2,8 @@
 
 Visitors can send an idea for a level, its center or one of its six points, and vote on ideas the owner has opened. **Nothing here runs yet.** While `src/votes.json` has no address and key, the site shows no button and loads none of this.
 
-- `worker.js`: the service. `schema.sql`: everything it keeps. `wrangler.jsonc`: its settings.
+- `worker.js`: the service, with its `limits.js`. `bundle.js` is both and the rules in one file, for pasting into Cloudflare’s editor. Make it again after a change: `npx wrangler deploy --dry-run --outdir out`, then copy `out/worker.js`.
+- `schema.sql`: everything it keeps. `wrangler.jsonc`: its settings.
 - `organism/center.js`: the rules. People × truth, 200 votes over 28 days, one day counts for at most three usual days.
 - `assets/votes.js` and `assets/votes.css`: the button and window on the home page.
 - Tests: `node tests/test_votes.mjs` and `node tests/test_center.mjs` (Node 22.5 or newer).

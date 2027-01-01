@@ -528,7 +528,7 @@ page("mandala", f'''<section class="sub hero slim" data-cam="above" data-side="0
 
 # ---------- privacy ----------
 VOTED = '''<section class="band" id="votes" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Votes and ideas</h2><div><p>If you vote on a level of the path, or send an idea for one, we keep the choice or the idea, the link you gave and the day. We ask for no name, email or account, so please leave private details out of an idea. It is checked before anyone else sees it. Ideas we refuse are deleted, and ideas we haven’t read are deleted after 90 days.</p>
-<p>So that nobody votes many times, your network address and browser type are turned into a code with a random key. The code and the key are deleted the next day, and the address itself is not stored. Your browser remembers which way you voted.</p>
+<p>So that nobody votes many times, your network address and browser type are turned into a code with a random key. The code and the key are deleted the next day, and the address itself is not stored. Cloudflare keeps a restore history of the database for up to 7 days. Your browser remembers which way you voted.</p>
 <p>Cloudflare runs this service and checks that a person is there when you open the voting window. To do that it sees your network address and details of your browser. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</p></div></div></section>
 ''' if VOTES else ""
 counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">

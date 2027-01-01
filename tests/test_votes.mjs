@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Runs the vote service against a real SQLite database: counting, limits, private details, and what is deleted the next day. */
 import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { readFileSync } from 'node:fs';
-import worker, { LIMITS, TARGETS } from '../votes/worker.js';
+import worker from '../votes/worker.js'; import { LIMITS, TARGETS } from '../votes/limits.js';
 const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('../votes/schema.sql', import.meta.url), 'utf8'));
 const num = sql => /\?\d/.test(sql), st = (sql, a = []) => ({ bind: (...b) => st(sql, b), go() { const s = db.prepare(sql), v = num(sql) ? [Object.fromEntries(a.map((x, i) => [i + 1, x]))] : a; return /^\s*SELECT/i.test(sql) ? { results: s.all(...v).map(r => ({ ...r })) } : { meta: { changes: Number(s.run(...v).changes) } }; }, async all() { return this.go(); }, async run() { return this.go(); }, async first() { return this.go().results[0] ?? null; } });
 let clock = Date.parse('2027-02-01T10:00:00Z'), sure = true; const ADMIN = 'a'.repeat(40);
