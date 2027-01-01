@@ -6,7 +6,7 @@ srv.listen(0, async () => {
   const b = await chromium.launch(), p = await b.newPage(); await p.goto(`http://localhost:${srv.address().port}/about/`);
   const dark = () => p.evaluate(() => +getComputedStyle(document.body, '::after').opacity), leave = type => p.evaluate(t => document.documentElement.dispatchEvent(new PointerEvent('pointerleave', { pointerType: t })), type), rest = ms => p.waitForTimeout(ms), faded = () => p.evaluate(() => Promise.all(document.body.getAnimations({ subtree: true }).filter(a => a.effect.pseudoElement === '::after' && a.effect.target === document.body).map(a => a.finished.catch(() => 0))));
   await leave('mouse'); await rest(700); await faded(); assert.equal(await dark(), 0, 'dark before a mouse was seen');
-  await p.mouse.move(300, 300); await leave('touch'); await rest(700); await faded(); assert.equal(await dark(), 0, 'dark after a touch');
+  await p.mouse.move(280, 290); await p.mouse.move(300, 300); await leave('touch'); await rest(700); await faded(); assert.equal(await dark(), 0, 'dark after a touch');
   await leave('mouse'); const seen = []; for (let i = 0; i < 24; i++) { await rest(80); seen.push(await dark()); }
   assert(seen.every((v, i) => !i || v >= seen[i - 1] - .001) && Math.max(...seen.map((v, i) => i ? v - seen[i - 1] : 0)) < .12, 'not a gentle fade: ' + seen); assert(Math.abs(seen.at(-1) - .3) < .01, 'rests at ' + seen.at(-1));
   await p.mouse.move(320, 310); await rest(800); await faded(); assert.equal(await dark(), 0, 'stays dark when the mouse is back');
