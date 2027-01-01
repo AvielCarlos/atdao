@@ -1,11 +1,28 @@
 {
   "note": "What the site's immune system treats as self, and what it has learned. scripts/immune.py reads this. Add an antibody with `python3 scripts/immune.py --learn`, never by loosening a rule to make a check pass.",
-  "self": ["atdao.org"],
+  "self": [
+    "atdao.org"
+  ],
   "may_load_from": [],
   "may_redirect_to": [],
-  "scripts_may_name": ["aventi.app", "www.w3.org", "goatcounter.com"],
-  "trusted_action_owners": ["actions", "github"],
-  "never_publish": ["(^|/)\\.env(\\.|$)(?!example$)", "\\.(pem|key|p12|pfx|keystore|jks|kdbx)$", "\\.(sqlite3?|db|sql|dump|bak)$", "(^|/)id_(rsa|ed25519|ecdsa)", "(^|/)(credentials|service[-_]?account|client_secret)[^/]*\\.json$", "\\.(csv|xlsx?)$", "(^|/)\\.(npmrc|netrc|pypirc)$"],
+  "scripts_may_name": [
+    "aventi.app",
+    "www.w3.org",
+    "goatcounter.com"
+  ],
+  "trusted_action_owners": [
+    "actions",
+    "github"
+  ],
+  "never_publish": [
+    "(^|/)\\.env(\\.|$)(?!example$)",
+    "\\.(pem|key|p12|pfx|keystore|jks|kdbx)$",
+    "\\.(sqlite3?|db|sql|dump|bak)$",
+    "(^|/)id_(rsa|ed25519|ecdsa)",
+    "(^|/)(credentials|service[-_]?account|client_secret)[^/]*\\.json$",
+    "\\.(csv|xlsx?)$",
+    "(^|/)\\.(npmrc|netrc|pypirc)$"
+  ],
   "antibodies": [
     {
       "id": "polyfill-io",
@@ -26,9 +43,9 @@
     {
       "id": "hidden-encoded-script",
       "learned": "2027-01-01",
-      "from": "Card skimmers and injected redirects usually hide their address by decoding it at run time, so a reader of the code never sees it.",
+      "from": "Card skimmers and injected redirects usually hide their code by decoding it at run time and then running it, so a reader never sees it. Decoding data alone is fine; running decoded text is not.",
       "where": "*.js,*.html,*.mjs",
-      "pattern": "\\beval\\s*\\(|new\\s+Function\\s*\\(|document\\.write\\s*\\(|\\batob\\s*\\(|String\\.fromCharCode\\s*\\((\\s*\\d+\\s*,){8,}|unescape\\s*\\(",
+      "pattern": "\\beval\\s*\\(|new\\s+Function\\s*\\(|document\\.write\\s*\\(|\\b(setTimeout|setInterval|Function)\\s*\\(\\s*atob\\s*\\(|String\\.fromCharCode\\s*\\((\\s*\\d+\\s*,){8,}|unescape\\s*\\(",
       "sample": "eval(atob('ZG9jdW1lbnQ='))"
     },
     {
