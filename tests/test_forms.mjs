@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Runs the sign-up service against a real SQLite database: what it accepts, what it refuses, what it keeps and how people leave. */
-import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { readFileSync } from 'node:fs';
-import worker from '../forms/worker.js'; import { LISTS, LIMITS } from '../forms/lists.js';
-const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('../forms/schema.sql', import.meta.url), 'utf8'));
+import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; 
+import worker from '../forms/worker.js'; import { LISTS, LIMITS } from '../forms/lists.js'; import { SCHEMA } from '../forms/schema.js';
+const db = new DatabaseSync(':memory:'); SCHEMA.forEach(s => db.exec(s));
 const st = (sql, a = []) => ({ bind: (...b) => st(sql, b), go() { const s = db.prepare(sql), v = /\?\d/.test(sql) ? [Object.fromEntries(a.map((x, i) => [i + 1, x]))] : a; return /^\s*SELECT/i.test(sql) ? { results: s.all(...v).map(r => ({ ...r })) } : { meta: { changes: Number(s.run(...v).changes) } }; }, async run() { return this.go(); }, async first() { return this.go().results[0] ?? null; } });
 let clock = Date.parse('2027-02-01T10:00:00Z'); const env = { CLOCK: () => clock, DB: { prepare: st, async batch(l) { return l.map(s => s.go()); } } };
 const call = (path, init = {}, ip = '203.0.113.5') => worker.fetch(new Request('https://f.test' + path, { ...init, headers: { 'CF-Connecting-IP': ip, ...init.headers } }), env);
