@@ -6,7 +6,7 @@ or an unsafe workflow here is an infection. Each run looks with four senses:
 
   loads      pages may load scripts, styles, frames, media and forms only from the site itself
   scripts    scripts may name only the hosts listed in src/immune.json
-  files      nothing private (keys, databases, spreadsheets of people) may be published
+  files      nothing private (keys, databases and their rows, spreadsheets of people) may be published
   workflows  GitHub Actions keep least permissions, trusted or pinned actions, no injectable text
 
 and then with its memory: every antibody in src/immune.json is a past attack or fault,
@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP = {".git", "node_modules", "__pycache__"}
-TEXT = {".html", ".js", ".mjs", ".css", ".json", ".py", ".yml", ".yaml", ".md", ".txt", ".xml", ".svg", ".webmanifest", ""}
+TEXT = {".html", ".js", ".mjs", ".css", ".json", ".py", ".yml", ".yaml", ".md", ".txt", ".xml", ".svg", ".webmanifest", ".sql", ""}
 OWN = {"src/immune.json", "scripts/immune.py", "tests/test_immune.py"}  # these describe infections, so they hold samples of them
 
 TAG = re.compile(r"<(script|iframe|frame|link|img|form|object|embed|video|audio|source|track|base|input|button)\b([^>]*)>", re.I | re.S)
@@ -137,6 +137,8 @@ def examine(root=ROOT):
             found += sense_scripts(name, text, r)
         if name.startswith(".github/workflows/"):
             found += sense_workflow(name, text, r)
+        if p.suffix == ".sql" and re.search(r"(?i)\binsert\s+into\b|\bcopy\s+\S+.*\bfrom\s+stdin", text):
+            found.append(f"{name}: a database file that holds rows of data must never be published; a schema alone is fine")
         found += sense_memory(name, text, r)
     return found + sense_files(names, r)
 
