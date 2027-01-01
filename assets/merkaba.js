@@ -37,7 +37,7 @@ for (const m of sets) m.addEventListener('click', e => { const b = e.target.clos
 const field = window.field; if (!field || !window.Coins || !sets.length) return;
 const canvas = document.createElement('canvas'); canvas.id = 'portal'; canvas.setAttribute('aria-hidden', 'true');
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) return;
-let K, edgeP, faceP, lightP, quad;
+let K, edgeP, faceP, lightP, quad, forms;
 try {
 K = Coins(gl); quad = K.quadV;
 edgeP = K.prog(`layout(location=0)in vec2 q;uniform mat4 VP;uniform vec3 A,B;uniform vec2 res;uniform float w;uniform vec2 dz;out float x,t,z;void main(){vec4 a=VP*vec4(A,1.),b=VP*vec4(B,1.);vec2 d=normalize((b.xy/b.w-a.xy/a.w)*res);t=q.x*.5+.5;x=q.y;vec4 p=mix(a,b,t);z=dz.y>0.?clamp((dz.x-p.w)/dz.y,-1.,1.):0.;p.xy+=vec2(-d.y,d.x)*q.y*w*(1.+.35*z)/res*2.*p.w;gl_Position=p;}`,
@@ -51,6 +51,7 @@ float v=t.a*mix(1.-min(c.r,min(c.g,c.b)),max(c.r,max(c.g,c.b)),pale),k=smoothste
 vec3 W=vec3(1.,.97,.9),own=mix(W,c/max(top,.01),smoothstep(.2,.45,top)),air=mix(W,e/max(tob,.01),smoothstep(.2,.45,tob));
 float edge=1.-smoothstep(.35,.95,n);o.rgb=hue*g+(own*k*(.62+.5*edge)+W*k*(.1+.32*edge)+air*n*.55*(1.-k))*mark*smoothstep(1.,.8,d);
 o.a=min(1.,max(max(o.r,max(o.g,o.b)),mark*.62*exp(-d*d*2.6)*smoothstep(1.,.6,d)));}`);
+forms = window.Forms?.(gl);
 } catch (e) { console.warn('merkaba:', e.message); return; }
 document.getElementById('field').after(canvas); root.classList.add('stars');
 
@@ -62,7 +63,7 @@ const PACE = [.5, .8, 1.7, 1.3, .7, 2.2, .35], ELEM = [t => .05 * Math.sin(t * .
 const size = () => { stale = false; const r = Math.min(devicePixelRatio || 1, 2); W = canvas.width = Math.round(canvas.clientWidth * r); H = canvas.height = Math.round(canvas.clientHeight * r); };
 const wake = ms => { lull = Math.max(lull, performance.now() + ms); field.busy = true; field.kick(); };
 for (const v of levels) for (const p of v.pts) {
-  const on = () => { p.want = true; wake(800); }, off = () => { p.want = false; wake(800); };
+  p.hold = on => { p.want = on; p.a.classList.toggle('held', on); wake(800); }; const on = () => p.hold(true), off = e => { if (e.pointerType !== 'touch') p.hold(false); };      // a tap has no hover, so what it woke stays until the next tap
   for (const n of ['pointerenter', 'pointerdown', 'focus']) p.a.addEventListener(n, on); for (const n of ['pointerleave', 'pointercancel', 'blur']) p.a.addEventListener(n, off);
 }
 field.swell = Array(7).fill(0);
@@ -75,6 +76,14 @@ addEventListener('pointerdown', e => { if (e.button || document.querySelector('d
 addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const d = e.clientX - held.x; held.x = e.clientX; moved += Math.abs(d); if (moved < 7) return; root.classList.add('spinning'); const a = d / held.v.spot[2] * 1.15; held.v.turn = (held.v.turn || 0) + a; held.v.fling = a * 30; wake(1500); });
 const drop = () => { held = null; root.classList.remove('spinning'); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 addEventListener('click', e => { if (moved >= 7 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); } moved = 0; }, true);
+
+/* at rest a star is quiet: its words stay hidden until someone points at it, taps it or reaches it by keyboard. On a touch screen the first tap shows the words and the next one opens a word */
+const inside = (v, e) => v.spot && Math.hypot(e.clientX - v.spot[0], e.clientY - v.spot[1]) < v.spot[2] * 1.12; let first = false;
+const look = (v, on) => { if (!!v.look === on) return; v.look = on; v.m.classList.toggle('look', on); if (!on) for (const p of v.pts) p.hold(false); wake(900); };
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') for (const v of levels) look(v, !!inside(v, e)); }, { passive: true });
+addEventListener('pointerdown', e => { first = false; if (e.pointerType === 'mouse' || document.querySelector('dialog[open]')) return; for (const v of levels) { const was = v.look, on = !!inside(v, e), at = e.target.closest('.pt'); look(v, on); if (on) for (const p of v.pts) p.hold(p.a === at); if (on && !was && e.target.closest('.pt')) first = true; } }, true);
+addEventListener('click', e => { if (first && e.detail && e.target.closest('.pt')) { e.preventDefault(); e.stopImmediatePropagation(); } first = false; }, true);
+for (const v of levels) { v.m.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) look(v, true); }); v.m.addEventListener('focusout', () => look(v, false)); }
 
 /* how much a face catches the light: front faces that turn toward it glow, so the shape reads as solid */
 const lit3 = (a, b, e, m, c) => { const u = a.map((n, i) => b[i] - n), v = a.map((n, i) => e[i] - n), n = [u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0]], o = a.map((x, i) => (x + b[i] + e[i]) / 3 - m[i]), l = Math.hypot(...n) * (n[0]*o[0] + n[1]*o[1] + n[2]*o[2] < 0 ? -1 : 1) || 1, L = [0, 1, 2].map(i => -c.f[i] * .55 - c.r[i] * .6 + c.u[i] * .58), dot = (p, q) => p[0]*q[0] + p[1]*q[1] + p[2]*q[2]; return dot(n, c.f) / l > 0 ? 0 : .03 + .26 * Math.max(0, dot(n, L) / l); };
@@ -92,7 +101,7 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
     if (v.turn) { if (held?.v !== v) { v.fling = (v.fling || 0) * Math.exp(-dt * 1.7); v.turn += v.fling * dt; if (Math.abs(v.fling) < 1.2) v.turn += (Math.round(v.turn / third) * third - v.turn) * (1 - Math.exp(-dt * 4)); if (Math.abs(v.fling) > .02) wake(200); } }
     const sway = (v.turn || 0) * here + (.1 + .05 * here) * Math.sin(now * .28 + v.at) * (1 - far) + far * (1 - here) * now * .12, dotY = fwd[0]*Y[0] + fwd[2]*Y[2], Z0 = fwd.map((n, i) => n - dotY * Y[i]), zl = Math.hypot(...Z0), Z1 = Z0.map(n => n / zl), X1 = [Y[1]*Z1[2] - Y[2]*Z1[1], Y[2]*Z1[0] - Y[0]*Z1[2], Y[0]*Z1[1] - Y[1]*Z1[0]];
     const core = c.step * v.at + field.coreAt(v.at), mid = [0, c.step * v.at + field.coreAt(v.at) * here, 0], s = R * (1 + .012 * Math.sin(now * .8 + v.at)), ring = s * .943, P = (h, r, a) => mid.map((m, i) => m + Y[i] * h + r * (Math.cos(a) * Z1[i] * (1 - .12 * here) + Math.sin(a) * X1[i]));
-    field.swell[v.at] += ((!window.inner?.full(v.m.dataset.id) ? 0 : v.in ? (v.at === 6 ? .6 : 1) : v.at === 6 ? .12 : .42) - field.swell[v.at]) * (1 - Math.exp(-dt * 7)); v.heart.classList.toggle('live', live); if (!live) v.spot = null;
+    field.swell[v.at] += ((!window.inner?.full(v.m.dataset.id) ? 0 : v.in ? (v.at === 6 ? .6 : 1) : v.at === 6 ? .12 : .42) - field.swell[v.at]) * (1 - Math.exp(-dt * 7)); v.heart.classList.toggle('live', live); if (!live) { v.spot = null; if (v.look) look(v, false); } v.say = (v.say || 0) + ((v.look ? 1 : 0) - (v.say || 0)) * (1 - Math.exp(-dt * 5));
     if (live) { const w = VP[7] * core + VP[15], x = ((VP[4] * core + VP[12]) / w * .5 + .5) * canvas.clientWidth, y = (.5 - (VP[5] * core + VP[13]) / w * .5) * canvas.clientHeight; v.spot = [x, y, 1.75 / .31998 / w * canvas.clientHeight / 2]; v.heart.style.setProperty('--d', Math.max(56, .5 / .31998 / w * canvas.clientHeight) + 'px'); v.heart.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; }
     const tipT = P(s, 0, 0), tipW = P(-s, 0, 0);
     for (const p of v.pts) { p.open += (+p.want - p.open) * (1 - Math.exp(-dt * 9)); const a = sway + [0, -TAU / 3, TAU / 3][p.k] + (p.s === 'w' ? Math.PI : 0); p.side = Math.abs(Math.sin(a)); p.at = P((p.s === 't' ? -1 : 1) * s / 3, ring, a); }
@@ -102,11 +111,11 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
   const face = (x, y, z, k) => { const m = [...c.r, 0, ...c.u, 0, ...c.f.map(n => -n), 0, x, y, z, 1]; return K.mul(new Float32Array(m), K.model(0, 0, 0, .3 * Math.sin(now * .6 + k * 1.9), .05 * Math.sin(now * .7 + k))); };
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.bindVertexArray(quad);
   for (const d of draws) {
-    const mine = window.inner?.full(d.v.m.dataset.id), A = bold * (1 + ELEM[d.v.at](beat) * (.6 + .8 * grown())) * (1 + .5 * woke + (mine ? .35 : 0)) * (d.here * .62 + (1 - d.here) * (d.far ? .2 * d.far : .05));
+    const mine = window.inner?.full(d.v.m.dataset.id), calm = 1 - .55 * Math.max(...d.v.pts.map(p => p.open)), A = calm * bold * (1 + ELEM[d.v.at](beat) * (.6 + .8 * grown())) * (1 + .5 * woke + (mine ? .35 : 0)) * (d.here * .62 + (1 - d.here) * (d.far ? .2 * d.far : .05));
     for (const s of ['t', 'w']) {
       const q = d.v.pts.filter(p => p.s === s), V = [d.tips[s], ...q.map(p => p.at)], lit = q.map(p => Math.max(p.open, won(d.v, p) ? .45 : 0)), o = [Math.max(...q.map(p => p.open)) * .5, ...lit], hue = s === 't' ? LINE : mine ? d.hue.map((n, i) => n * .55 + LINE[i] * .45) : d.hue.map(n => n * .8 + .2), side = q.map(p => p.side), rim = d.here, W8 = (i, j) => 1 - rim + rim * (i ? .25 + 2.6 * side[i-1] * side[j-1] : .3 + 1.9 * side[j-1]);      // seen from the front, the two outer triangles carry the star
       gl.useProgram(faceP.p); gl.uniformMatrix4fv(faceP.u.VP, false, VP); gl.uniform3fv(faceP.u.hue, hue);
-      for (const f of [[0,1,2],[0,2,3],[0,3,1],[1,2,3]]) { gl.uniform3fv(faceP.u.T, f.flatMap(i => V[i])); gl.uniform1f(faceP.u.lit, d.here / (1 + 1.6 * Math.max(...f.map(i => o[i]))) * lit3(V[f[0]], V[f[1]], V[f[2]], d.mid, c)); gl.uniform1f(faceP.u.a, A * (1 + 2 * Math.max(...f.map(i => o[i])))); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      for (const f of [[0,1,2],[0,2,3],[0,3,1],[1,2,3]]) { gl.uniform3fv(faceP.u.T, f.flatMap(i => V[i])); gl.uniform1f(faceP.u.lit, d.here / (1 + 1.6 * Math.max(...f.map(i => o[i]))) * lit3(V[f[0]], V[f[1]], V[f[2]], d.mid, c)); gl.uniform1f(faceP.u.a, (d.v.at === 6 ? .5 : 1) * A * (1 + 2 * Math.max(...f.map(i => o[i])))); gl.drawArrays(gl.TRIANGLES, 0, 3); }
       gl.useProgram(edgeP.p); gl.uniformMatrix4fv(edgeP.u.VP, false, VP); gl.uniform2f(edgeP.u.res, W, H); gl.uniform1f(edgeP.u.w, 15 + 5 * d.here); gl.uniform2f(edgeP.u.dz, VP[3]*d.mid[0] + VP[7]*d.mid[1] + VP[11]*d.mid[2] + VP[15], d.here > .02 ? R / d.here : 0); gl.uniform1f(edgeP.u.time, beat * PACE[d.v.at]); gl.uniform3fv(edgeP.u.hue, hue);
       const edge = (a, b, k, x, y, n) => { gl.uniform3fv(edgeP.u.A, a); gl.uniform3fv(edgeP.u.B, b); gl.uniform1f(edgeP.u.a, k); gl.uniform1f(edgeP.u.b0, x); gl.uniform1f(edgeP.u.b1, y); gl.uniform1f(edgeP.u.run, n / 6); gl.drawArrays(gl.TRIANGLES, 0, 6); };
       [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]].forEach(([i, j], n) => edge(V[i], V[j], A * W8(i, j), o[i], o[j], n));
@@ -117,23 +126,25 @@ field.seen = (c, dt) => { bold = 1 + .45 * grown();
   const fine = Math.min(1, Math.max(.6, canvas.clientWidth / 1000)) * Math.max(1, W / canvas.clientWidth * .8);
   for (const d of draws) if (d.here > .05) d.v.pts.forEach((p, i) => { const S = .4 * d.here * (1 + .2 * p.open), a0 = beat * .5 * (i % 2 ? -1 : 1) + i, tip = (sg, k) => k < 0 ? p.at.map((m, j) => m + d.axis[j] * S * sg) : p.at.map((m, j) => m - d.axis[j] * S * sg / 3 + S * .943 * (Math.cos(a0 + k * third + (sg < 0 ? Math.PI : 0)) * d.front[j] + Math.sin(a0 + k * third + (sg < 0 ? Math.PI : 0)) * d.side[j]));
     gl.useProgram(edgeP.p); gl.uniform1f(edgeP.u.w, 11 * fine); gl.uniform2f(edgeP.u.dz, VP[3]*p.at[0] + VP[7]*p.at[1] + VP[11]*p.at[2] + VP[15], S);
-    for (const sg of [1, -1]) { const V = [-1, 0, 1, 2].map(k => tip(sg, k)); gl.uniform3fv(edgeP.u.hue, sg > 0 ? LINE : d.hue.map(n => n * .8 + .2)); gl.uniform1f(edgeP.u.b0, 0); gl.uniform1f(edgeP.u.b1, 0); gl.uniform1f(edgeP.u.a, .75 * d.here * (1 + .5 * p.open)); for (const [x, y] of [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]]) { gl.uniform3fv(edgeP.u.A, V[x]); gl.uniform3fv(edgeP.u.B, V[y]); gl.drawArrays(gl.TRIANGLES, 0, 6); } } });
+    for (const sg of [1, -1]) { const V = [-1, 0, 1, 2].map(k => tip(sg, k)); gl.uniform3fv(edgeP.u.hue, sg > 0 ? LINE : d.hue.map(n => n * .8 + .2)); gl.uniform1f(edgeP.u.b0, 0); gl.uniform1f(edgeP.u.b1, 0); gl.uniform1f(edgeP.u.a, .75 * d.here * (.3 + .7 * d.v.say) * (1 - .8 * p.open) * (1 - .5 * Math.max(...d.v.pts.map(x => x.open)))); for (const [x, y] of [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]]) { gl.uniform3fv(edgeP.u.A, V[x]); gl.uniform3fv(edgeP.u.B, V[y]); gl.drawArrays(gl.TRIANGLES, 0, 6); } } });
   gl.useProgram(edgeP.p); gl.uniform2f(edgeP.u.dz, 0, 0);
   /* the six ways: each joins its own point on every star, root to crown. Brighter between two stars as their points are solved */
   if (window.inner) for (const [i, w, l] of Object.entries(inner.WAYS).map(([w, l], i) => [i, w, l])) { const P = draws.map(d => d.v.pts.find(p => p.s === l.s && p.k === l.k).at); gl.uniform3fv(edgeP.u.hue, l.c);
-    for (let j = 0; j + 1 < P.length; j++) { const d = draws[j], e = draws[j + 1], on = (inner.has(d.v.m.dataset.id, w) + inner.has(e.v.m.dataset.id, w)) / 2, a = bold * (.3 + .7 * on) * Math.max(far * .5, Math.max(d.here, e.here) * .42); if (a < .01) continue; gl.uniform1f(edgeP.u.w, 11 + 8 * on); gl.uniform3fv(edgeP.u.A, P[j]); gl.uniform3fv(edgeP.u.B, P[j + 1]); gl.uniform1f(edgeP.u.a, a); gl.uniform1f(edgeP.u.b0, 0); gl.uniform1f(edgeP.u.b1, 0); gl.uniform1f(edgeP.u.run, i / 6 + j / 7); gl.drawArrays(gl.TRIANGLES, 0, 6); } }
+    for (let j = 0; j + 1 < P.length; j++) { const d = draws[j], e = draws[j + 1], on = (inner.has(d.v.m.dataset.id, w) + inner.has(e.v.m.dataset.id, w)) / 2, a = bold * (.3 + .7 * on) * Math.max(far * .5, Math.max(d.here, e.here) * .42 * (.14 + .86 * Math.max(d.v.say, e.v.say))); if (a < .01) continue; gl.uniform1f(edgeP.u.w, 11 + 8 * on); gl.uniform3fv(edgeP.u.A, P[j]); gl.uniform3fv(edgeP.u.B, P[j + 1]); gl.uniform1f(edgeP.u.a, a); gl.uniform1f(edgeP.u.b0, 0); gl.uniform1f(edgeP.u.b1, 0); gl.uniform1f(edgeP.u.run, i / 6 + j / 7); gl.drawArrays(gl.TRIANGLES, 0, 6); } }
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  const slim = tall.matches ? .85 : Math.min(1, Math.max(.66, canvas.clientWidth / 1400));      // smaller where the star stands close to the words beside it
+  for (const d of draws) { const r = d.live && !tall.matches && d.v.text?.getBoundingClientRect(), seen = document.documentElement.clientWidth, mid = d.v.spot?.[0] ?? 0; d.from = r && r.right < mid ? r.right + 6 : 0; d.to = r && r.left > mid ? r.left - 6 : seen; }
   for (const d of draws) d.v.pts.forEach((p, i) => {
     const grow = Math.max(d.here, p.s === 'w' ? d.far : 0); if (grow < .02) return;
     const s = (.42 - .12 * d.here + .1 * d.far / (d.far + d.here + 1e-6)) * grow * ease(p.born = Math.min(1, (p.born || 0) + (p.coin ? dt / .7 : 0))) * (1 + .24 * p.open), M = face(...p.at, i), D = M.map((n, j) => j < 12 ? n * s : n);
-    const lit = (size, glow, mark) => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.useProgram(lightP.p); gl.uniformMatrix4fv(lightP.u.VP, false, VP); gl.uniformMatrix4fv(lightP.u.M, false, M); gl.uniform1f(lightP.u.s, size); gl.uniform3fv(lightP.u.hue, p.s === 't' ? LINE : d.hue.map(n => n * .75 + .25)); gl.uniform1f(lightP.u.glow, glow); gl.uniform1f(lightP.u.mark, mark); gl.uniform1f(lightP.u.pale, d.v.d[p.s][p.k][2][0][4] === 1 ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, p.coin.logo); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); };
-    if (p.coin) { lit(.3 * grow, .9 * (1 - p.open), 0); if (p.open > .02) lit(.42 * grow * (.7 + .3 * p.open), .12 * p.open, p.open); }
+    const lit = (size, glow, mark, own) => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.useProgram(lightP.p); gl.uniformMatrix4fv(lightP.u.VP, false, VP); gl.uniformMatrix4fv(lightP.u.M, false, M); gl.uniform1f(lightP.u.s, size); gl.uniform3fv(lightP.u.hue, own ? own : p.s === 't' ? LINE : d.hue.map(n => n * .75 + .25)); gl.uniform1f(lightP.u.glow, glow); gl.uniform1f(lightP.u.mark, mark); gl.uniform1f(lightP.u.pale, d.v.d[p.s][p.k][2][0][4] === 1 ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, p.coin.logo); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); };
+    if (p.coin) { lit(.3 * grow, .9 * (1 - p.open), 0); if (p.open > .02) { const f = p.form ??= forms?.pick(d.v.d[p.s][p.k][2][0][0], d.v.m.dataset.id) || 0; if (f) { lit(1.3 * grow, .34 * p.open, 0, f.hue); forms.draw(f, VP, c, p.at, .42 * d.here * slim, p.open, beat); } else lit(.42 * grow * (.7 + .3 * p.open), .12 * p.open, p.open); } }
     if (d.live) { const w = VP[3]*M[12] + VP[7]*M[13] + VP[11]*M[14] + VP[15], q = j => (VP[j]*M[12] + VP[4+j]*M[13] + VP[8+j]*M[14] + VP[12+j]) / w, x = (q(0) * .5 + .5) * canvas.clientWidth, y = (.5 - q(1) * .5) * canvas.clientHeight, dia = (.74 * s + (tall.matches ? .08 : .13) * d.here) / .31998 / w * canvas.clientHeight;
-      p.a.style.setProperty('--d', Math.max(48, dia) + 'px'); p.a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; const half = (p.wide ||= p.a.firstElementChild.offsetWidth) / 2 + 8, view = document.documentElement.clientWidth; p.a.style.setProperty('--x', (Math.max(0, half - x) - Math.max(0, x + half - view)) + 'px'); const f = Math.min(1, Math.max(0, (d.top - y - dia / 2 - (p.s === 't' ? 30 : 6)) / 40)); p.a.style.setProperty('--f', f * d.near); p.a.classList.toggle('under', f < .4); }
+      p.a.style.setProperty('--d', Math.max(48, dia) + 'px'); const R = .42 * d.here * slim / .31998 / w * canvas.clientHeight / 2; p.spot = [x, y, R]; p.a.style.setProperty('--r', Math.max(R + 7, dia / 2 + 5) + 'px'); p.a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; const half = (p.wide ||= p.a.firstElementChild.offsetWidth) / 2 + 8; p.a.style.setProperty('--x', (Math.max(0, d.from + half - x) - Math.max(0, x + half - d.to)) + 'px'); const f = Math.min(1, Math.max(0, (d.top - y - dia / 2 - (p.s === 't' ? 30 : 6)) / 40)); p.a.style.setProperty('--f', f * d.near); p.a.classList.toggle('under', f < .4); const nh = ((p.slimw ||= p.a.lastElementChild.scrollWidth) / 2) + 8; p.a.style.setProperty('--n', (Math.max(0, d.from + nh - x) - Math.max(0, x + nh - d.to)) + 'px'); p.a.classList.toggle('tight', p.s === 'w' && y - Math.max(R + 7, dia / 2 + 5) - 46 < 70); }
   });
   if (field.busy && performance.now() > lull) field.busy = false;
 };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); field.seen = null; root.classList.remove('stars'); });
-new ResizeObserver(() => { stale = true; for (const v of levels) for (const p of v.pts) p.wide = 0; field.kick(); }).observe(canvas); field.kick();
+field.levels = levels; new ResizeObserver(() => { stale = true; for (const v of levels) for (const p of v.pts) p.wide = p.slimw = 0; field.kick(); }).observe(canvas); field.kick();
 
 })();

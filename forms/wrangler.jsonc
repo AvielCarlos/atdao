@@ -4,6 +4,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "keep_vars": true,                              // ALERT is set in Cloudflare, not here
   "preview_urls": false,
   "observability": { "enabled": false },          // no request logs, so no network addresses are kept
   "triggers": { "crons": ["10 0 * * *"] },        // just after midnight UTC: delete yesterday's counting codes

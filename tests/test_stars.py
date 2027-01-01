@@ -19,6 +19,17 @@ for k, t in js.items(): assert not re.search(r"fetch\(|sendBeacon|XMLHttpRequest
 assert js["stars"].count("tale: '") == js["stars"].count("translated by") >= 8, "every parable stands beside a credited line"
 for k in js: assert on == (f"assets/{k}.js" in home), "rebuild the site"
 if on: assert "hidden star" in (R / "privacy/index.html").read_text(), "say on the privacy page what the stars keep"
+# every point's first site has a sculpture, and the last question is word for word, linked, and sends nothing
+import json as _j, pathlib as _p
+_r = _p.Path(__file__).resolve().parent.parent
+_f, _c = (_r / "assets/forms.js").read_text(), (_r / "assets/center.js").read_text()
+for _l, _d in _j.loads((_r / "src/stars.json").read_text())["levels"].items():
+    for _w in _d["t"] + _d["w"]:
+        _n = _w[2][0][0]
+        assert any(f"{q}{k}{q}: {{" in _f or f"  {k}: {{" in _f for k in (_n, f"{_l}/{_n}") for q in "'"), f"no sculpture for {_n} at {_l}"
+assert "'What Radiates from The Center of Infinity?'" in _c
+assert not any(x in _c for x in ("fetch(", "sendBeacon", "XMLHttp", "WebSocket")), "the last question must not send anything"
+assert "assets/center.js" in (_r / "index.html").read_text() and "assets/forms.js" in (_r / "index.html").read_text()
 print("ok: stars,", sum(len(d["t"]) + len(d["w"]) for d in S.values()), "points")
 # A Mac drops light that is drawn with no alpha on this see-through canvas, so every shader here must give its light an alpha. Linux test browsers draw it either way.
 for body in __import__("re").findall(r"out vec4 o;void main\(\)\{.*?\}`", js["merkaba"], __import__("re").S): assert "o.a=" in body, "merkaba.js draws light with no alpha, which a Mac does not show"

@@ -1,4 +1,4 @@
-/* Keeps the sign-ups from our own forms. Runs on Cloudflare Workers with a D1 database (schema.js). It sends no email.
+/* Keeps the sign-ups from our own forms. Runs on Cloudflare Workers with a D1 database (schema.js). It emails nobody on a list.
    POST /join   { list, email, agree: true, ...answers }   from that list's own site only
    GET  /leave?c=code   a page with one button. POST /leave?c=code   deletes that person from that list. */
 import { LISTS, LIMITS } from './lists.js';
@@ -36,7 +36,7 @@ function read(b, list) {
   if (b.agree !== true) throw new Stop(400, 'Please tick the box so we may email you.', 'agree');
   return { email, answers };
 }
-async function join(req, env, day, now) {
+async function join(req, env, day, now, ctx) {
   const t = await req.text(); if (t.length > LIMITS.body) throw new Stop(413, 'That is too long.');
   let b; try { b = JSON.parse(t); } catch {} if (!b || typeof b !== 'object' || Array.isArray(b)) throw new Stop(400, 'Something went wrong. Please try again.');
   const list = typeof b.list === 'string' && Object.hasOwn(LISTS, b.list) ? LISTS[b.list] : null;
@@ -47,7 +47,9 @@ async function join(req, env, day, now) {
   const n = await env.DB.prepare('INSERT INTO sent (day, net, n) VALUES (?1, ?2, 1) ON CONFLICT (day, net) DO UPDATE SET n = n + 1 WHERE n < ?3').bind(day, net, LIMITS.perNet).run();
   if (!n.meta.changes) throw new Stop(429, 'That is enough sign-ups from your network for today. Please try again tomorrow.');
   // Someone already on the list keeps their place. The reply is the same, so nobody can use this to find out who is on it.
-  await env.DB.prepare('INSERT INTO person (list, email, answers, agreed, at, code) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (list, email) DO NOTHING').bind(b.list, email, JSON.stringify(answers), list.says, now, random(24)).run();
+  const added = await env.DB.prepare('INSERT INTO person (list, email, answers, agreed, at, code) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (list, email) DO NOTHING').bind(b.list, email, JSON.stringify(answers), list.says, now, random(24)).run();
+  // Tells the owner that someone joined, and which list. Never who. A failed alert doesn't touch the sign-up.
+  if (added.meta.changes && env.ALERT) { const told = fetch(`${env.ALERT}?joined=${b.list}`, { method: 'POST', body: '-' }).catch(() => {}); ctx?.waitUntil(told); }
   return { ok: true };
 }
 
@@ -61,13 +63,13 @@ async function leave(req, url, env) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), from = req.headers.get('Origin'), now = new Date(env.CLOCK?.() ?? Date.now()).toISOString(), day = now.slice(0, 10), ours = Object.values(LISTS).some(l => l.site === from);
     const reply = (x, status = 200, extra = {}) => new Response(x === null ? null : JSON.stringify(x), { status, headers: { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin', 'Cache-Control': 'no-store', ...(ours ? { 'Access-Control-Allow-Origin': from } : {}), ...extra } });
     try {
       if (url.pathname === '/leave' && (req.method === 'GET' || req.method === 'POST')) return await leave(req, url, env);
       if (url.pathname === '/join' && req.method === 'OPTIONS') return reply(null, 204, { 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' });
-      if (url.pathname === '/join' && req.method === 'POST') return reply(await join(req, env, day, now));
+      if (url.pathname === '/join' && req.method === 'POST') return reply(await join(req, env, day, now, ctx));
       throw new Stop(404, 'Not found');
     } catch (e) { if (!(e instanceof Stop)) console.error(e.name); return reply({ error: e instanceof Stop ? e.message : 'Something went wrong. Please try again later.', field: e.field }, e.status || 500); }
   },
