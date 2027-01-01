@@ -63,8 +63,9 @@ details.q summary{padding:22px 0;font-size:22px;transition:color var(--t1)}detai
 .crumb a{text-decoration:none;color:var(--soft)}.crumb a:hover{color:var(--ink)}
 
 /* above: first the words, then the whole flower beneath them */
-.gather{min-height:118svh;align-items:flex-start;padding-block:clamp(51px,10svh,118px) 0}.gather .wrap::before{content:none}
-.join{min-height:calc(100svh + 51px);padding-block:clamp(51px,10svh,118px) 0}.join .wrap::before{content:none}
+.gather{min-height:118svh;align-items:flex-start;padding-block:clamp(51px,10svh,118px) 0}/* the words keep their own dark while the flower travels past */
+:is(.gather,.join) .wrap::before{inset:-51px 0 -51px;background:radial-gradient(closest-side,rgba(9,6,14,.8),rgba(9,6,14,.6) 50%,transparent)}
+.join{min-height:calc(100svh + 51px);padding-block:clamp(51px,10svh,118px) 0}
 
 /* foot: seven colors of one light */
 footer{position:relative;border:0;background:linear-gradient(rgba(9,6,14,.5),rgba(9,6,14,.9) 51px);padding-block:var(--s5) var(--s4)}
@@ -81,7 +82,7 @@ thead th{font-size:15px}
 @media(max-width:900px){:root{--top:67px}.brand{font-size:19px}body #story-open{top:10.5px}
 /* the menu opens the whole sky */
 .menu summary{border:0;box-shadow:var(--rim);background:rgba(255,250,255,.05);position:relative;z-index:2;padding:0 17px}
-.menu div{position:fixed;inset:0;width:auto;height:100dvh;border:0;border-radius:0;padding:var(--top) 29px 29px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;background:radial-gradient(90% 60% at 50% 45%,rgba(70,38,110,.55),transparent),rgba(10,6,16,.93);z-index:1}
+.menu div{position:fixed;inset:0;width:auto;height:100dvh;border:0;border-radius:0;padding:var(--top) 29px 29px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;background:radial-gradient(90% 60% at 50% 45%,rgba(70,38,110,.55),transparent),rgba(10,6,16,.975);z-index:1}
 .menu div a{font:400 39px/1.2 Marcellus,serif;padding:10px 20px}.menu[open] summary{font-size:0}.menu[open] summary::after{content:'Close';font-size:17px}html:has(.menu[open]){overflow:hidden}html:has(.menu[open]) :is(#story-open,.kept){visibility:hidden}.top:has(.menu[open]){z-index:40}.menu[open]~*,.top:has(.menu[open]) .brand{position:relative;z-index:0}
 footer .cols>:first-child{margin-bottom:10px}.center{min-height:130svh}body .spark{top:calc(56svh - 50px)}.places a{padding:15px 0}.gather{min-height:112svh}.join{min-height:92svh}}
 @media(max-width:400px){.top .brand{font-size:17px}}@media(max-width:600px){footer li a{text-wrap:balance}}
