@@ -13,3 +13,5 @@
 .after{display:none}.gift .make{display:none}.gift .after{display:block}.gift .studio canvas{pointer-events:none}.given .hero .lead,.given .hero .row{display:none}
 @media(max-width:900px){#mandala .wrap{grid-template-columns:minmax(0,1fr);gap:26px}#mandala .wrap>div:first-child{position:static}.studio{max-width:min(100%,62svh);margin:auto}}
 @media(prefers-reduced-motion:reduce){.words{animation:none}}
+.hero.slim{min-height:0;height:auto;padding:118px 0 26px;display:block}.hero.slim .wrap{min-height:0;padding-top:0;padding-bottom:0}
+@media(max-width:900px){.hero.slim{padding:96px 0 18px}.hero.slim .lead{margin-bottom:0}}

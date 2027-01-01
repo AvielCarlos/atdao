@@ -2,6 +2,10 @@
    Petal counts follow the traditional lotuses (4, 6, 10, 12, 16, 2, 1000). Scrolling climbs the spine.
    Each <section data-cam="…"> names the view the camera should hold while it is on screen. */
 (() => {
+// The physics genes (src/physics.json): 1 is the strength a trait was built with. ?physics=ripple:1.25 tries a candidate on this screen only.
+const TUNE = {}; for (const s of [document.body.dataset.physics || '', new URLSearchParams(location.search).get('physics') || '']) for (const t of s.split(',')) { const [k, v] = t.split(':'); if (v && isFinite(v)) TUNE[k] = Math.max(0, Math.min(2, +v)); }
+const tuned = window.physics = k => TUNE[k] ?? 1;
+window.field = null;                             // otherwise a browser without WebGL hands other scripts the canvas itself, by its id
 const canvas = document.getElementById('field');
 if (!canvas) return;
 const root = document.documentElement;
@@ -306,8 +310,8 @@ function frame(now) {
   for (const key in goal) if (Array.isArray(goal[key])) cur[key] = cur[key].map((v, i) => lerp(v, goal[key][i], k));
     else { move += Math.abs(goal[key] - cur[key]); cur[key] = lerp(cur[key], goal[key], k); }
   if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt * (share.pace ? share.pace(dt) : 1); }
-  for (let i = 0; i < 3; i++) if (waves[i * 4 + 3]) { const t = waves[i * 4 + 2] += dt, g = start[i] * Math.exp(-t * el[5]) * Math.min(1, t * 9); waves[i * 4 + 3] = t > 3.4 ? 0 : Math.max(g, 1e-6); }
-  { const q = share.pnt, v = share.pull, k2 = 1 - Math.exp(-dt * 9); if (share.to) for (const i of [0, 1]) { const d = (share.to[i] - q[i]) * (i ? 1 : W / H) * k2; v[i] += (d / Math.max(dt, .008) * .55 - v[i]) * (1 - Math.exp(-dt * 6)); q[i] += (share.to[i] - q[i]) * k2; } q[2] += ((share.over && !paused ? .6 + .75 * Math.min(1, window.growth?.() || 0) : 0) - q[2]) * (1 - Math.exp(-dt * 4)); }
+  for (let i = 0; i < 3; i++) if (waves[i * 4 + 3]) { const t = waves[i * 4 + 2] += dt * tuned('spread'), g = start[i] * Math.exp(-t * el[5] * tuned('spread')) * Math.min(1, t * 9); waves[i * 4 + 3] = t > 3.4 ? 0 : Math.max(g, 1e-6); }
+  { const q = share.pnt, v = share.pull, k2 = 1 - Math.exp(-dt * 9); if (share.to) for (const i of [0, 1]) { const d = (share.to[i] - q[i]) * (i ? 1 : W / H) * k2; v[i] += (d / Math.max(dt, .008) * .55 - v[i]) * (1 - Math.exp(-dt * 6)); q[i] += (share.to[i] - q[i]) * k2; } q[2] += ((share.over && !paused ? (.6 + .75 * Math.min(1, window.growth?.() || 0)) * tuned('open') : 0) - q[2]) * (1 - Math.exp(-dt * 4)); }
   draw(); share.seen?.(share.view, dt);
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
   if (!paused || move > .002 || share.busy || now < share.until) kick();

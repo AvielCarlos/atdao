@@ -25,7 +25,7 @@ function add(x, y) {
 const live = ([x, y], i, at, t) => { const s = Math.sin(i * .3 - t * 5) * 4, m = Math.hypot(x, y) || 1; return at === 0 ? [x, y + Math.abs(Math.sin(t * 2)) * 2] : at === 1 ? [x - y / m * s, y + x / m * s] : at === 2 ? [x + Math.sin(i * 1.7 + t * 19) * 1.6, y - Math.abs(Math.sin(i * .9 + t * 11)) * 5]
   : at === 3 ? [x - y * .06 * Math.sin(t * 1.3 + i * .02), y + x * .06 * Math.sin(t * 1.3 + i * .02)] : at === 4 ? [x * (1 + .012 * Math.sin(t * 9 + i * .5)), y * (1 + .012 * Math.sin(t * 9 + i * .5))] : at === 5 ? [x + Math.sin(i * 2.1 + t * 31) * .8, y + Math.cos(i * 2.3 + t * 29) * .8] : [x * (1 + .05 * Math.sin(t * 1.6)), y * (1 + .05 * Math.sin(t * 1.6))]; };
 function paint(now) {
-  const L = line; if (!L) return; const quiet = still(), span = L.gone ? 260 : quiet ? 700 : 950, k = L.end ? Math.min(1, (now - L.end) / span) : 0;
+  const L = line; if (!L) return; const quiet = still(), span = L.gone ? 260 : quiet ? 700 : 950 * (window.physics?.('settle') ?? 1), k = L.end ? Math.min(1, (now - L.end) / span) : 0;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
   if (k >= 1) { const { cx, cy, len, gone } = L; line = null; cv.remove(); if (!gone && len > 60) window.growth?.act(2); if (!gone && len > 60) window.ripple?.(cx, cy, Math.min(500, len / 3)); return; }
   const fold = quiet || L.gone ? 0 : k * k * (3 - 2 * k), size = 1 - .96 * fold, spin = fold * 1.9, fade = L.end ? (fold ? 1 - k ** 4 : 1 - k) : 1, P = quiet ? L.pts : L.pts.map((p, i) => live(p, i, L.at, now / 1000)), parts = 3, step = Math.ceil(P.length / parts) || 1;

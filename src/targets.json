@@ -1,5 +1,5 @@
 {
- "note": "One main search per page. The build reads titles and descriptions from here. No keyword volumes were available when these were chosen (31 Dec 2026); they rest on live Google autocomplete and first-page results for Canada and the US that day.",
+ "note": "One main search per page. The build reads titles and descriptions from here. No keyword volumes were available when these were chosen (31 Dec 2026); they rest on live Google autocomplete and first-page results for Canada and the US that day. candidates are search metadata waiting for their turn in a monthly round: gene is title, description, h1 or questions.",
  "home": {
   "path": "",
   "search": "ascension technologies victoria bc",
@@ -20,7 +20,14 @@
    "connectome ai"
   ],
   "title": "Connectome: A Personal AI Operating System for Your Life",
-  "description": "Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step."
+  "description": "Connectome is a personal AI operating system. Its intelligence, Aura, maps where you are and where you want to be, then helps you take the next real step.",
+  "candidates": [
+   {
+    "gene": "title",
+    "value": "Connectome: A Personal AI That Helps You Take the Next Step",
+    "why": "Says what it does for someone, instead of naming a category."
+   }
+  ]
  },
  "contribute": {
   "path": "contribute/",
@@ -32,7 +39,14 @@
    "contribute to a dao without tokens"
   ],
   "title": "How to Contribute to a DAO: 5 Steps, No Tokens Needed",
-  "description": "How to join and contribute to a DAO in five steps, with nothing to buy. See what contributors do, how points work and what AI agents may and may not do."
+  "description": "How to join and contribute to a DAO in five steps, with nothing to buy. See what contributors do, how points work and what AI agents may and may not do.",
+  "candidates": [
+   {
+    "gene": "title",
+    "value": "How to Join a DAO and Help, With No Tokens to Buy",
+    "why": "People ask how to join more plainly than how to contribute."
+   }
+  ]
  },
  "about": {
   "path": "about/",
@@ -65,7 +79,14 @@
    "platonic solids chakras"
   ],
   "title": "7 Chakra Shapes, Petals and Geometry: Interactive 3D Chart",
-  "description": "See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern."
+  "description": "See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern.",
+  "candidates": [
+   {
+    "gene": "title",
+    "value": "How Many Petals Does Each Chakra Have? Shapes in Live 3D",
+    "why": "Opens with a question people really type."
+   }
+  ]
  },
  "top-websites": {
   "path": "top-websites/",
@@ -110,6 +131,13 @@
    "send someone a mandala"
   ],
   "title": "Mandala Maker Online, Free: Draw With Light and Give It",
-  "description": "Draw a glowing mandala with one finger, free, no sign-up. Breathe with it, save it as a picture, or send it as a link that opens like a flower."
+  "description": "Draw a glowing mandala with one finger, free, no sign-up. Breathe with it, save it as a picture, or send it as a link that opens like a flower.",
+  "candidates": [
+   {
+    "gene": "title",
+    "value": "Draw a Mandala Online and Send It to Someone You Love",
+    "why": "Leads with the gift, which other mandala makers do not offer."
+   }
+  ]
  }
 }

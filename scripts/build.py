@@ -30,6 +30,7 @@ HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load wh
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
 GENES = json.loads((ROOT / "src/genes.json").read_text())   # which traits of the living figure are switched on, by page
 EAR = '''<button type="button" class="ear" data-sound="icon" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>''' if "senses" in GENES["everywhere"] else ""
+PHYSICS = json.loads((ROOT / "src/physics.json").read_text())["traits"]
 GROWN = "So that it can answer you more fully as you return, it keeps the number of days you have visited, your minutes of use and how many things you have done. The lines you draw are kept for your mandala. In European time zones these last only until you close the tab. " if "grow" in GENES["everywhere"] else ""
 FORGET = '<p><button type="button" class="btn" data-forget hidden>Forget me and start fresh</button></p><p role="status" data-forgot></p>' if "grow" in GENES["everywhere"] else ""
 SOUND = '<button type="button" data-sound hidden>Turn sound on</button>' if "senses" in GENES["everywhere"] else ""
@@ -231,6 +232,8 @@ def page(key, body, dim=1):
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
     on = GENES["everywhere"] + GENES.get(key, [])
     genes = f' data-genes="{" ".join(on)}"' if on else ""
+    tuned = ",".join(f"{k}:{t['now']:g}" for k, t in PHYSICS.items() if t["now"] != 1)          # only what differs from how it was built
+    genes += f' data-physics="{tuned}"' if tuned else ""
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
     count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
