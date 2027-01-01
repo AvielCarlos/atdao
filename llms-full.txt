@@ -262,7 +262,7 @@ It may sit under another level, have no article of its own, or be looked up too 
 Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates.
 
 ### What counts as creative work?
-Any site made mainly for enjoying, finding or making creative work: music, concerts and theatre, film and video, books and comics, pictures and design, and the tools to make your own. Social networks are left out, and games sit under Vitality. Concert and ticket sites count here and under Aventi, because a live show is both.
+Any site made mainly for enjoying, finding or making creative work: music and live shows, theatre, dance and opera, film and video, books and poetry, pictures and sculpture, games, radio, crafts, fashion and architecture, and the tools to make your own. Social networks are left out. Live event sites count here and under Aventi, and games count here and under Vitality, because they are both.
 
 ### How was this list made?
 We chose which websites belong to personal AI. Their order comes only from how often people around the world opened each site’s own article on Wikipedia over four weeks. It is not a count of Google searches or of visits.

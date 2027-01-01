@@ -269,8 +269,10 @@ def ranks(rows, d): return "".join(f'<li><em>{k}</em>{tlogo(i, d)}<div><b>{e(TOP
 def kinds(t):
     """The first three of every form inside a topic, such as music or film."""
     if "forms" not in t: return ""
+    every = json.loads((ROOT / "src/top-catalog.json").read_text())["sites"]
+    none = lambda f: f'<p class="note">{e(", ".join(every[q][0] for q in f["sites"][:-1]) + " and " + every[f["sites"][-1]][0])} belong here, but we have no usable numbers for them yet.</p>'
     top = lambda f: TOP["lists"].get(f"topic:{t['id']}:{f['name']}", [])
-    return f'''<section class="band" id="forms" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><h2>The first three of every kind</h2><div class="forms">{"".join(f'<div><h3>{e(f["name"])}</h3><ol>' + "".join(f'<li>{tlogo(i, 2)}<b>{e(TOP["sites"][i][0])}</b><small>{n:,}</small></li>' for i, n, _ in top(f)) + "</ol></div>" for f in t["forms"] if top(f))}</div></div></section>'''
+    return f'''<section class="band" id="forms" data-cam="above" data-side="0" data-dim=".22"><div class="wrap pane"><h2>The first three of every kind</h2><div class="forms">{"".join(f'<div><h3>{e(f["name"])}</h3>' + (none(f) if not top(f) else "<ol>" + "".join(f'<li>{tlogo(i, 2)}<b>{e(TOP["sites"][i][0])}</b><small>{n:,}</small></li>' for i, n, _ in top(f)) + "</ol>") + "</div>" for f in t["forms"])}</div></div></section>'''
 def topdata(keys, rows=None):
     d = {"sites": {x[0]: TOP["sites"][x[0]] for x in rows}, "lists": {"here": rows}} if rows else {k: TOP[k] for k in keys} | {"lists": {c: v for c, v in TOP["lists"].items() if c[:6] != "topic:"}}
     return f'<script type="application/json" id="top-data">{json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>'
