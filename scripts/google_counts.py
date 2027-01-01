@@ -51,6 +51,7 @@ def counts(sites, last, only=None):
     """Returns ({code or 'world': {site: searches}}, {code: country name}). only: a few country codes, for a cheap test."""
     w, newest = words(sites), (int(last[:4]), int(last[5:7])); inside = json.loads((ROOT / "src/top-words.json").read_text())["in_country"]
     lands = {x["country_iso_code"]: x for x in call("locations")[0]["result"] if x["location_type"] == "Country" and x["country_iso_code"]}
+    print(f"Google has {len(lands)} countries; newest month {last[:7]}")
     if only: lands = {c: lands[c] for c in only}
     names = {c: x["location_name"] for c, x in lands.items()}
     kept = json.loads(PENDING.read_text()) if PENDING.exists() and not only else {}
