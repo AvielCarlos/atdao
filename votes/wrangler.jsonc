@@ -1,0 +1,12 @@
+{
+  // Not deployed. The steps are in README.md.
+  "name": "atdao-votes",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },          // no request logs, so no network addresses are kept
+  "vars": { "SITE": "https://atdao.org", "HOST": "atdao.org" },
+  "triggers": { "crons": ["5 0 * * *"] },         // just after midnight UTC: add up yesterday and delete its codes
+  "d1_databases": [{ "binding": "DB", "database_name": "atdao-votes", "database_id": "FILL-IN-AFTER-CREATING" }]
+}

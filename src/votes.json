@@ -1,0 +1,1 @@
+{"note": "Votes and ideas about the seven levels. api is the address of votes/worker.js once it runs, key is its public Turnstile site key. While either is empty, nothing is added to the site and the privacy page doesn't mention it. Steps: votes/README.md.", "api": "", "key": ""}
