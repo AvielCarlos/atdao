@@ -9,4 +9,7 @@ for k in way: assert f'id="{k}"' in h
 for k, r in D["levels"].items():
     if "watch" in r: assert (r["paused"] in box) == bool(seen.get(r["watch"], {}).get("offline")), f"{k} says the wrong thing about being open"
 assert "atdao.org/#" not in box and "made up" not in box
+for li in re.findall(r"<li data-id.*?</li>", box): assert "--n:" in li, "every level on the route keeps its own color: " + li
+for k, r in D["levels"].items():
+    if not any(r["access"].values()): assert "<small>" in re.search(f'<li data-id="{k}".*?</li>', box)[0], f"{k} has nothing open, and the route does not say so"
 print("ok: route", " > ".join(way))

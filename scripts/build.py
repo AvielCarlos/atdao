@@ -344,13 +344,17 @@ def orbs(v):
 LEAD = {t["at"]: k for k, t in TP.items()}
 
 STARS = json.loads((ROOT / "src/stars.json").read_text())
+def idea(v):
+    """A concept told as its steps, and plainly as a concept."""
+    i = v.get("idea")
+    return f'<p class="lead-in">{e(i["lead"])}</p><ol class="steps">{"".join(f"<li>{e(s)}</li>" for s in i["steps"])}</ol><p class="lead-in">{e(i["end"])}</p>' if i else ""
 def star(v):
     """The star tetrahedron round a level: six words as plain buttons, which assets/merkaba.js lifts onto its points, and the way to its inner shape."""
     d = STARS["levels"][v["id"]]; t = TP.get(LEAD.get(v["at"]))
     side = lambda s: "".join(f'<button type="button" class="pt" data-own-drag data-s="{s}" data-k="{k}" aria-haspopup="dialog"><b>{e(w)}</b><small>{e(sites[0][0])}</small></button>' for k, (w, _, sites) in enumerate(d[s]))
     top = f'<p><a href="{href(0, t["path"])}">See the top 10 websites for {e(t["topic"])}</a></p>' if t else ""
     inside = '<p class="inside"><button type="button">Solve its six points to wake the inner shape</button></p>' + (f'<p class="names">{e(STARS["names"])}</p>' if v["id"] == "connectome" else "") + top
-    return f'''<div class="merk" data-at="{v["at"]}" data-id="{v["id"]}"><details class="deeper"><summary>Go deeper</summary><p class="why">{e(v["more"])}</p><p class="core"><b>{e(d["c"][0])}</b> {e(d["c"][1])}</p>{inside}</details><div class="two"><div class="w"><h3><i></i>As the world knows it</h3>{side("w")}</div><div class="t"><h3><i></i>{e(d["c"][0])}</h3>{side("t")}</div></div><button type="button" class="heart" data-own-drag tabindex="-1" aria-hidden="true"></button></div>'''
+    return f'''<div class="merk" data-at="{v["at"]}" data-id="{v["id"]}"><details class="deeper"><summary>Go deeper</summary><p class="why">{e(v["more"])}</p>{idea(v)}<p class="core"><b>{e(d["c"][0])}</b> {e(d["c"][1])}</p>{inside}</details><div class="two"><div class="w"><h3><i></i>As the world knows it</h3>{side("w")}</div><div class="t"><h3><i></i>{e(d["c"][0])}</h3>{side("t")}</div></div><button type="button" class="heart" data-own-drag tabindex="-1" aria-hidden="true"></button></div>'''
 SKY = '<script type="application/json" id="merk-data">' + json.dumps(STARS["levels"], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n" if "stars" in GENES.get("home", []) else ""
 
 BELL = '<button type="button" class="bell" data-bell hidden aria-label="A silent bell. Ring it to let this site make sound"></button>' if "senses" in GENES["everywhere"] else ""          # at the throat, where the old texts place sound
@@ -375,7 +379,7 @@ def route():
     L = {v["id"]: v for v in LV}; R = {k: (sum((2 if c == "doIt" else 1) * ok for c, ok in ease(r).items()) / 6, r.get("paused", r["open"]) if ease(r) != r["access"] else r["open"]) for k, r in ROUTE["levels"].items() if k in L}; hue = {k: CH[L[k]["at"]]["hue"] for k in R}
     way = sorted(R, key=lambda k: (-R[k][0], not ease(ROUTE["levels"][k])["works"], L[k]["at"]))
     picks = "".join(f'<a href="#{k}" data-id="{k}" style="--c:{hue[k]}">{e(say)}</a>' for k, say in ROUTE["needs"].items() if k in R)
-    steps = "".join(f'<li data-id="{k}"{"" if R[k][0] else ' class="shut"'}><a href="#{k}" style="--n:{hue[k]}">{e(L[k]["name"])}</a></li>' for k in way)
+    steps = "".join(f'<li data-id="{k}"{"" if R[k][0] else ' class="shut"'}><a href="#{k}" style="--n:{hue[k]}">{e(L[k]["name"])}</a>{"" if R[k][0] else f'<small>{e(ROUTE["levels"][k].get("shut", "nothing open yet"))}</small>'}</li>' for k in way)
     why = "".join(f'<tr><th scope="row">{e(L[k]["name"])}</th><td>{R[k][0]:.0%}</td><td style="white-space:normal;color:var(--soft)">{e(R[k][1])}</td></tr>' for k in way)
     return f'''<div class="route"><details class="ask-need"><summary class="btn main"><h2 id="need">What do you need today?</h2></summary><div class="picks" role="group" aria-labelledby="need">{picks}</div><p class="says" role="status">Or start with what is easiest to step into today:</p><ol>{steps}</ol>
 <details class="whyso"><summary>Why this order?</summary><p>Your own answer comes first. The rest follow by how easily you can step in today: whether you can do something there, whether it is working, and whether it is free, open everywhere and needs no account.</p><table><thead><tr><th scope="col">Level</th><th scope="col">Ease</th><th scope="col">Today</th></tr></thead><tbody>{why}</tbody></table></details></details></div>'''
