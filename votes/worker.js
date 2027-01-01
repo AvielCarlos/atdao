@@ -1,4 +1,4 @@
-/* Receives votes and ideas about the centers of the seven levels. Runs on Cloudflare Workers with a D1 database (schema.txt).
+/* Receives votes and ideas about the centers of the seven levels. Runs on Cloudflare Workers with a D1 database (schema.sql).
    It only collects and adds up. It can't change a page, and nothing anyone writes is shown until the owner opens it.
    GET /open   the questions people can vote on, with the result so far
    POST /vote  { idea, choice: 'idea' | 'now' | 'none', why: 'truer' | 'clearer' | 'moves' | '', token }
