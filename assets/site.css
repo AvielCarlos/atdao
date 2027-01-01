@@ -211,3 +211,6 @@ button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:
 @media(max-width:900px),(max-aspect-ratio:95/100){.path .copy{width:auto}.map{display:block;min-height:calc(100svh - 72px)}.stops b{font-size:1.2rem}.stops a{padding-left:24px}.stops a::before{width:15px}}
 q{quotes:'“' '”'}
 .kept{position:fixed;width:max-content;max-width:calc(100vw - 32px);left:50%;bottom:calc(76px + env(safe-area-inset-bottom));translate:-50% 0;z-index:30;padding:11px 20px;border-radius:99px;background:#170f20;border:1px solid var(--line)}
+/* when a mouse leaves the page, the page rests a little darker until it is back (the "away" part of assets/site.js) */
+body::after{content:'';position:fixed;inset:0;z-index:90;pointer-events:none;background:#06040a;opacity:0;transition:opacity .6s ease-out}body.away::after{opacity:.3;transition:opacity 1.2s ease-in-out}
+@media print,(prefers-contrast:more){body::after{content:none}}
