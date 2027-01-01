@@ -209,8 +209,9 @@ const share = window.field = { zoom: 0, swell: null, coreAt: i => i === 6 ? 1.05
   push: (x, y) => { let a = 0, b = 0; for (let i = 0; i < 12; i += 4) { const g = waves[i + 3]; if (g < .004) continue; const p = (x - waves[i]) * W / H, q = y - waves[i + 1], l = Math.hypot(p, q), f = l - waves[i + 2] * el[0], n = Math.exp(-f * f * el[2]) * g * .085, k = Math.cos(f * el[1]) * n / Math.max(l, .01); a += (p - q * el[3]) * k; b += (q + p * el[3]) * k + n * el[4]; } return [a, b]; } };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 const formOf = (f, i) => i === 0 || f === -5 ? 0 : f >= 0 ? [1, 3, 4, 5, 6, 7, 8][f] : f === -2 ? 8 : 9;                        // which form mind.js takes in each view
-let marks = [];
-const measure = () => { marks = sections.map(s => { const r = s.el.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
+let marks = [], ends = [];
+// a level arrives at marks and holds until ends. Upright screens show the figure above the words, so there it has to arrive with the top of its section, not the middle
+const measure = () => { const tall = innerWidth < innerHeight; marks = []; ends = []; for (const s of sections) { const r = s.el.getBoundingClientRect(), top = r.top + scrollY, mid = top + r.height / 2, up = tall && s.v.f >= 0, at = up ? Math.min(mid, top + innerHeight * .5) : mid; marks.push(at); ends.push(up ? Math.max(at, top + r.height - innerHeight * .5) : at); } };
 const weights = f => Array.from({ length: 7 }, (_, i) => f >= 0 ? (i === f ? 1 : .045) : f === -5 ? (i === 6 ? 1.5 : 3.1) : f === -1 ? 1.2 : f === -2 ? [1.5,1.4,1.3,1.1,.95,.9,.36][i] : f === -4 || f === -6 ? [.3,.12,.05,.05,.05,.05,.05][i] : .1);
 const hueOf = f => f >= 0 ? HUE[f] : f === -5 ? [.34,.24,.56] : f === -1 ? [.42,.3,.72] : f === -2 ? [.52,.36,.8] : f === -4 || f === -6 ? [.6,.4,.18] : [.7,.22,.3];
 const floorOf = f => ({ '-6': 1.25, '-4': 1.25, '-3': 1, '-2': .5, 0: .5 })[f] ?? .3, domeOf = f => ({ '-4': 1.15, '-3': .4, '-2': 0, '-1': .45, 0: .12 })[f] ?? 0;
@@ -219,7 +220,7 @@ function target() {
   const y = scrollY + innerHeight / 2; let i = 0;
   if (!marks.length) return null;
   while (i < marks.length - 1 && y > marks[i + 1]) i++;
-  const j = Math.min(i + 1, marks.length - 1), raw = j === i ? 0 : Math.min(1, Math.max(0, (y - marks[i]) / (marks[j] - marks[i])));
+  const j = Math.min(i + 1, marks.length - 1), raw = j === i ? 0 : Math.min(1, Math.max(0, (y - ends[i]) / (marks[j] - ends[i])));
   const t = ease(Math.min(1, Math.max(0, (raw - .12) / .76))), a = sections[i].v, b = sections[j].v, o = {};
   for (const k of ['y', 'd', 'pitch', 'yaw', 'roll', 'x']) o[k] = lerp(a[k], b[k], t);
   const wa = weights(a.f), wb = weights(b.f), ha = hueOf(a.f), hb = hueOf(b.f);
@@ -268,7 +269,7 @@ function draw() {
   if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
   dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
   c.yaw += px * .16; c.pitch += py * .08;
-  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? (root.classList.contains('stars') ? .28 : .42) * cur.up * (1 - cur.path) * (1 - z) : 0;
+  const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0;
   if (stops) label(vp, offX, offY);
   share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
   const M = [], C = [];
