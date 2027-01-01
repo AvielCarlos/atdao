@@ -1,0 +1,11 @@
+{
+  // Will run at https://atdao-forms.atdao.workers.dev. The steps are in README.md.
+  "name": "atdao-forms",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },          // no request logs, so no network addresses are kept
+  "triggers": { "crons": ["10 0 * * *"] },        // just after midnight UTC: delete yesterday's counting codes
+  "d1_databases": [{ "binding": "DB", "database_name": "atdao-forms", "database_id": "" }]
+}
