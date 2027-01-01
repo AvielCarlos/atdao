@@ -2,6 +2,16 @@
  "note": "The topic of each chakra on /top-websites/ and the sites that may be ranked under it, as Wikidata ids from src/top-catalog.json. Which topic a site belongs to is our own choice; the order inside a topic comes only from the counts. 'at' counts up from the root.",
  "topics": [
   {
+   "at": 0,
+   "id": "giving-back",
+   "name": "Giving back",
+   "topic": "giving and helping",
+   "search": "top charity websites",
+   "title": "Top Giving and Charity Websites: The Root Leaderboard",
+   "line": "Charities, fundraisers and places to help.",
+   "sites": ["Q470110", "Q1164246", "Q5574625", "Q1425406", "Q740308", "Q1282139", "Q117892", "Q267941", "Q5583655", "Q49330", "Q42970", "Q1192980", "Q109179", "Q655286", "Q215934", "Q81307", "Q5565607", "Q110938034"]
+  },
+  {
    "at": 1,
    "id": "vitality",
    "name": "Vitality",
@@ -40,6 +50,16 @@
    "title": "Top Job and Service Websites: The Throat Leaderboard",
    "line": "Where people find work, and find help.",
    "sites": ["Q213660", "Q780442", "Q788500", "Q8073715", "Q1045367", "Q20714323", "Q65944364", "Q22909236", "Q17077936", "Q17019647", "Q5410132", "Q28135582", "Q3344170", "Q20873932", "Q7021239"]
+  },
+  {
+   "at": 5,
+   "id": "ivive",
+   "name": "iVive",
+   "topic": "health and learning",
+   "search": "top health and learning websites",
+   "title": "Top Health and Learning Websites: Third Eye Leaderboard",
+   "line": "Looking after yourself, and growing what you know.",
+   "sites": ["Q7817", "Q1130172", "Q2918660", "Q918396", "Q180686", "Q94887", "Q494817", "Q5455414", "Q16927658", "Q4117596", "Q390551", "Q499962", "Q64363662", "Q13884156"]
   },
   {
    "at": 6,
