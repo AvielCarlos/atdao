@@ -4,17 +4,20 @@
    There is no way to read the totals from outside. The owner reads them in Cloudflare (README.md). */
 const PAGE = /^atdao\.org\/(?:[a-z0-9-]{1,40}\/){0,3}$/, KEY = '[a-z0-9-]{1,60}';
 const STEP = new RegExp(`^atdao (?:time ${KEY} (?:10|30|60|120|300|600)|session (?:10|30|60|120|300|600|1200|1800)|nth (?:\\d|1\\d|2[0-7])|depth ${KEY} (?:25|50|75|100)|acts ${KEY} (?:1|3|10|30)|from (?:search|ai|social|ours|elsewhere|direct)|(?:asked|freedom) ${KEY}|helped ${KEY} (?:yes|no))$`);
-export const known = t => t.length <= 140 && (PAGE.test(t) || STEP.test(t));
+/* Each site may send only its own names. To add one, give it a line here. */
+const LINKS = /^(?:links\.atdao\.org\/|links helped (?:yes|no)|links helped by (?:talk|safety|health|food|rights|learn|give))$/, HOME = 'https://atdao.org';
+const SITES = new Map([[HOME, t => PAGE.test(t) || STEP.test(t)], ['https://links.atdao.org', t => LINKS.test(t)]]);
+export const known = (t, site = HOME) => t.length <= 140 && !!SITES.get(site)?.(t);
 export const NAMES = 2000, PER_DAY = 40000;      // most different things, and most counts, in one day. Each count writes two rows, and the free plan allows 100,000 a day
 
 export default {
   async fetch(req, env) {
-    const site = env.SITE || 'https://atdao.org', say = (status, extra = {}) => new Response(null, { status, headers: { 'Access-Control-Allow-Origin': site, Vary: 'Origin', 'Cache-Control': 'no-store', ...extra } });
+    const from = req.headers.get('Origin'), site = SITES.has(from) ? from : HOME, say = (status, extra = {}) => new Response(null, { status, headers: { 'Access-Control-Allow-Origin': site, Vary: 'Origin', 'Cache-Control': 'no-store', ...extra } });
     if (new URL(req.url).pathname !== '/count') return say(404);
     if (req.method !== 'POST') return say(405, { Allow: 'POST' });
-    if (req.headers.get('Origin') !== site) return say(403);
+    if (from !== site) return say(403);
     if (+(req.headers.get('Content-Length') || 0) > 600) return say(413);
-    const what = await req.text(); if (!known(what)) return say(400);
+    const what = await req.text(); if (!known(what, site)) return say(400);
     const day = new Date(env.CLOCK?.() ?? Date.now()).toISOString().slice(0, 10);
     try {
       const run = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).run()).meta.changes;

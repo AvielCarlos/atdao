@@ -18,6 +18,13 @@ const before = rows();
 assert.equal(await call('hello'), 400); assert.equal(await call('x'.repeat(5000)), 400); assert.equal(await call('atdao.org/', { origin: 'https://evil.test' }), 403); assert.equal(await call('', { method: 'GET' }), 405); assert.equal(await call('atdao.org/', { path: '/' }), 404);
 assert.deepEqual(rows(), before); assert(!/203\.0|Someone/.test(JSON.stringify(rows())), 'nothing about the person');
 
+// Another site sends only its own names, and nobody can borrow them.
+const links = { origin: 'https://links.atdao.org' };
+for (const t of ['links.atdao.org/', 'links helped yes', 'links helped no', ...['talk', 'safety', 'health', 'food', 'rights', 'learn', 'give'].map(x => 'links helped by ' + x)]) { assert.equal(await call(t, links), 204, t); assert.equal(await call(t), 400, t); }
+for (const t of ['links helped by money', 'links helped', 'atdao.org/', 'atdao helped home yes', 'links helped yes ']) assert.equal(await call(t, links), 400, t);
+const allow = async origin => (await worker.fetch(new Request('https://c.test/count', { method: 'POST', headers: { Origin: origin }, body: 'x' }), env)).headers.get('Access-Control-Allow-Origin');
+assert.equal(await allow('https://links.atdao.org'), 'https://links.atdao.org'); assert.equal(await allow('https://evil.test'), 'https://atdao.org');
+
 // A flood: new names stop at one limit, all counting stops at the other, and the next day starts again.
 db.exec(`WITH RECURSIVE i(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM i WHERE x < ${NAMES}) INSERT OR IGNORE INTO seen SELECT '2027-02-02', 'f' || x, 1 FROM i`);
 await call('atdao asked about'); assert(!rows().some(r => r.what === 'atdao asked about'), 'no new names'); await call('atdao.org/'); assert.equal(rows().find(r => r.day === '2027-02-02' && r.what === 'atdao.org/').n, 2, 'known ones go on');
