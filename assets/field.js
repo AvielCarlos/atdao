@@ -77,7 +77,7 @@ for (let i = 0; i < 6; i++) {
 const crown = LEAF.length / 8;
 for (let t = 0; t < 20; t++) {
   const f = t / 19, n = 50, out = 1.66 * (1 - f) ** .8 + .3;
-  for (let k = 0; k < n; k++) petal({ a: (k + (t % 2) / 2 + t * .11) / n * TAU, r0: .16 + .12 * (1 - f), len: out, w: .05 + .1 * (1 - f * .6), lift: .12 + 2.3 * f * f + .55 * f, cup: .5, y: -.06 + .1 * f, g: t % 2 ? G.inner(6) : G.lotus(6) });
+  for (let k = 0; k < n; k++) petal({ a: (k + (t % 2) / 2 + t * .11) / n * TAU, r0: .02 + .05 * (1 - f), len: out + .17, w: .05 + .1 * (1 - f * .6), lift: .12 + 2.3 * f * f + .55 * f, cup: .5, y: -.06 + .1 * f, g: t % 2 ? G.inner(6) : G.lotus(6) });
 }
 leaves.push([crown, LEAF.length / 8 - crown]); circle(2.45, -.1, G.lotus(6), .8);
 
@@ -180,7 +180,7 @@ vec3 skin=.5+.5*cos(6.2832*(f*1.15+t*.45+id*.3+beat*.012+vec3(0.,.33,.67)));c+=m
 vec3 R=reflect(-v,n);float h=pow(max(dot(R,L),0.),60.),h2=pow(max(dot(R,normalize(vec3(.7,.3,.6))),0.),24.);c+=vec3(1.,.97,.92)*h*.9+skin*h2*.14;
 float edge=smoothstep(1.-ws*1.8-.02,1.,s)*(1.-small*.6)+smoothstep(1.-wt*2.-.01,1.,t);c+=pale*clamp(edge,0.,1.)*.62;
 float run=pow(max(0.,.5+.5*cos(6.2832*(t*.6-beat*.09+id*.2))),10.);c+=pale*run*(.05+.2*edge+.25*rib);
-float al=op*clamp(.72+.2*rim+.25*born+.3*edge,0.,1.);o=vec4(c*lum*op,al);}`);
+float al=op*clamp(.72+.2*rim+.25*born+.3*edge,0.,1.);c/=max(1.,max(c.r,max(c.g,c.b))*.72);o=vec4(c*lum*op,al);}`);
 
 dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,beat,px,sp;out float a;out float m;${WAVE}${LENS}
 void main(){vec3 q=p.xyz;float lo=-5.,h=31.;q.y=lo+mod(q.y-lo+time*(.05+.14*p.w),h);float r=time*.03*(.4+p.w);q.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*q.xz;
@@ -244,7 +244,7 @@ function target() {
   for (const k of ['y', 'd', 'pitch', 'yaw', 'roll', 'x']) o[k] = lerp(a[k], b[k], t); o.oy = lerp(a.oy || 0, b.oy || 0, t);
   const wa = weights(a.f), wb = weights(b.f), ha = hueOf(a.f), hb = hueOf(b.f);
   o.w = wa.map((v, k) => lerp(v, wb[k], t)); o.h = ha.map((v, k) => lerp(v, hb[k], t));
-  o.floor = lerp(floorOf(a.f), floorOf(b.f), t); o.dome = lerp(domeOf(a.f), domeOf(b.f), t); o.earth = lerp(+(a.f === -4 || a.f === -6), +(b.f === -4 || b.f === -6), t); o.path = lerp(+(a.f === -5), +(b.f === -5), t);
+  o.floor = lerp(floorOf(a.f), floorOf(b.f), t); o.dome = lerp(domeOf(a.f), domeOf(b.f), t); o.earth = lerp(+(a.f === -4 || a.f === -6), +(b.f === -4 || b.f === -6), t); o.path = lerp(+(a.f === -5), +(b.f === -5), t); o.all = lerp(+(a.d === 30), +(b.d === 30), t);
   o.dim = lerp(sections[i].dim, sections[j].dim, t); o.rest = lerp(sections[i].rest, sections[j].rest, t);      // where words stand in the middle, the flowers behind them rest
   o.at = weights(-9).map((_, k) => lerp(+(a.f === k), +(b.f === k), t));
   o.open = lerp(a.f === -2 ? 1 : 0, b.f === -2 ? 1 : 0, t);
@@ -288,7 +288,7 @@ function draw() {
   const aspect = W / H, tall = aspect < .95, c = { ...cur };
   if (tall) { c.d *= cur.fit; c.x = -.52 * cur.path; }
   dimAll = cur.dim; const z = share.zoom; c.d *= 1 - .5 * z; c.x *= 1 - z;
-  c.oy = cur.oy; c.yaw += px * .16; c.pitch += py * .08;
+  if (!tall) c.d *= 1 + .42 * cur.all; c.oy = cur.oy - (tall ? 0 : .13 * cur.all);      /* all seven fit under the header */ c.yaw += px * .16; c.pitch += py * .08;
   const offX = c.x, [{ eye, vp, r, u, f }, offY] = stand(c, viewProj(c, aspect), c.oy + (tall ? (root.classList.contains('stars') ? .28 - .06 * cur.at[6] : .42) * cur.up * (1 - cur.path) * (1 - z) : 0), aspect, 1 - z);
   if (stops) label(vp, offX, offY);
   share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, beat, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
