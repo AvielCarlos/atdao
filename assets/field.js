@@ -133,42 +133,45 @@ const prog = (v, f) => { const p = gl.createProgram(), h = '#version 300 es\npre
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(p, n); }
   return { p, u }; };
-const HEAD = `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 C[${N_GROUPS}]; uniform vec2 off;`;
+/* up to three ripples at once (x, y, age, strength): how far the front pushes a point on screen, and how bright it makes it. ripple.js sends them */
+const WAVE = `uniform vec4 R[3];uniform float rasp;vec3 wave(vec2 s){vec3 o=vec3(0.);for(int i=0;i<3;i++){vec2 e=(s-R[i].xy)*vec2(rasp,1.);float l=length(e),f=l-R[i].z*1.7,g=exp(-f*f*20.)*R[i].w;o.xy+=e/max(l,.01)*cos(f*9.)*g;o.z+=g;}o.xy*=vec2(.085/rasp,.085);return o;}`;
+const HEAD = WAVE + `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 C[${N_GROUPS}]; uniform vec2 off;`;
 
 let bgP, lineP, meshP, dustP;
 try {
 bgP = prog(`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`,
-`uniform vec2 res,at;uniform vec3 hue;uniform float dim;out vec4 o;
+`uniform vec2 res,at;uniform vec3 hue;uniform float dim;out vec4 o;${WAVE}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 p=(gl_FragCoord.xy/res*2.-1.);vec2 q=(p-at)*vec2(res.x/res.y,1.);float d=length(q);
 vec3 deep=hue*.045+vec3(.012,.011,.02);vec3 c=deep+hue*(.2*exp(-d*d*1.1)+.06*exp(-d*.9))*dim;
-c*=1.-.35*smoothstep(.6,1.9,length(p));o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
+c*=1.-.35*smoothstep(.6,1.9,length(p));float k=wave(p).z;c+=(hue*.4+.06)*k*k;o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
 
 lineP = prog(`layout(location=0)in vec2 q;layout(location=1)in vec3 a;layout(location=2)in vec3 b;layout(location=3)in vec2 t;layout(location=4)in vec2 g;
 ${HEAD}uniform vec2 res;uniform float px;out float d;out float w;out float gw;out float vt;out vec4 col;flat out float gi;
 void main(){int i=int(g.x);vec4 A=VP*M[i]*vec4(a,1.),B=VP*M[i]*vec4(b,1.);float n=.15;
 if(A.w<n&&B.w<n){gl_Position=vec4(2.,2.,2.,1.);return;}
 if(A.w<n)A=mix(A,B,(n-A.w)/(B.w-A.w));if(B.w<n)B=mix(B,A,(n-B.w)/(A.w-B.w));
+A.xy+=off*A.w;B.xy+=off*B.w;vec3 wa=wave(A.xy/A.w),wb=wave(B.xy/B.w);A.xy+=wa.xy*A.w;B.xy+=wb.xy*B.w;
 vec2 sa=A.xy/A.w*res,sb=B.xy/B.w*res,dir=sb-sa;float l=length(dir);dir=l>1e-4?dir/l:vec2(1.,0.);
 vec4 P=mix(A,B,q.x);float k=clamp(9./P.w,.35,2.2);w=g.y*px*k*.62;gw=px*(3.+5.*k)*(.55+.45*g.y);float r=w+gw*1.6;d=q.y*r;
-P.xy+=vec2(-dir.y,dir.x)*q.y*r/res*2.*P.w*.5;P.xy+=off*P.w;gl_Position=P;vt=mix(t.x,t.y,q.x);gi=g.x;
-col=C[i];col.a*=smoothstep(.2,1.6,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
+P.xy+=vec2(-dir.y,dir.x)*q.y*r/res*2.*P.w*.5;gl_Position=P;vt=mix(t.x,t.y,q.x);gi=g.x;
+col=C[i];col.a*=(1.+1.3*mix(wa.z,wb.z,q.x))*smoothstep(.2,1.6,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
 `in float d,w,gw,vt;in vec4 col;flat in float gi;uniform float time;out vec4 o;
 void main(){float x=abs(d),core=1.-smoothstep(max(w-.7,0.),w+.7,x),glow=exp(-x*x/(gw*gw))*.16;
 float k=gi>20.5&&gi<21.5?7.:1.;float pulse=pow(.5+.5*cos(6.2832*(vt*k-time*(k>2.?.32:.09))),k>2.?18.:8.);
 float e=.5+pulse*(k>2.?2.6:.75);o=vec4((mix(col.rgb,vec3(1.),core*(.16+.4*pulse))*core*.72+col.rgb*glow)*e*col.a,1.);}`);
 
 meshP = prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 g;${HEAD}uniform vec3 eye;out vec3 vn;out vec3 ve;out float u;out vec4 col;flat out float sp;
-void main(){int i=int(g.x);sp=i>13?.22:.03;vec4 W=M[i]*vec4(p,1.);vn=mat3(M[i])*n;ve=eye-W.xyz;u=g.y;vec4 P=VP*W;P.xy+=off*P.w;gl_Position=P;col=C[i];
+void main(){int i=int(g.x);sp=i>13?.22:.03;vec4 W=M[i]*vec4(p,1.);vn=mat3(M[i])*n;ve=eye-W.xyz;u=g.y;vec4 P=VP*W;P.xy+=off*P.w;vec3 k=wave(P.xy/max(P.w,.1));P.xy+=k.xy*P.w;gl_Position=P;col=C[i];col.a*=1.+k.z;
 col.a*=smoothstep(.3,2.,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
 `in vec3 vn,ve;in float u;in vec4 col;flat in float sp;out vec4 o;void main(){vec3 v=normalize(ve),n=normalize(vn);float f=abs(dot(n,v)),rim=pow(1.-f,2.4);
 vec3 l=normalize(vec3(.4,.85,.3));float s=pow(abs(dot(n,normalize(l+v))),40.);
 o=vec4((col.rgb*(.035+.2*rim+.13*u*u*u)+vec3(1.,.96,.9)*s*sp)*col.a,1.);}`);
 
-dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,px,sp;out float a;out float m;
+dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,px,sp;out float a;out float m;${WAVE}
 void main(){vec3 q=p.xyz;float lo=-5.,h=31.;q.y=lo+mod(q.y-lo+time*(.05+.14*p.w),h);float r=time*.03*(.4+p.w);q.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*q.xz;
-vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;gl_Position=P;gl_PointSize=clamp(px*(1.+p.w*2.)*13./w,1.,11.*px);m=(q.y+1.)/20.;
-a=smoothstep(.6,3.,w)*(1.-smoothstep(16.,44.,w))*(.35+.65*sin(time*(.3+p.w)+p.x*9.)*.5+.3);}`,
+vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;vec3 k=wave(P.xy/max(w,.1));P.xy+=k.xy*w*1.6;gl_Position=P;gl_PointSize=clamp(px*(1.+p.w*2.)*13./w,1.,11.*px);m=(q.y+1.)/20.;
+a=smoothstep(.6,3.,w)*(1.-smoothstep(16.,44.,w))*(.35+.65*sin(time*(.3+p.w)+p.x*9.)*.5+.3)*(1.+2.*k.z);}`,
 `in float a,m;uniform vec3 H[7];uniform float dim;out vec4 o;void main(){vec2 c=gl_PointCoord*2.-1.;float d=dot(c,c);if(d>1.)discard;
 float x=clamp(m,0.,.999)*6.;int i=int(x);vec3 h=mix(H[i],H[min(i+1,6)],fract(x));o=vec4(mix(h,vec3(1.),.35)*exp(-d*3.5)*a*.55*dim,1.);}`);
 } catch (err) { console.warn('field:', err.message); root.classList.add('no-gl'); return; }
@@ -192,7 +195,10 @@ for (let i = 0; i < 7; i++) VIEWS[i] = { y: STEP * i + .12, d: i === 6 ? 9.4 : 8
 const ready = [...(document.body.dataset.ready || '1111111')].map(Number), stops = document.querySelector('.stops'), marksAt = stops ? [...stops.children] : [], phone = matchMedia('(max-width:900px),(max-aspect-ratio:95/100)');
 const sections = [...document.querySelectorAll('[data-cam]')].filter(el => el.getClientRects().length).map(el => ({ el, dim: +(el.dataset.dim || document.body.dataset.dim || 1), v: { ...VIEWS[el.dataset.cam], ...(el.dataset.side ? { x: +el.dataset.side } : {}) } }));
 let dimAll = 1;
-const share = window.field = { zoom: 0, busy: false, seen: null, kick: () => kick(), gl, layer: null, pace: null, still: () => paused, height: () => canvas.clientHeight };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
+const waves = new Float32Array(12), start = new Float32Array(3);
+const share = window.field = { zoom: 0, busy: false, seen: null, kick: () => kick(), gl, layer: null, web: null, until: 0, pace: null, still: () => paused, height: () => canvas.clientHeight, WAVE, setWave: u => { gl.uniform4fv(u.R, waves); gl.uniform1f(u.rasp, W / H); },
+  send: (x, y, force) => { waves.copyWithin(4, 0, 8); waves.set([x, y, 0, force], 0); start.copyWithin(1, 0, 2); start[0] = force; },
+  push: (x, y) => { let a = 0, b = 0; for (let i = 0; i < 12; i += 4) { const g = waves[i + 3]; if (g < .004) continue; const p = (x - waves[i]) * W / H, q = y - waves[i + 1], l = Math.hypot(p, q), f = l - waves[i + 2] * 1.7, k = Math.cos(f * 9) * Math.exp(-f * f * 20) * g * .085 / Math.max(l, .01); a += p * k; b += q * k; } return [a, b]; } };      // portal.js draws its logos in this view: seen(view) after each frame, zoom moves in on the lotus in focus
 const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 const formOf = (f, i) => i === 0 || f === -5 ? 0 : f >= 0 ? [1, 3, 4, 5, 6, 7, 8][f] : f === -2 ? 8 : 9;                        // which form mind.js takes in each view
 let marks = [];
@@ -254,7 +260,7 @@ function draw() {
   c.yaw += px * .16; c.pitch += py * .08;
   const { eye, vp, r, u, f } = viewProj(c, aspect), offX = c.x, offY = tall ? .42 * cur.up * (1 - cur.path) * (1 - z) : 0;
   if (stops) label(vp, offX, offY);
-  share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn };
+  share.view = { vp, eye, r, u, f, offX, offY, aspect, clock, at: cur.at, path: cur.path, step: STEP, hues: HUE, px: scale, turn: cur.turn, y: cur.y, W, H };
   const M = [], C = [];
   for (let k = 0; k < N_GROUPS; k++) { M.push(null); C.push(null); }
   const breathe = i => 1 + .025 * Math.sin(clock * .8 - i * .9);
@@ -272,16 +278,17 @@ function draw() {
   const ms = new Float32Array(M.flatMap(m => [...m])), cs = new Float32Array(C.flat());
 
   gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
-  gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, cur.h); gl.uniform1f(bgP.u.dim, dimAll); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, cur.h); gl.uniform1f(bgP.u.dim, dimAll); share.setWave(bgP.u); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   for (const [P, v] of [[meshP, meshV], [lineP, lineV]]) {
-    gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, ms); gl.uniform4fv(P.u.C, cs); gl.uniform2f(P.u.off, offX, offY); gl.bindVertexArray(v);
+    gl.useProgram(P.p); share.setWave(P.u); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, ms); gl.uniform4fv(P.u.C, cs); gl.uniform2f(P.u.off, offX, offY); gl.bindVertexArray(v);
     if (P === meshP) { gl.uniform3fv(P.u.eye, eye); gl.drawArrays(gl.TRIANGLES, 0, nTris); }
     else { gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.px, scale); gl.uniform1f(P.u.time, clock); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nLines); }
   }
-  gl.useProgram(dustP.p); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll); gl.uniform3fv(dustP.u.H, HUE.flat());
+  gl.useProgram(dustP.p); share.setWave(dustP.u); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll); gl.uniform3fv(dustP.u.H, HUE.flat());
   gl.bindVertexArray(dustV); gl.drawArrays(gl.POINTS, 0, DUST);
   share.layer?.(share.view, cur.form, dimAll * (1 - share.zoom) * (1 + .45 * cur.turn), cur.h, cur.y, step);
+  share.web?.(share.view, dimAll * (1 - share.zoom), cur.h, step);
 }
 const fitFor = c => { const a = W / H; return { fit: c.path > .5 ? 1.12 : c.d > 12 ? Math.max(1, .62 / a) : Math.max(1, .86 / a), up: c.d > 12 && c.pitch < 1 ? 0 : c.pitch > 1.2 ? 0 : 1 }; };
 
@@ -295,9 +302,10 @@ function frame(now) {
   for (const key in goal) if (Array.isArray(goal[key])) cur[key] = cur[key].map((v, i) => lerp(v, goal[key][i], k));
     else { move += Math.abs(goal[key] - cur[key]); cur[key] = lerp(cur[key], goal[key], k); }
   if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt * (share.pace ? share.pace(dt) : 1); }
+  for (let i = 0; i < 3; i++) if (waves[i * 4 + 3]) { const t = waves[i * 4 + 2] += dt, g = start[i] * Math.exp(-t * 1.15) * Math.min(1, t * 9); waves[i * 4 + 3] = t > 3.4 ? 0 : Math.max(g, 1e-6); }
   draw(); share.seen?.(share.view, dt);
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
-  if (!paused || move > .002 || share.busy) kick();
+  if (!paused || move > .002 || share.busy || now < share.until) kick();
 }
 const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no-gl'); });

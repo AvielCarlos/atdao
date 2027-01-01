@@ -40,3 +40,7 @@ One look and flow for atdao.org and every site connected to it. Each site keeps 
 3. `<section id="…" data-cam="0" data-side=".44">` picks the view: `0` to `6` are the lotuses from root to crown, plus `hero`, `all`, `above`, `ground` and `rest`. `data-side` moves the figure sideways, and `data-dim` on `<body>` quiets it.
 4. Give every section an `id` that does not change.
 5. On working screens (forms, lists, accounts, payments) set `data-dim=".4"` or leave the figure out. The task comes first.
+
+## Touch
+
+A touch anywhere sends a ripple through the whole page, and leaves it a little richer than before (`assets/ripple.js`, drawn into the view of `assets/field.js`). A site that takes it up keeps these rules: it only listens, so it never holds up a tap, a scroll or a link; words move by a few pixels at most and come back; with motion paused or reduced nothing travels; what it gains is kept in the visitor's own tab and never sent. The ideas and credits are on https://atdao.org/ideas/.

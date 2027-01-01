@@ -174,3 +174,4 @@ button.btn{font:600 1rem/1.25 'Instrument Sans',sans-serif;color:inherit;cursor:
 .path .copy{width:min(560px,46%)}.path h1{font-size:clamp(2.6rem,4.9vw,4.7rem)}.map{display:none}
 .dir small q{quotes:"“" "”"}.dir small{display:block;font-size:.94rem;margin-top:3px}.dir small.off{color:#ffd9a0}.places [id],.dir [id]{scroll-margin-top:30vh}
 @media(max-width:900px),(max-aspect-ratio:95/100){.path .copy{width:auto}.map{display:block;min-height:calc(100svh - 72px)}.stops b{font-size:1.2rem}.stops a{padding-left:24px}.stops a::before{width:15px}}
+q{quotes:'“' '”'}

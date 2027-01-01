@@ -41,17 +41,17 @@ const WILD = [1, .12, .12, .8, 1, .7, 1, 1, 1], LIGHT = [.85, 1, 1.05, 1.15, 1.0
 const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
 let p, u = {}, v, buf;
 try { p = gl.createProgram();
-gl.attachShader(p, sh(gl.VERTEX_SHADER, `layout(location=0)in vec4 A;layout(location=1)in vec4 B;layout(location=2)in vec2 s;uniform mat4 VP;uniform vec2 off;uniform vec4 hit;uniform vec3 near;uniform float t,time,px,cy,wild,asp;out float a;out float m;
+gl.attachShader(p, sh(gl.VERTEX_SHADER, `layout(location=0)in vec4 A;layout(location=1)in vec4 B;layout(location=2)in vec2 s;uniform mat4 VP;uniform vec2 off;uniform vec4 hit;uniform vec3 near;uniform float t,time,px,cy,wild,asp;out float a;out float m;${field.WAVE}
 void main(){float k=smoothstep(s.x*.5,s.x*.5+.5,t),mid=sin(3.14159*k)*wild;vec3 q=mix(A.xyz,B.xyz,k);float ph=mix(A.w,B.w,step(.5,k));
 q+=.016*vec3(sin(time*.9+s.x*40.),cos(time*.8+s.y*50.),sin(time*.7+s.y*30.))+mid*vec3(sin(s.y*31.+q.y),.5+1.3*s.y,cos(s.x*27.+q.y))*.75;
 float r=time*.07+mid*(.5+s.y)*1.1,c=cos(r),d=sin(r);q.xz=mat2(c,-d,d,c)*q.xz;q.y+=cy;vec4 P=VP*vec4(q,1.);float w=P.w;P.xy+=off*w;
-vec2 e=(P.xy/w-hit.xy)*vec2(asp,1.);float l=length(e),f=exp(-l*l*5.)*hit.z;P.xy+=(normalize(e+1e-4)*(.3+.5*s.x)+vec2(sin(s.y*40.),.6+s.y)*.22)*f*vec2(1./asp,1.)*w;
+vec3 wv=wave(P.xy/max(w,.1));P.xy+=wv.xy*w*1.4;vec2 e=(P.xy/w-hit.xy)*vec2(asp,1.);float l=length(e),f=exp(-l*l*5.)*hit.z;P.xy+=(normalize(e+1e-4)*(.3+.5*s.x)+vec2(sin(s.y*40.),.6+s.y)*.22)*f*vec2(1./asp,1.)*w;
 vec2 g=(P.xy/w-near.xy)*vec2(asp,1.);float warm=exp(-dot(g,g)*9.)*near.z;
 gl_Position=P;float run=pow(.5+.5*cos(6.2832*(ph-time*.13)),12.);gl_PointSize=clamp(px*(.85+s.y*s.y*1.5)*(10./w)*(1.+.7*run+.5*warm),1.1*px,5.*px);
-a=smoothstep(.8,3.2,w)*(.34+.3*s.y+1.1*run+.9*f+.8*warm+.35*mid);a*=mix(1.,.1,smoothstep(.36,.66,abs(P.x/w-off.x))*hit.w);m=.3*s.x+.45*run+.3*f;}`));
+a=smoothstep(.8,3.2,w)*(.34+.3*s.y+1.1*run+.9*f+.8*warm+.35*mid+.9*wv.z);a*=mix(1.,.1,smoothstep(.36,.66,abs(P.x/w-off.x))*hit.w);m=.3*s.x+.45*run+.3*f;}`));
 gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `in float a,m;uniform vec3 hue;uniform float light;out vec4 o;void main(){vec2 c=gl_PointCoord*2.-1.;float d=dot(c,c);if(d>1.)discard;o=vec4(mix(hue,vec3(1.,.97,.9),m)*exp(-d*3.)*a*light,1.);}`));
 gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-for (const n of ['VP','off','hit','near','t','time','px','cy','wild','asp','hue','light']) u[n] = gl.getUniformLocation(p, n);
+for (const n of ['VP','off','hit','near','t','time','px','cy','wild','asp','hue','light','R','rasp']) u[n] = gl.getUniformLocation(p, n);
 v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(Array.from({ length: N * 2 }, rnd)), gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
 buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(FORMS.flat(2)), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.bindVertexArray(null);
 } catch (e) { console.warn('mind:', e.message); return; }
@@ -68,7 +68,7 @@ if (genes.includes('time')) field.pace = dt => { const speed = (scrollY - was) /
 field.layer = (c, form, light, hue, y, dt) => {
   const last = FORMS.length - 1; if (calm.matches) form = Math.round(form); form = Math.max(0, Math.min(last, form));
   const i = Math.min(last - 1, Math.floor(form)), t = form - i, still = field.still(); hit[2] *= still ? 0 : Math.exp(-dt * 1.5); near[2] += ((over && !still ? 1 : 0) - near[2]) * (1 - Math.exp(-dt * 5));
-  gl.useProgram(p); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, i * N * 16); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, (i + 1) * N * 16);
+  gl.useProgram(p); field.setWave(u); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, i * N * 16); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, (i + 1) * N * 16);
   gl.uniformMatrix4fv(u.VP, false, c.vp); gl.uniform2f(u.off, c.offX, c.offY); gl.uniform4f(u.hit, hit[0], hit[1], hit[2], c.aspect < .95 ? 0 : Math.min(1, Math.max(Math.abs(c.offX) * 3 - .3, c.turn * 1.6, 0))); gl.uniform3fv(u.near, near); gl.uniform1f(u.t, t); gl.uniform1f(u.time, c.clock); gl.uniform1f(u.px, c.px); gl.uniform1f(u.cy, y); gl.uniform1f(u.wild, still ? 0 : WILD[i]); gl.uniform1f(u.asp, c.aspect);
   gl.uniform3fv(u.hue, hue.map(n => n * .5 + .5)); gl.uniform1f(u.light, light * (LIGHT[i] + (LIGHT[i + 1] - LIGHT[i]) * t)); gl.drawArrays(gl.POINTS, 0, N);
 };
