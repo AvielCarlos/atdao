@@ -195,7 +195,13 @@ BODY = """
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
 EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js", "portal.js"] + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
+# The third measure, next to time and returns. assets/count.js shows it, once in a visit. It earns nothing, and it can be ignored.
+HELPED = '''<section class="band" data-helped data-cam="all" data-side="0" hidden><div class="wrap pane"><h2>Did this help you, or help you help someone?</h2><div class="row"><button type="button" class="btn" value="yes">Yes</button><button type="button" class="btn" value="no">Not really</button></div><p class="note" role="status">Answer only if you like. We count the answers, never who gave them.</p></div></section>
+'''
 def page(key, body, dim=1):
+    if COUNT and key != "privacy":
+        head, join, tail = body.rpartition('<section class="band join"')
+        body = head + HELPED + join + tail if join else body + "\n" + HELPED.strip()
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
     t = T[key]; depth = t["path"].count("/"); up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
@@ -410,16 +416,16 @@ page("about", f'''<section class="sub hero" data-cam="6" data-side=".45"><div cl
 
 # ---------- privacy ----------
 counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">
-<p>We want this site to be worth your time and worth coming back to, so we count three things:</p>
-<ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li></ul>
+<p>We want this site to be worth your time and worth coming back to, so we count a few things:</p>
+<ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li><li>how far down a page someone went, in quarters, and roughly how many times they touched or opened something</li><li>the answer to “Did this help you, or help you help someone?”, if you give one</li></ul>
 <p>We also count page views, the site that sent you, and whether a visit led on to one of the projects. We don’t record which link you chose.</p></div></div></section>
 <section class="band" id="kept" data-cam="5" data-side="0"><div class="wrap pane"><h2>Where it is kept</h2><div class="grid">
-<div><h3>In your browser</h3><p>The days you visited in the last 28, and the length of your current visit. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
+<div><h3>In your browser</h3><p>The days you visited in the last 28, the length of your current visit, and whether it has already shown you our one question. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
 <div><h3>At GoatCounter</h3><p>The totals are kept by <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, a counting service with no ads. It also totals browser types, languages and countries. It uses your internet address to avoid counting you twice, holds the match in memory for up to 8 hours and does not store the address.</p></div>
 <div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div></div></div></section>
 <section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
 <p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>
-<p>If your device is set to a European time zone, nothing is kept in your browser. We only count time on each page.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
+<p>If your device is set to a European time zone, our counting keeps nothing in your browser. It only counts what happens on each page by itself: time, how far down, touches and your answer.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
 page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>We count visits, never people</h1>
 <p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
 {counted}
