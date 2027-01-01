@@ -31,6 +31,7 @@ Ascension Technologies Inc. is a company in Victoria, British Columbia, Canada, 
 - [7 Chakra Shapes, Petals and Geometry: Interactive 3D Chart](https://atdao.org/chakras/): See the shape, petal count, element and sacred geometry of all seven chakras in live 3D, and which parts are 1577 tradition and which are modern.
 - [Top Websites by Country: What the World Looks Up Most](https://atdao.org/top-websites/): The most looked-up websites in the world and in every country we can count, ranked from open Wikipedia data and updated every two weeks.
 - [Privacy: What atdao.org Counts and What It Never Does](https://atdao.org/privacy/): What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies.
+- [Antifragile Design: A Website That Grows When Touched](https://atdao.org/ideas/): Touch this page and it gains new threads. See what antifragile means, and how ideas from Daniel Schmachtenberger and Forrest Landry shape this site.
 - [Top Giving and Charity Websites: The Root Leaderboard](https://atdao.org/top-websites/giving-back/): The ten most looked-up websites for giving and helping, from open Wikipedia data, updated every two weeks. Charities, fundraisers and places to help.
 - [Top Websites for Play and Games: The Sacral Leaderboard](https://atdao.org/top-websites/vitality/): The ten most looked-up websites for play, from open Wikipedia data, updated every two weeks. Games, play and the people you play with.
 - [Top Music, Film, Book and Art Websites: Solar Plexus](https://atdao.org/top-websites/creative-works/): The ten most looked-up websites for every kind of art and media, from open Wikipedia data, updated every two weeks. Music, concerts, film, books, art and more.
@@ -179,6 +180,24 @@ No. They are recognition for the quality of what you contribute. They are not ca
 
 ### Can I contribute without writing code?
 Yes. Suggestions, feedback, design, research and helping other members all count.
+
+### What does antifragile mean?
+Fragile things break under stress. Robust things stay the same. Antifragile things gain from it, the way a muscle does. Nassim Nicholas Taleb coined the word for his 2012 book Antifragile.
+
+### What does anti-rivalrous mean?
+A rivalrous thing leaves less for others when you use it, like a loaf of bread. An anti-rivalrous thing is worth more when more people use it, like a language.
+
+### Does the site keep a record of my touches?
+The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. None of it is sent to us, and you can clear it on the privacy page.
+
+### Are these authors part of Ascension Technologies?
+No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own.
+
+### Can I turn the motion off?
+Yes. Use Pause motion at the foot of any page, or the reduced motion setting on your device. A touch then adds its threads quietly, with no ripple and no vibration.
+
+### Does the site make sound?
+Yes, softly, from your first touch. Each level has its own note, and quiet echoes point toward what is hidden. The speaker button at the top of every page turns it off, and the site remembers. It starts silent if your device asks for reduced motion.
 
 ### How many petals does each chakra have?
 Root 4, sacral 6, solar plexus 10, heart 12, throat 16, third eye 2 and crown 1,000. The first six add up to 50, one petal for each letter of the Sanskrit alphabet as the tradition counts it.

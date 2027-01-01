@@ -29,6 +29,10 @@ SEEN = json.loads((ROOT / "src/sites.json").read_text())["sites"]   # kept up to
 HEALTH = {p["id"] for p in P if p.get("health")}   # apps whose page can load while their server is down
 CH = json.loads((ROOT / "src/chakras.json").read_text())["items"]   # root to crown
 GENES = json.loads((ROOT / "src/genes.json").read_text())   # which traits of the living figure are switched on, by page
+EAR = '''<button type="button" class="ear" data-sound="icon" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>''' if "senses" in GENES["everywhere"] else ""
+GROWN = "So that it can answer you more fully as you return, it keeps the number of days you have visited, your minutes of use and how many things you have done. In European time zones these last only until you close the tab. " if "grow" in GENES["everywhere"] else ""
+FORGET = '<p><button type="button" class="btn" data-forget hidden>Forget me and start fresh</button></p><p role="status" data-forgot></p>' if "grow" in GENES["everywhere"] else ""
+SOUND = '<button type="button" data-sound hidden>Turn sound on</button>' if "senses" in GENES["everywhere"] else ""
 import topics
 LV = [v for v in topics.levels() if v["ready"]]     # the path, root to crown
 SEAT = {x["project"]: v for v in LV for x in v["places"] if "project" in x}
@@ -69,6 +73,14 @@ FAQ = {
  ("Do I need to buy a token to join?", "No. There is nothing to buy. You take part by using the projects, sharing ideas or building."),
  ("Are Contribution Points worth money?", "No. They are recognition for the quality of what you contribute. They are not cash, a token, shares or a promise of an investment return."),
  ("Can I contribute without writing code?", "Yes. Suggestions, feedback, design, research and helping other members all count."),
+],
+"ideas": [
+ ("What does antifragile mean?", "Fragile things break under stress. Robust things stay the same. Antifragile things gain from it, the way a muscle does. Nassim Nicholas Taleb coined the word for his 2012 book Antifragile."),
+ ("What does anti-rivalrous mean?", "A rivalrous thing leaves less for others when you use it, like a loaf of bread. An anti-rivalrous thing is worth more when more people use it, like a language."),
+ ("Does the site keep a record of my touches?", "The web of threads lives in this browser tab and is gone when you close it. Your browser also keeps how many days you have visited, your minutes here and how many things you have done, so the site can answer you more fully. None of it is sent to us, and you can clear it on the privacy page."),
+ ("Are these authors part of Ascension Technologies?", "No. Daniel Schmachtenberger and Forrest Landry have no part in this site and have not endorsed it. We read their work, and the reading of it here is our own."),
+ ("Can I turn the motion off?", "Yes. Use Pause motion at the foot of any page, or the reduced motion setting on your device. A touch then adds its threads quietly, with no ripple and no vibration."),
+ ("Does the site make sound?", "Yes, softly, from your first touch. Each level has its own note, and quiet echoes point toward what is hidden. The speaker button at the top of every page turns it off, and the site remembers. It starts silent if your device asks for reduced motion."),
 ],
 "chakras": [
  ("How many petals does each chakra have?", "Root 4, sacral 6, solar plexus 10, heart 12, throat 16, third eye 2 and crown 1,000. The first six add up to 50, one petal for each letter of the Sanskrit alphabet as the tradition counts it."),
@@ -136,16 +148,16 @@ def nav(depth, key):
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a>
 <nav class="links" aria-label="Main">{links}{tg}</nav>
-<details class="menu"><summary>Menu</summary><div>{links}{tg}</div></details></div></header>'''
+{EAR}<details class="menu"><summary>Menu</summary><div>{links}{tg}</div></details></div></header>'''
 
 def footer(depth):
     proj = "".join(f'<li><a href="{e(p["url"])}">{e(p["name"])}</a></li>' for p in P)
     return f'''<footer data-cam="rest"><div class="wrap"><div class="cols">
 <div><a class="brand" href="{href(depth, "")}">{MARK}<span>Ascension Technologies</span></a><p style="color:var(--soft);max-width:22em;margin-top:8px">From intention into fulfilled, conscious, real-world action. Made in Victoria, British Columbia.</p></div>
 <div><h3>Projects</h3><ul>{proj}</ul></div>
-<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li><li><a href="{href(depth, "top-websites/")}">Top websites by country</a></li></ul></div>
+<div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li><li><a href="{href(depth, "ideas/")}">Ideas we build on</a></li><li><a href="{href(depth, "top-websites/")}">Top websites by country</a></li></ul></div>
 <div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{LINKS["linktree"]}">Linktree</a></li></ul></div>
-</div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><a href="{href(depth, "privacy/")}">Privacy</a><button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
+</div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><a href="{href(depth, "privacy/")}">Privacy</a>{SOUND}<button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
 
 def faq_html(key):
     return "".join(f'<details class="q"{" open" if i == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for i, (q, a) in enumerate(FAQ[key]))
@@ -160,6 +172,8 @@ PERSON = {"@type": "Person", "@id": SITE + "about/#founder", "name": "Aviel Carl
 AV = "https://www.wisdomlib.org/hinduism/book/shat-cakra-nirupana-english/d/doc"
 SOURCES = [("Shat-chakra-nirupana (1577), translated by Arthur Avalon: the root", AV + "1144826.html"), ("The sacral lotus, verses 14 to 18", AV + "1144834.html"), ("The navel lotus", AV + "1144836.html"), ("The heart lotus, verses 22 to 27", "https://de.wisdomlib.org/hinduism/book/shat-cakra-nirupana-english/d/doc1144847.html"), ("The throat lotus, verses 28 to 31", AV + "1144852.html"), ("The third eye, from verse 32", AV + "1144855.html"), ("The crown, verse 41", AV + "1144868.html"),
            ("Plato’s solids and the elements (PBS NOVA)", "https://www.pbs.org/wgbh/nova/article/beautiful-losers-platos-geometry-of-elements"), ("Chakra: history and variations (Wikipedia)", "https://en.wikipedia.org/wiki/Chakra")]
+
+IDEAS = [("Civilization Emerging, by Daniel Schmachtenberger", "https://civilizationemerging.com/"), ("Solving the Generator Functions of Existential Risk, Daniel Schmachtenberger, 2017", "https://civilizationemerging.com/solving-generator-function/"), ("An Immanent Metaphysics, by Forrest Landry: about the book and where to read it", "https://civilizationemerging.com/an-immanent-metaphysics/"), ("An Immanent Metaphysics at UVSM Publications: the coming edition", "https://uvsmpublications.com/publications/an-immanent-metaphysics/"), ("The quote on love and choice, with its source in the 2023 edition", "https://www.transfigurism.org/quotations/forrest-landry-on-agency-love-fear-choice"), ("Non-Relativistic Ethics, from Delicate Fire, a show co-created by Forrest Landry", "https://delicatefire.substack.com/p/reading-non-relativistic-ethics-aec06"), ("Antifragility: where the word comes from (Wikipedia)", "https://en.wikipedia.org/wiki/Antifragility")]
 
 def item(p):
     d = {"@type": p["schema"], "@id": SITE + "#" + p["id"], "name": p["name"], "url": p["url"], "description": p["what"]}
@@ -191,7 +205,7 @@ def ld(key):
     return json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False).replace("</", "<\\/")
 
 BODY = """
-<p style="color:var(--soft)">Around the lotuses, one body of light changes as you climb: a cell, a cell dividing, a helix, a mind, a world, a tree, a galaxy. Scroll back up and it all runs backwards. Touch it and it parts, then mends.</p>""" if "mind" in GENES.get("home", []) else ""
+<p style="color:var(--soft)">Around the lotuses, one body of light changes as you climb: a cell, a cell dividing, a helix, a mind, a world, a tree, a galaxy. Scroll back up and it all runs backwards. Touch the page anywhere: a ripple crosses it, fades, and leaves new threads behind. <a href="%s">See the ideas behind it</a></p>""" % ("ideas/" + "index.html" * PREVIEW) if "mind" in GENES.get("home", []) else ""
 CHART = "assets/chakras/seven-chakra-shapes-petals-geometry.jpg"
 EXTRA = {"top-websites": ("top.css", ["coins.js", "podium.js", "top.js"]), "home": ("portal.css", ["mind.js"] * ("mind" in GENES.get("home", [])) + ["coins.js", "bloom.js", "portal.js"] + ["story.js"] * ("story" in GENES.get("home", [])))} | {k: ("top.css", ["coins.js", "podium.js", "top.js", "bloom.js"]) for k in TP}      # a page's own stylesheet and scripts
 IMG = {"chakras": (CHART, 1600, 1000, "Chart of the seven chakras with their petals and inner shapes, from the four-petalled root to the thousand-petalled crown")}
@@ -199,13 +213,14 @@ def page(key, body, dim=1):
     img, iw, ih, ialt = IMG.get(key, ("assets/og.jpg", 1200, 630, "Seven glowing lotus forms rising along one spine of light"))
     t = T[key]; depth = t["path"].count("/"); up = "../" * depth; url = SITE + t["path"]
     search = '<meta name="claude:search" content="Preview of a website redesign: a dark, glowing page where seven 3D lotus chakras on one spine turn slowly behind the text. Visitors climb a path of levels, from what brings you alive up to living it, then see it from above as a mandala. A company home page or landing page.">' if PREVIEW else ""
-    genes = f' data-genes="{" ".join(GENES[key])}"' if GENES.get(key) else ""
+    on = GENES["everywhere"] + GENES.get(key, [])
+    genes = f' data-genes="{" ".join(on)}"' if on else ""
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
     count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
     css = f'\n<link rel="stylesheet" href="{up}assets/{css}">' if css else ""
     if key in TP: css += "\n<script>try{if(sessionStorage.getItem('bloom'))document.documentElement.classList.add('bloom-in')}catch{}</script>"
-    count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in js) + count
+    count = "".join(f'\n<script src="{up}assets/{x}" defer></script>' for x in ["grow.js"] * ("grow" in GENES["everywhere"]) + ["ripple.js"] * ("ripple" in GENES["everywhere"]) + ["senses.js"] * ("senses" in GENES["everywhere"]) + ["draw.js"] * ("draw" in GENES["everywhere"]) + js) + count
     doc = f'''<!DOCTYPE html>
 <html lang="{LANG}">
 <head>
@@ -400,8 +415,44 @@ page("about", f'''<section class="sub hero" data-cam="6" data-side=".45"><div cl
 <div><h3>People stay in charge</h3><p>Sensitive decisions need a person’s yes. <a href="https://stewardship.atdao.org/">The Stewardship</a> sets this out in full.</p></div></div></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The founder</h2></div><div class="stack"><p>Aviel Carlos Andromeda grew up in Victoria and built <a href="https://aventi.app/">Aventi</a> to make local events easier to find. The other projects grew from the same wish: less time looking at life through a screen, and more time in it. The philosophy they grew from has its own home at <a href="{VITALITY}">Vitality</a>.</p>
 <p>You can reach Aviel through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p></div></div></section>
+<section class="band" data-cam="3" data-side="0"><div class="wrap two pane"><h2>Who we learn from</h2><div class="stack"><p>Two bodies of work shape how this site behaves. Daniel Schmachtenberger’s <a href="https://civilizationemerging.com/">Civilization Emerging</a> asks how a civilization can gain from strain instead of breaking. Forrest Landry’s <a href="https://civilizationemerging.com/an-immanent-metaphysics/">An Immanent Metaphysics</a> starts from the living meeting between things.</p>
+<p>Touch this page and you can feel both. <a href="{href(1, "ideas/")}">See how we use their ideas</a></p></div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Quick answers</h2><div>{faq_html("about")}</div></div></section>
 <section class="band join" data-cam="above"><div class="wrap"><h2>See what is open today</h2><div class="row"><a class="btn main" href="{href(1, "", "#projects")}">See all seven projects</a></div></div></section>''')
+
+# ---------- the ideas behind the site ----------
+CE, GEN, IMM, MFLB = "https://civilizationemerging.com/", "https://civilizationemerging.com/solving-generator-function/", "https://civilizationemerging.com/an-immanent-metaphysics/", "https://mflb.com/"
+older = f'''<section class="band" id="older-voices" data-cam="5" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Older voices</h2><p style="color:var(--soft)">Buddhist, Christian and Muslim</p></div><div class="stack">
+<p>Beside each chapter of the <a href="{href(1, "")}">story on the home page</a> you can open a short passage from each of these three traditions, with its source.</p>
+<p>{e(VOICES["use"])}</p><p class="note">{e(VOICES["credit"])}</p></div></div></section>
+''' if "story" in GENES.get("home", []) else ""
+page("ideas", f'''<section class="sub hero" data-cam="3" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>Touch this page. It grows.</h1>
+<p class="lead">A ripple crosses everything you can see, then fades. What it leaves behind is a new set of threads, tied to the ones already there. The more it is touched, the more it can hold. Drag to draw with light, and listen: what is hidden echoes back.</p>
+<div class="row"><a class="btn main" href="#how">See the ideas behind it</a></div></div></div></section>
+<section class="band" id="how" data-cam="3" data-side="0"><div class="wrap pane"><h2>From an idea to something you can feel</h2><div class="grid">
+<div><h3>It gains from being disturbed</h3><p>Every touch is answered with a little more than the last. The more you come back, stay and take part, the further things open. That is antifragility in miniature.</p></div>
+<div><h3>Nothing is thrown away</h3><p>The ripple’s light becomes the web. Living systems work in closed loops like this, where the end of one thing feeds the next.</p></div>
+<div><h3>No one loses</h3><p>What your touch adds takes nothing from anyone. We want the projects here to work the same way.</p></div>
+<div><h3>It begins where you are</h3><p>The ripple starts under your finger, and nowhere else. The moment of contact comes first, and the pattern grows out of it. Drag, and your line is drawn all around the lotus, then folds into its heart.</p></div>
+<div><h3>The same for everyone</h3><p>Any page, any screen, any visitor: the same touch gets the same kind of answer. You can see it, hear it, and feel it on phones that allow it.</p></div>
+<div><h3>No sudden jumps</h3><p>Each level moves like its element: earth is heavy, water runs in rings, fire leaps, air turns. It settles smoothly. It never holds up a link, and you can pause it whenever you like.</p></div></div></div></section>
+<section class="band" id="civilization-emerging" data-cam="4" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Civilization Emerging</h2><p style="color:var(--soft)">Daniel Schmachtenberger</p></div><div class="stack">
+<p>Civilization Emerging gathers Daniel Schmachtenberger’s public talks and essays on how a global civilization could last. One question on its front page is how to make a world that is anti-fragile while powerful technology spreads into more and more hands.</p>
+<p>His 2017 essay on the roots of existential risk gives a demanding answer: <q>Anti-fragility in the presence of decentralized exponential technology requires anti-rivalry.</q> Win-lose games multiplied by that kind of power end themselves. He also asks for closed loops, which do not use up one place and pile up waste in another.</p>
+<p><b>What we take from it:</b> build things that get better as more people use them, and ask of each one who might lose by it.</p>
+<div class="row"><a class="btn" href="{CE}">Visit Civilization Emerging</a><a class="btn" href="{GEN}">Read the essay</a></div></div></div></section>
+<section class="band" id="immanent-metaphysics" data-cam="5" data-side="0"><div class="wrap two pane"><div class="stack"><h2>An Immanent Metaphysics</h2><p style="color:var(--soft)">Forrest Landry</p></div><div class="stack">
+<p>Forrest Landry’s book looks for the ground that being, knowing and choosing share. It works with three aspects of anything real. As we read it, the immanent is the living interaction itself, the omniscient is the view from outside, and the transcendent is what makes either possible. The three are distinct, and never found apart. The immanent is the most basic.</p>
+<p>Two of its ideas become guides for acting well. Symmetry means staying the same when only the surroundings change. Continuity means that small changes have small effects. And on love, in six words: <q>Love is that which enables choice.</q></p>
+<p><b>What we take from it:</b> start from the meeting between a person and the thing in front of them, treat people alike, avoid nasty surprises, and leave them with more choice than they came with.</p>
+<div class="row"><a class="btn" href="{IMM}">About the book</a><a class="btn" href="{MFLB}">Forrest Landry’s site</a></div></div></div></section>
+{older}<section class="band" id="where" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Where you meet them here</h2></div><ul class="src">
+<li><a href="{href(1, "")}">The path</a> starts at whichever level fits you, and every level leads on to another.</li>
+<li><a href="{href(1, "connectome/")}">Connectome</a> is meant to learn from what you finish and what you skip, so a wrong suggestion makes the next one better.</li>
+<li><a href="{href(1, "contribute/")}">Contributing</a> is open, with nothing to buy. Each useful thing one person adds is there for everyone.</li>
+<li><a href="https://stewardship.atdao.org/">The Stewardship</a> keeps people in charge of decisions that matter.</li></ul></div></section>
+<section class="band" id="ask" data-cam="6" data-side="0"><div class="wrap two pane"><div class="stack"><h2>Questions</h2><p style="color:var(--soft)">A page that grows threads is a picture of these ideas, not proof of them. The originals say far more, and say it better.</p></div><div>{faq_html("ideas")}</div></div></section>
+<section class="band" id="sources" data-cam="above" data-side="0"><div class="wrap two pane"><h2>Sources</h2><ul class="src">{"".join(f'<li><a href="{u}">{e(n)}</a></li>' for n, u in IDEAS)}</ul></div></section>''')
 
 # ---------- privacy ----------
 counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">
@@ -414,11 +465,11 @@ counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div
 <div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div></div></div></section>
 <section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
 <p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>
-<p>If your device is set to a European time zone, nothing is kept in your browser. We only count time on each page.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
+<p>If your device is set to a European time zone, nothing about your visits is kept in your browser. We only count time on each page.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
 page("privacy", f'''<section class="sub hero" data-cam="6" data-side=".45"><div class="wrap"><div class="copy">{crumb}<h1>We count visits, never people</h1>
 <p class="lead">No cookies, no ads and no profile of you.</p></div></div></section>
 {counted}
-<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p></div></div></section>''', .6)
+<section class="band" id="ask" data-cam="all" data-side="0"><div class="wrap two pane"><h2>Questions</h2><div>{faq_html("privacy")}<p class="note">Your browser also remembers if you pause the motion or turn the sound off and, until you close the tab, the threads your touches have added to the figure. {"If you tick the box in the story on the home page, it remembers the sparks you found until you untick it. " if "story" in GENES.get("home", []) else ""}{GROWN}None of this is sent to us. For anything else, reach Ascension Technologies Inc. through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p>{FORGET}</div></div></section>''', .6)
 
 # ---------- chakras ----------
 def lotus(c):
