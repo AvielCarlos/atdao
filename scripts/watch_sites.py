@@ -219,7 +219,7 @@ def main():
     state, projects = json.loads(STATE.read_text()), json.loads(PROJECTS.read_text())
     sites = projects + [{"id": "vitality", "name": "Vitality", "url": "https://vitality.atdao.org/", "fixed": True, "news": "/"},
                         {"id": "vital", "name": "Vitality short address", "url": "https://vital.atdao.org/", "fixed": True},
-                        {"id": "links", "name": "Ascension Links", "url": "https://links.atdao.org/", "fixed": True},
+                        {"id": "links", "name": "Aviel Carlos links", "url": "https://links.atdao.org/", "fixed": True},
                         {"id": "relics", "name": "Ascension Relics", "url": "https://relics.atdao.org/", "fixed": True}]
     pages = {s["id"]: {} for s in sites}
     seen = {s["id"]: look(s["url"], pages[s["id"]]) for s in sites}

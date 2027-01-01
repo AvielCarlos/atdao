@@ -87,5 +87,17 @@
   ],
   "title": "Privacy: What atdao.org Counts and What It Never Does",
   "description": "What atdao.org counts when you visit, what stays in your own browser, and how to switch it off. No ads, no profiles and no cookies."
+ },
+ "ideas": {
+  "path": "ideas/",
+  "search": "antifragile design",
+  "variants": [
+   "antifragile website",
+   "anti-rivalrous meaning",
+   "immanent metaphysics forrest landry",
+   "civilization emerging daniel schmachtenberger"
+  ],
+  "title": "Antifragile Design: A Website That Grows When Touched",
+  "description": "Touch this page and it gains new threads. See what antifragile means, and how ideas from Daniel Schmachtenberger and Forrest Landry shape this site."
  }
 }
