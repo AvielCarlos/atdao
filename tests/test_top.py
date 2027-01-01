@@ -53,6 +53,7 @@ for t in topics.topics():
     ok(all(q in C["sites"] for q in t["sites"]), f"{t['name']}: a site is not in the catalogue"); ok("topic:" + t["id"] in D["lists"], f"{t['name']}: no list")
 L = json.loads((R / "src/top-links.json").read_text()); hosts = {x[1].split("/")[0] for x in C["sites"].values()}
 ok(set(L["www"]) | set(L["unlinked"]) <= hosts, "links: an address that is not in the catalogue")
+ok(not set(L["left_out"]) & (hosts | {x[1].split("/")[0] for x in D["sites"].values()}), "an adult or betting site is in the catalogue or on a list")
 import re
 for page in (R / "top-websites").rglob("index.html"):
     text = page.read_text(); part = "".join(re.findall(r'<ol class="(?:steps3|ranks)".*?</ol>', text, re.S)); names_ = re.findall(r"<b>(?:<a href=\"(.*?)\">)?([^<]+)", part)

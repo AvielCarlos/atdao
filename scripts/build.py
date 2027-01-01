@@ -116,7 +116,7 @@ FAQ = {
  ("Why not use Google’s search numbers?", "Google does not publish a free list of the most searched websites, and companies that estimate one do not let others republish it. Wikipedia’s counts are open to everyone, cover many countries and can be checked."),
  ("How often is it updated?", "Every two weeks. If new numbers can’t be fetched, the last good list stays up with its dates."),
  ("Why is my country missing or its list short?", "Wikimedia leaves out some countries to protect readers there, and hides small counts everywhere. A country needs at least three websites above that line to appear here."),
- ("What is left out?", "Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service. A name without a link is a site that we don’t send people to, because it also holds adult material or may not be safe to open."),
+ ("What is left out?", "Adult, gambling and piracy sites, Wikipedia itself, and anything whose count looks automated. Apps and companies count only when they are known mainly as a website or online service. A name without a link is a site that we don’t send people to, because it may not be safe to open."),
 ],
 "about": [
  ("Who founded Ascension Technologies?", "Aviel Carlos Andromeda, who grew up in Victoria, BC and built Aventi to make local events easier to find."),
@@ -132,7 +132,7 @@ if GOOGLE:
      ("Where do the numbers come from?", "From Google Ads, which shares how often words are searched in each country. We get them through a data company called DataForSEO."),
      ("How often is it updated?", "We look for new numbers every week. Google publishes a new month about halfway through the next one. If new numbers can’t be fetched, the last good list stays up with its month."),
      ("Why is my country missing?", "Google does not share search numbers for every country, and a country needs at least ten websites with a count to appear here."),
-     ("What is left out?", "Adult, gambling and piracy sites. Apps and companies count only when they are known mainly as a website or online service. Names that are also ordinary words, such as Line or Threads, count only when the search makes the website clear, so they may sit lower than they should. A name without a link is a site that we don’t send people to, because it also holds adult material or may not be safe to open."),
+     ("What is left out?", "Adult, gambling and piracy sites. Apps and companies count only when they are known mainly as a website or online service. Names that are also ordinary words, such as Line or Threads, count only when the search makes the website clear, so they may sit lower than they should. A name without a link is a site that we don’t send people to, because it may not be safe to open."),
     ]
 for k, t in TP.items() if GOOGLE else ():
     FAQ[k] = [
