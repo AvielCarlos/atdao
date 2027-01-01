@@ -287,7 +287,7 @@ function draw() {
     const y = STEP * i, s = (ready[i] ? 1 : .5) * breathe(i) * (1 + cur.open * [2.5, 1.85, 1.35, .95, .5, .12, -.42][i]), a = cur.w[i] * (1 - .14 * body) * (1 - .3 * cur.turn) * dimAll * (ready[i] ? 1 : .3) * (1 - .56 * cur.open) * (1 - .5 * (behind ? cur.at[i] : 0)), core = a * (1 - .8 * cur.open), dir = i % 2 ? -1 : 1, h = HUE[i], dense = i === 6 ? .42 - .2 * (cur.at[6] || 0) : 1;
     M[G.lotus(i)] = model(y, clock * .11 * dir + i, 0, s); C[G.lotus(i)] = [...h, a * dense];
     M[G.inner(i)] = model(y + .04, -clock * .15 * dir + i, 0, s); C[G.inner(i)] = [...h.map(v => v * .8 + .15), a * .7 * dense];
-    M[G.solid(i)] = model(y + (share.coreAt(i)) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s * (1 + .38 * (share.swell?.[i] || 0))); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core * (1 + .9 * (share.swell?.[i] || 0))];
+    M[G.solid(i)] = model(y + (share.coreAt(i)) + .06 * Math.sin(clock * .7 + i), clock * .42 * dir, i === 6 ? .5 + .2 * Math.sin(clock * .3) : clock * .27, s * (1 + .38 * (share.swell?.[i] || 0))); C[G.solid(i)] = [...h.map(v => v * .55 + .42), core * (1 + .9 * (share.swell?.[i] || 0)) * (1 - (share.hush?.[i] || 0))];
   }
   M[G.spine] = model(0, clock * .05, 0, 1); C[G.spine] = [.95, .84, .7, cur.spine * dimAll];
   const land = 1 - .24 * cur.earth;                                       // drawn in a little, so its rim clears the words
