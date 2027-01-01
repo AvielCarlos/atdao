@@ -102,8 +102,8 @@ function nudge() {
 const chord = n => [1, 1.5, 2, 2.5, 3, 3.75, 4, 5].slice(0, n).forEach((k, i) => tone(NOTE[0] * k, 3.4, .05, i * .16));
 function solve() { opened.add(id + ':' + way); keep(); window.light?.(ids.indexOf(id)); buzz([14, 60, 14, 60, 40]); chord(2 + count6(id)); done = performance.now(); say.textContent = ''; box.classList.add('open'); setTimeout(solved, still() ? 200 : 2300); }
 const b = (t, f, c = '') => el('button', { type: 'button', textContent: t, onclick: f, className: c }), six = l => { const s = el('span', { className: 'dots' }, ...ways.map(w => { const i = el('i'); i.style.setProperty('--c', css(WAYS[w].c)); if (has(l, w)) i.className = 'on'; return i; })); s.setAttribute('aria-hidden', 'true'); return s; };
-/* keeping progress by phone number is only offered once something major has opened */
-const carry = () => el('div', { className: 'carry' }, el('b', { textContent: 'You have opened something worth keeping.' }), 'Soon you can take it to your other devices with your phone number. Until then it stays in this browser.');
+/* said once something major has opened. Taking progress to another device belongs here when that exists */
+const carry = () => el('div', { className: 'carry' }, el('b', { textContent: 'You have opened something worth keeping.' }), 'It stays in this browser, on this device, and nowhere else.');
 function solved() {                                               // one point, opened
   if (!box.open || !done) return; const W = WAYS[way], [wd, line] = data[id][W.s][W.k], n = count6(id), to = next(id), h = el('h2', { tabIndex: -1, textContent: wd }), p = el('p', { className: 'wakes' }, el('b', { textContent: 'The way of ' + W.name + ' is open here. ' }), W.use + ' ' + W.pair); p.style.setProperty('--l', css(W.c));
   tell.replaceChildren(h, el('p', { className: 'big', textContent: line }), p, el('p', { className: 'left' }, six(id), n < 6 ? ` ${n} of 6 points solved on ${name(id)}.` : ` All six are in balance. The inner shape of ${name(id)} is awake.`),
