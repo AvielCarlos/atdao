@@ -1,0 +1,11 @@
+{
+  // Runs at https://atdao-count.atdao.workers.dev. The steps are in README.md.
+  "name": "atdao-count",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },          // no request logs, so no network addresses are kept
+  "vars": { "SITE": "https://atdao.org" },
+  "d1_databases": [{ "binding": "DB", "database_name": "atdao-count", "database_id": "" }]   // filled in when the database is made
+}

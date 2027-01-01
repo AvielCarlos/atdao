@@ -42,7 +42,7 @@ TOP = json.loads(Path(os.environ.get("TOP_DATA", ROOT / "src/top-websites.json")
 GOOGLE = TOP.get("source") == "google"       # Google search counts, or people opening Wikipedia articles
 TP = topics.pages(GOOGLE)                          # the leaderboard of each level
 T.update(TP)
-COUNT = os.environ.get("COUNT_SITE", "" if PREVIEW else json.loads((ROOT / "src/measure.json").read_text())["site"])   # empty means no counting at all
+COUNT = os.environ.get("COUNT_SITE", "" if PREVIEW else json.loads((ROOT / "src/measure.json").read_text())["to"])   # empty means no counting at all
 NOT_SENT = "Apart from the rough totals we count, none of it is sent to us" if COUNT else "None of it is sent to us"
 TODAY = os.environ.get("BUILD_DAY") or date.today().isoformat()   # the site watch sets BUILD_DAY to see whether anything but the date changed
 TELEGRAM, CHANNEL = "https://t.me/ascensiontechai", "https://t.me/ascensionai"
@@ -242,7 +242,7 @@ def page(key, body, dim=1):
     tuned = ",".join(f"{k}:{t['now']:g}" for k, t in PHYSICS.items() if t["now"] != 1)          # only what differs from how it was built
     genes += f' data-physics="{tuned}"' if tuned else ""
     ready = ' data-ready="%s"' % "".join(str(int(any(v["at"] == i for v in LV))) for i in range(7)) if key == "home" else ""
-    count = f'\n<script src="{up}assets/count.js" data-site="{COUNT}" defer></script>' if COUNT else ""
+    count = f'\n<script src="{up}assets/count.js" data-to="{e(COUNT)}" defer></script>' if COUNT else ""
     css, js = EXTRA.get(key, ("", []))
     css = "".join(f'\n<link rel="stylesheet" href="{up}assets/{x}">' for x in css.split() + ["merkaba.css", "inner.css", "stars.css"] * (key == "home" and "stars" in on))
     if key == "home" and "stars" in on: css += "\n<script>document.documentElement.classList.add('hold');addEventListener('load',()=>document.documentElement.classList.remove('hold'))</script>"          # the plain word lists stay folded until the star is drawn, and open if it can't be
@@ -533,10 +533,10 @@ page("mandala", f'''<section class="sub hero slim" data-cam="above" data-side="0
 counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">
 <p>We want this site to be worth your time and worth coming back to, so we count a few things:</p>
 <ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li><li>how far down a page someone went, in quarters, and roughly how many times they touched or opened something</li><li>the answer to “Did this help you, or help you help someone?”, if you give one</li></ul>
-<p>We also count page views, the site that sent you, and whether a visit led on to one of the projects. We don’t record which link you chose.</p></div></div></section>
+<p>We also count page views, whether a visit came from a search, an AI assistant, social media, one of our own sites or somewhere else, and whether it led on to one of the projects. We don’t record which address sent you or which link you chose.</p></div></div></section>
 <section class="band" id="kept" data-cam="5" data-side="0"><div class="wrap pane"><h2>Where it is kept</h2><div class="grid">
 <div><h3>In your browser</h3><p>The days you visited in the last 28, the length of your current visit, and whether it has already shown you our one question. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
-<div><h3>At GoatCounter</h3><p>The totals are kept by <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, a counting service with no ads. It also totals browser types, languages and countries. It uses your internet address to avoid counting you twice, holds the match in memory for up to 8 hours and does not store the address.</p></div>
+<div><h3>In our own counter</h3><p>It keeps one number for each thing on each day, such as “12 people stayed 30 seconds on this page”. It stores no internet address, browser type, language or country. It runs on <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, which handles your internet address to deliver the message, as it would for any website.</p></div>
 <div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div></div></div></section>
 <section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
 <p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>

@@ -1,0 +1,26 @@
+#!/usr/bin/env node
+/* Runs the counter against a real SQLite database: what it accepts, what it refuses and what it keeps. Node 22.5 or newer. */
+import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { readFileSync } from 'node:fs';
+import worker, { known, NAMES, PER_DAY } from '../count/worker.js';
+const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('../count/schema.sql', import.meta.url), 'utf8'));
+let clock = Date.parse('2027-02-01T23:59:00Z'), broken = false;
+const env = { CLOCK: () => clock, DB: { prepare: sql => ({ bind: (...a) => ({ async run() { if (broken) throw new Error('down'); return { meta: { changes: Number(db.prepare(sql).run(Object.fromEntries(a.map((x, i) => [i + 1, x]))).changes) } }; } }) }) } };
+const call = async (body, { origin = 'https://atdao.org', method = 'POST', path = '/count' } = {}) => (await worker.fetch(new Request('https://c.test' + path, { method, headers: { Origin: origin, 'CF-Connecting-IP': '203.0.113.5', 'User-Agent': 'Someone' }, ...(method === 'POST' ? { body } : {}) }), env)).status;
+const rows = () => db.prepare('SELECT day, what, n FROM seen ORDER BY day, what').all().map(r => ({ ...r }));
+
+for (const t of ['atdao.org/', 'atdao.org/about/', 'atdao.org/top-websites/creative-works/', 'atdao time home 30', 'atdao session 1800', 'atdao nth 27', 'atdao depth top-websites 100', 'atdao acts home 30', 'atdao asked home', 'atdao helped home yes', 'atdao freedom home', 'atdao from search']) assert(known(t), t);
+for (const t of ['', 'atdao', 'atdao.org/a b/', 'atdao.org/About/', 'evil.org/', 'atdao time home 31', 'atdao nth 28', 'atdao helped home maybe', 'atdao from google.com', 'atdao time jo@example.com 30', 'atdao.org/\n', 'atdao asked ' + 'x'.repeat(200), "atdao.org/'; DROP TABLE seen;--/"]) assert(!known(t), JSON.stringify(t));
+
+assert.equal(await call('atdao.org/'), 204); assert.equal(await call('atdao.org/'), 204); assert.equal(await call('atdao from ai'), 204);
+clock += 120000; assert.equal(await call('atdao.org/'), 204);
+assert.deepEqual(rows(), [{ day: '2027-02-01', what: 'atdao from ai', n: 1 }, { day: '2027-02-01', what: 'atdao.org/', n: 2 }, { day: '2027-02-02', what: 'atdao.org/', n: 1 }]);
+const before = rows();
+assert.equal(await call('hello'), 400); assert.equal(await call('x'.repeat(5000)), 400); assert.equal(await call('atdao.org/', { origin: 'https://evil.test' }), 403); assert.equal(await call('', { method: 'GET' }), 405); assert.equal(await call('atdao.org/', { path: '/' }), 404);
+assert.deepEqual(rows(), before); assert(!/203\.0|Someone/.test(JSON.stringify(rows())), 'nothing about the person');
+
+// A flood: new names stop at one limit, all counting stops at the other, and the next day starts again.
+db.exec(`WITH RECURSIVE i(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM i WHERE x < ${NAMES}) INSERT OR IGNORE INTO seen SELECT '2027-02-02', 'f' || x, 1 FROM i`);
+await call('atdao asked about'); assert(!rows().some(r => r.what === 'atdao asked about'), 'no new names'); await call('atdao.org/'); assert.equal(rows().find(r => r.day === '2027-02-02' && r.what === 'atdao.org/').n, 2, 'known ones go on');
+db.exec(`UPDATE total SET n = ${PER_DAY} WHERE day = '2027-02-02'`); assert.equal(await call('atdao.org/'), 429); clock += 864e5; assert.equal(await call('atdao.org/'), 204);
+broken = true; const log = console.error; console.error = () => {}; assert.equal(await call('atdao.org/'), 503); console.error = log;
+console.log('ok: the counter');

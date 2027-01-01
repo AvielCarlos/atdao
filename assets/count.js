@@ -22,13 +22,17 @@ if (!live || off() || navigator.globalPrivacyControl || navigator.doNotTrack ===
 let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
 const keep = store && !/^(Europe\/|Atlantic\/(Azores|Canary|Faroe|Faeroe|Madeira|Reykjavik)|Asia\/(Nicosia|Famagusta)|$)/.test(zone);
 
-const send = (p, event) => {
-  const u = new URL(`https://${me.dataset.site}.goatcounter.com/count`);
-  u.search = new URLSearchParams({ p, t: document.title, r: event ? '' : document.referrer.split(/[?#]/)[0], e: !!event, rnd: Math.random().toString(36).slice(2) });
-  fetch(u, { mode: 'no-cors', credentials: 'omit', keepalive: true, referrerPolicy: 'no-referrer' }).catch(() => {});
-};
-const tell = what => send('atdao ' + what, true);
+/* One name at a time, such as "atdao time home 30". Nothing else goes with it. What may be sent is listed in count/worker.js. */
+const send = body => { fetch(me.dataset.to, { method: 'POST', body, credentials: 'omit', keepalive: true, referrerPolicy: 'no-referrer' }).catch(() => {}); };
+const tell = what => send('atdao ' + what);
 send('atdao.org' + location.pathname);
+
+/* Where a visit came from, as one of six kinds. The address itself is never sent. */
+let host = ''; try { host = new URL(document.referrer).hostname; } catch {}
+const is = list => new RegExp(`(^|\\.)(${list})$`).test(host);
+if (host !== location.hostname) tell('from ' + (!host ? 'direct' : is('atdao\\.org|aventi\\.app|eventbeautification\\.ca|musicalsummaries\\.com|avielcarlos\\.github\\.io') ? 'ours'
+  : is('chatgpt\\.com|openai\\.com|perplexity\\.ai|claude\\.ai|gemini\\.google\\.com|copilot\\.microsoft\\.com') ? 'ai' : is('google\\.[a-z.]+|bing\\.com|duckduckgo\\.com|yahoo\\.com|ecosia\\.org|search\\.brave\\.com') ? 'search'
+  : is('facebook\\.com|instagram\\.com|t\\.co|x\\.com|reddit\\.com|linkedin\\.com|lnkd\\.in|youtube\\.com|tiktok\\.com|t\\.me|telegram\\.org|linktr\\.ee') ? 'social' : 'elsewhere'));
 
 const now = Date.now();
 let visit = null;
