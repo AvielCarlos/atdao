@@ -22,6 +22,10 @@ assert.deepEqual(rows(), before); assert(!/203\.0|Someone/.test(JSON.stringify(r
 const links = { origin: 'https://links.atdao.org' };
 for (const t of ['links.atdao.org/', 'links helped yes', 'links helped no', ...['talk', 'safety', 'health', 'food', 'rights', 'learn', 'give'].map(x => 'links helped by ' + x)]) { assert.equal(await call(t, links), 204, t); assert.equal(await call(t), 400, t); }
 for (const t of ['links helped by money', 'links helped', 'atdao.org/', 'atdao helped home yes', 'links helped yes ']) assert.equal(await call(t, links), 400, t);
+const arms = { stewardship: ['', 'index.html', 'signup.html', 'proposals.html'], vitality: ['', 'about/', 'canon/', 'guest-list/', 'hostels/', 'practice/', 'take-part/', 'test/', 'villages/'], relics: [''] };
+for (const [name, pages] of Object.entries(arms)) { const from = { origin: `https://${name}.atdao.org` };
+  for (const t of [...pages.map(p => `${name}.atdao.org/${p}`), `${name} finished`, `${name} helped yes`, `${name} helped no`]) { assert.equal(await call(t, from), 204, t); assert.equal(await call(t), 400, t); assert.equal(await call(t, links), 400, t); }
+  for (const t of [`${name}.atdao.org/doctrine.html`, `${name}.atdao.org/a/b/`, `${name}.atdao.org/made-up/`, ...Object.keys(arms).filter(x => x !== name).flatMap(x => [`${x}.atdao.org/`, `${x} finished`, `${x} helped yes`]), `${name} finished calm`, `${name} helped maybe`, `${name} helped yes\n`, 'atdao.org/', 'links helped yes']) assert.equal(await call(t, from), 400, t); }
 const allow = async origin => (await worker.fetch(new Request('https://c.test/count', { method: 'POST', headers: { Origin: origin }, body: 'x' }), env)).headers.get('Access-Control-Allow-Origin');
 assert.equal(await allow('https://links.atdao.org'), 'https://links.atdao.org'); assert.equal(await allow('https://evil.test'), 'https://atdao.org');
 

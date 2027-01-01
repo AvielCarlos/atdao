@@ -13,7 +13,7 @@ It is off while `to` in `src/measure.json` is empty.
 
 ## Adding another site
 
-Give it a line in `SITES` in `worker.js` with the names it may send, add them to `tests/test_counter.mjs`, and deploy the Worker again. That site's own privacy words must say what is counted. links.atdao.org has one.
+Give it a line in `SITES` in `worker.js` with the names it may send, add them to `tests/test_counter.mjs`, and deploy the Worker again. That site's own privacy words must say what is counted. links.atdao.org has one, and The Stewardship, Vitality and Ascension Relics share the `ARMS` line: page views, `NAME finished` and `NAME helped yes/no`. Their pages are listed by name, so a new page there needs adding here or its views are refused.
 
 ## Reading the totals
 
