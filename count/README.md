@@ -23,4 +23,19 @@ Run this in the database's console, save the answer as JSON outside this reposit
 SELECT what, SUM(n) AS n FROM seen WHERE day >= date('now', '-28 days') GROUP BY what ORDER BY n DESC;
 ```
 
+## What the answers teach
+
+`learn.js` turns the answers to "Did this help you?" into one plain summary, one next step, and a check of the last change. It only suggests. Save this query's answer as JSON outside this repository, then run `node scripts/learn.mjs totals.json`:
+
+```sql
+SELECT day, what, n FROM seen ORDER BY day, what;
+```
+
+- **Few answers:** under 30 in 28 days from one place, it says so and proposes nothing. Luck looks like a result in small numbers.
+- **One step at a time:** it asks to undo a change that helped fewer people, then to let a trial finish, and only then to try something new where the fewest were helped.
+- **The check:** it compares the share who said "yes" in the 28 days before a change with the share after, once both have 30 answers and 28 days have passed. Clear harm is called early. If help held steady, time and return visits decide (`scripts/visits.py`).
+- **The limits:** it never suggests a change to safety, prices or privacy, or an idea that nobody has checked. People decide, and nothing is released by it.
+
+`changes.json` is its memory. When a change goes live, add it under `changes` with its `id`, `place`, `what` and `live` day, so that it can be checked. Two changes to one place in the same weeks can't be told apart.
+
 The numbers can be inflated by someone sending false counts, as with any public counter. A daily limit keeps a flood inside the free plan.
