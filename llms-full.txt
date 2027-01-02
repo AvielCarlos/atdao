@@ -242,6 +242,9 @@ No. We see totals, such as how many visits lasted a minute. We can’t see a lis
 ### Is this true of the other projects too?
 This page is about atdao.org only. Each project has its own site and its own way of working.
 
+### What happens if I call the number on this site?
+Synthesis, Avi’s synthetic intelligence, answers. It is not a person. The call is recorded and transcribed through the voice service ElevenLabs, and we keep both, with no set date yet for deleting them. If you would rather not be recorded, please write to us instead.
+
 ### Who is Aviel Carlos?
 Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries.
 

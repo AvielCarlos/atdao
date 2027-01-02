@@ -14,6 +14,7 @@ One look and flow for atdao.org and every site connected to it. Each site keeps 
 | Label | A glowing dot and a short line above the title, in the accent colour, never capitals |
 | Header | 72px, stays at the top: the triangle goes to atdao.org, the name goes to that site's home, then at most five links. One Menu button on phones |
 | Footer | That site's links, then the strip of connected sites, then Pause motion |
+| Phone | One number everywhere, +1 236 857 2526, in the footer (`.phone`), always with who answers and that calls are recorded beside it. Change the wording when the phone line changes |
 | Reaching people | Text contrast stays high, motion stops for people who ask for less, and a still picture replaces the figure without WebGL |
 
 ## Each site's own

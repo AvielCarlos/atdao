@@ -212,3 +212,4 @@ q{quotes:'“' '”'}
 /* when a mouse leaves the page, the page rests a little darker until it is back (the "away" part of assets/site.js) */
 body::after{content:'';position:fixed;inset:0;z-index:90;pointer-events:none;background:#06040a;opacity:0;transition:opacity .6s ease-out}body.away::after{opacity:.3;transition:opacity 1.2s ease-in-out}
 @media print,(prefers-contrast:more){body::after{content:none}}
+.phone{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 29px;margin:40px 0 0;color:var(--soft);font-size:.96rem;line-height:1.5}.phone a{display:inline-block;padding:10px 0;color:var(--ink);font-weight:600;white-space:nowrap;text-decoration:none}.phone a:hover{text-decoration:underline}.phone span{flex:1 1 30em;max-width:56em;text-wrap:pretty}.phone+.fine{margin-top:17px}
