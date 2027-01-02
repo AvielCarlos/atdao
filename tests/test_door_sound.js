@@ -1,0 +1,27 @@
+/* The front door is silent until someone finds the light behind the year. Then each burst is heard from where it opens, and nothing is asked of YouTube until they press play.
+   Needs Playwright: NODE_PATH=$(npm root -g) node tests/test_door_sound.js */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'door-')); execFileSync('python3', [path.join(__dirname, '../scripts/build.py'), '--preview', root], { env: { ...process.env, DOOR: '1' } });
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+let bad = 0; const ok = (on, what) => { if (!on) bad++; console.log(on ? 'ok  ' : 'FAIL', what); };
+srv.listen(0, async () => {
+  const at = `http://localhost:${srv.address().port}/`, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), asked = [];
+  const meet = async (w, h, o = {}) => { const c = await b.newContext({ viewport: { width: w, height: h }, ...o }), p = await c.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', e => ok(false, 'page error: ' + e.message)); await c.addInitScript(() => { window.made = 0; const A = window.AudioContext; window.AudioContext = class extends A { constructor() { super(); window.made++; window.last = this; } }; });
+    await c.route(/youtube/, r => { asked.push(r.request().url()); return r.fulfill({ contentType: 'text/html', body: 'player' }); }); await p.goto(at); await p.waitForSelector('#door.ready', { state: 'attached' }); return p; };
+  let p = await meet(412, 780, { hasTouch: true, isMobile: true });
+  const heard = await p.evaluate(async () => { const hear = async f => { const o = new OfflineAudioContext(2, 66150, 44100), h = document.getElementById('door').look.hall(o); f(h); const b = await o.startRendering(), loud = c => Math.sqrt(b.getChannelData(c).reduce((a, x) => a + x * x, 0) / b.length), peak = Math.max(...[0, 1].map(c => b.getChannelData(c).reduce((a, x) => Math.max(a, Math.abs(x)), 0))); return { l: loud(0), r: loud(1), peak }; };
+    return { near: await hear(h => h.burst(0, .92, 1.05)), far: await hear(h => h.burst(0, .55, 1.75)), left: await hear(h => h.burst(-.9, .8, 1.2)), all: await hear(h => [0, -.6, .6, -.95, .95].forEach(x => h.burst(x, .9, 1.05))) }; });
+  ok(heard.near.l > heard.far.l * 2, 'a large near burst is louder than a small far one'); ok(heard.left.l > heard.left.r * 3, 'a burst on the left is heard on the left'); ok(heard.all.peak <= 1, `five at once stay clear of distortion (${heard.all.peak.toFixed(2)})`);
+  await p.evaluate(() => document.getElementById('door').look.stones[0].b.click()); ok(await p.evaluate(() => !made) && !await p.isVisible('.d-ear') && !await p.isVisible('.d-songs'), 'silent, with no sign of sound, while someone plays');
+  await p.click('.d-heart'); await p.waitForFunction(() => window.last?.state === 'running'); ok(await p.isVisible('.d-ear') && await p.isVisible('.d-songs'), 'the light gives it a voice, and a way to turn it off'); ok(!asked.length, 'YouTube is not asked before play');
+  await p.click('.d-songs'); const box = await (await p.waitForSelector('.d-play')).boundingBox(); await p.waitForTimeout(300);
+  const ids = new URL(asked[0]).pathname.split('/').pop() + ',' + new URL(asked[0]).searchParams.get('playlist'), want = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/door-songs.json'))).songs.map(s => s.youtube).filter(Boolean);
+  ok(new URL(asked[0]).host === 'www.youtube-nocookie.com' && ids.split(',').sort().join() === want.sort().join(), `play asks YouTube for all ${want.length} songs`); ok(box.width >= 200 && box.height >= 200 && box.x >= 0 && box.y + box.height <= 780, 'the player is whole, in sight and at least 200 by 200');
+  await p.click('.d-ear'); await p.waitForFunction(() => window.last.state === 'suspended'); ok(!await p.$('.d-play'), 'the speaker stops songs and fireworks');
+  await p.click('.d-ear'); await p.click('.d-songs'); await p.evaluate(() => { const s = document.getElementById('door').look.stones; for (let i = 0; i < 6; i++) while (s[i].k) s[i].b.click(); });
+  await p.waitForFunction(() => !document.getElementById('door')); ok(await p.evaluate(() => last.state === 'closed' && !document.querySelector('iframe') && !localStorage.getItem('sound')), 'solved: the songs and the hall fall silent, and the page behind stays silent too'); await p.context().close();
+  for (const [w, h] of [[375, 667], [1366, 650], [1180, 820]]) { p = await meet(w, h); await p.click('.d-heart'); await p.click('.d-songs'); const q = await (await p.waitForSelector('.d-play')).boundingBox(); ok(q.width >= 200 && q.height >= 200 && q.y + q.height <= h, `the player fits at ${w} by ${h}`); await p.context().close(); }
+  p = await meet(844, 390); await p.click('.d-heart'); ok(await p.isVisible('.d-ear') && !await p.isVisible('.d-songs'), 'where the player has no room, only the fireworks are heard'); await p.context().close();
+  await b.close(); srv.close(); console.log(bad ? `${bad} failed` : 'door sound: all good'); process.exit(bad ? 1 : 0);
+});

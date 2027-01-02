@@ -100,12 +100,12 @@ FAQ = {
  ("Are chakras scientifically proven?", "Chakras come from yoga and tantra, where they are a map for meditation. They are not organs that medicine can measure, and nothing on this page is medical advice."),
 ],
 "privacy": [
- ("Does atdao.org use cookies?", "No."),
+ ("Does atdao.org use cookies?", "No. If you find the songs hidden at our front door and press play, YouTube’s player may keep things in your browser, as it would on any site."),
  ("Can you tell who I am?", "No. We see totals, such as how many visits lasted a minute. We can’t see a list of people or follow one person around."),
  ("Is this true of the other projects too?", "This page is about atdao.org only. Each project has its own site and its own way of working."),
  ("What happens if I call the number on this site?", "Synthesis, Avi’s synthetic intelligence, answers. It is not a person. The call is recorded and transcribed through the voice service ElevenLabs, and we keep both, with no set date yet for deleting them. If you would rather not be recorded, please write to us instead."),
 ] if COUNT else [
- ("Does atdao.org use cookies?", "No."),
+ ("Does atdao.org use cookies?", "No. If you find the songs hidden at our front door and press play, YouTube’s player may keep things in your browser, as it would on any site."),
  ("Does atdao.org count visits?", "No."),
 ],
 "links": [
@@ -573,7 +573,8 @@ counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div
 <section class="band" id="kept" data-cam="5" data-side="0"><div class="wrap pane"><h2>Where it is kept</h2><div class="grid">
 <div><h3>In your browser</h3><p>The days you visited in the last 28, the length of your current visit, and whether it has already shown you our one question. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
 <div><h3>In our own counter</h3><p>It keeps one number for each thing on each day, such as “12 people stayed 30 seconds on this page”. It stores no internet address, browser type, language or country. It runs on <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, which handles your internet address to deliver the message, as it would for any website.</p></div>
-<div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div></div></div></section>
+<div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div>
+<div><h3>If you play the songs</h3><p>Songs are hidden at our front door. They play from YouTube, and only if you press play. YouTube then sees your internet address and that you came from this site, under <a href="https://policies.google.com/privacy">Google’s privacy policy</a>. Until you press play, nothing goes there.</p></div></div></div></section>
 <section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
 <p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>
 <p>If your device is set to a European time zone, our counting keeps nothing in your browser. It only counts what happens on each page by itself: time, how far down, touches and your answer.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'
