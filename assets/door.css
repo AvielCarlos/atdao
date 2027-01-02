@@ -4,6 +4,11 @@
 #door *{box-sizing:border-box;margin:0}#door [hidden]{display:none}
 #door.gone{opacity:0;pointer-events:none}
 #door canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.05s}#door.ready canvas{opacity:1}
+/* the hidden voice: a place to touch in the light behind the year, and a speaker once it is found */
+.d-heart{position:absolute;left:0;top:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.d-ear{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#02060999;color:#f3d9a0;cursor:pointer;touch-action:manipulation}
+.d-ear svg{display:block}.d-ear .x,.d-ear.mute .w{display:none}.d-ear.mute .x{display:inline}.d-ear.mute{color:#dfe9e8}
+.d-heart:focus-visible,.d-ear:focus-visible{outline:2px solid #ffe2a6;outline-offset:2px}.opening .d-heart{pointer-events:none}
 .d-pads{position:absolute;inset:0;pointer-events:none}
 .d-pad{position:absolute;left:0;top:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation}
 .d-pad:focus-visible{outline:2px solid #ffe2a6;outline-offset:2px}
