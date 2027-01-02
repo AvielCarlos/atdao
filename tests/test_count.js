@@ -53,6 +53,14 @@ const all = [];
   for (const o of [{ gpc: true }, { asVisitor: true }]) { t = await open(o); await t.p.goto(base + '/'); await t.use(40); assert.strictEqual(t.sent.length, 0, JSON.stringify(o)); assert.strictEqual(await shown(), false); }
   t = await open(); await t.p.goto(base + '/about/', { referer: 'https://www.google.com/search?q=secret' }); await t.p.waitForTimeout(100);
   assert(t.names().includes('from search') && !/secret|google/.test(JSON.stringify(t.sent)), 'only the kind of place'); t.sent.length = 0; await t.p.goto(base + '/links/', { referer: base + '/about/' }); await t.p.waitForTimeout(100); assert(!t.names().some(n => n.startsWith('from')), 'moving inside the site is not an arrival');
+  // Behind the closed front door touches belong to the puzzle, not the page. A plain stand-in for the puzzle keeps this quick
+  t = await open(); await t.c.route(/door\.js/, r => r.fulfill({ contentType: 'text/javascript', body: 'document.querySelector("#door").append(document.createElement("canvas"))' })); await t.c.addInitScript(() => localStorage.removeItem('atdao.door')); await t.p.goto(base + '/'); await t.p.waitForSelector('#door', { state: 'attached' }); await t.use(20);
+  await t.p.evaluate(() => document.querySelector('#door').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await t.p.waitForTimeout(100);
+  assert(t.names().includes('time home 10') && !t.names().some(n => /^acts/.test(n)), 'behind the door: ' + t.names());
+  await t.p.evaluate(() => { document.querySelector('#door').remove(); document.documentElement.classList.remove('locked'); }); await new Promise(r => setTimeout(r, 1600)); await t.p.evaluate(() => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }); await t.p.waitForTimeout(100); assert(t.names().includes('acts home 1'), 'the page counts once the door is open: ' + t.names());
+  // A copy of a page at another address sends nothing
+  fs.mkdirSync(path.join(R, 'copy')); fs.copyFileSync(path.join(R, 'about/index.html'), path.join(R, 'copy/index.html'));
+  t = await open(); await t.p.goto(base + '/copy/'); await t.use(40); assert.strictEqual(t.sent.length, 0, 'a copy elsewhere: ' + JSON.stringify(t.sent)); assert.strictEqual(await shown(), false);
   const no = [...new Set(all.map(x => x.p))].filter(x => !known(x)); assert.deepStrictEqual(no, [], 'the counter must accept all that is sent');
   console.log('ok: counting, depth, acts, the question, breaks, return days, off switch, Europe and privacy signals'); await b.close(); srv.close();
 })().catch(e => { console.error(e.message); process.exit(1); });
