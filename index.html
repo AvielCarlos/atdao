@@ -44,7 +44,7 @@
 <script>(() => { const d = document, root = d.documentElement, K = "atdao.door", kept = () => { try { return localStorage.getItem(K); } catch {} };
 if (location.hash || kept() || (d.referrer && new URL(d.referrer).origin === location.origin && location.origin !== "null") || !window.WebGL2RenderingContext) return;
 const box = d.createElement("div"), css = d.createElement("link"), js = d.createElement("script"), wake = () => { root.classList.remove("under"); window.field?.kick?.(); }, away = () => { box.remove(); root.classList.remove("locked"); wake(); };
-box.id = "door"; box.style.cssText = "position:fixed;inset:0;z-index:9999;background:#020609"; css.rel = "stylesheet"; css.href = "assets/door.css?v=6ebfeef9"; js.src = "assets/door.js?v=18092715"; js.onerror = away;
+box.id = "door"; box.style.cssText = "position:fixed;inset:0;z-index:9999;background:#020609"; css.rel = "stylesheet"; css.href = "assets/door.css?v=64c80160"; js.src = "assets/door.js?v=c00fc2b9"; js.onerror = away;
 root.classList.add("under", "locked"); d.head.append(css); d.body.prepend(box); new MutationObserver(() => box.classList.contains("gone") && wake()).observe(box, { attributes: true, attributeFilter: ["class"] });
 addEventListener("atdao:entered", e => { if (e.detail.how !== "no-webgl") try { localStorage.setItem(K, "1"); } catch {} wake(); }, { once: true });
 d.addEventListener("DOMContentLoaded", () => d.body.append(js)); setTimeout(() => { if (!box.classList.contains("ready") && box.isConnected && !box.querySelector("canvas")) away(); }, 12000); })()</script>

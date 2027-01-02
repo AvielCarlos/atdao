@@ -8,7 +8,8 @@
   "scripts_may_name": [
     "aventi.app",
     "www.w3.org",
-    "atdao-count.atdao.workers.dev"
+    "atdao-count.atdao.workers.dev",
+    "www.youtube-nocookie.com"
   ],
   "trusted_action_owners": [
     "actions",
