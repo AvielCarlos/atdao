@@ -15,7 +15,9 @@ if (choice && store) {
   choice.addEventListener('click', () => { const off = get('count') === 'off'; try { ['visit', 'days'].forEach(k => store.removeItem(k)); } catch {} put('count', off ? 'on' : 'off'); show(); });
 }
 const off = () => get('count') === 'off';
-const live = location.hostname === 'atdao.org' || self.COUNT_TEST;
+/* Only the page at its own address counts, so a copy shown somewhere else on the site, such as a preview, sends nothing. */
+let own = ''; try { own = new URL(document.querySelector('link[rel=canonical]').href).pathname; } catch {}
+const live = (location.hostname === 'atdao.org' || self.COUNT_TEST) && own === location.pathname;
 if (!live || off() || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || (navigator.webdriver && !self.COUNT_TEST)) return;
 
 /* Europe asks for permission before anything is kept in a browser, so there nothing is: each page is counted by itself. */
@@ -34,6 +36,9 @@ if (host !== location.hostname) tell('from ' + (!host ? 'direct' : is('atdao\\.o
   : is('chatgpt\\.com|openai\\.com|perplexity\\.ai|claude\\.ai|gemini\\.google\\.com|copilot\\.microsoft\\.com') ? 'ai' : is('google\\.[a-z.]+|bing\\.com|duckduckgo\\.com|yahoo\\.com|ecosia\\.org|search\\.brave\\.com') ? 'search'
   : is('facebook\\.com|instagram\\.com|t\\.co|x\\.com|reddit\\.com|linkedin\\.com|lnkd\\.in|youtube\\.com|tiktok\\.com|t\\.me|telegram\\.org|linktr\\.ee') ? 'social' : 'elsewhere'));
 
+/* Until the front door opens, its touches belong to the puzzle, not to the page behind it. */
+const shut = () => document.documentElement.classList.contains('locked');
+
 const now = Date.now();
 let visit = null;
 if (keep) {
@@ -49,7 +54,7 @@ if (keep) {
 /* depth and acts. Acts weigh the same as in assets/grow.js: a touch 1, an opened answer 2, a found spark 8. */
 let deep = 0, acts = 0, touched = 0;
 const reach = (steps, was, is, say) => steps.forEach(n => { if (was < n && is >= n) tell(say(n)); });
-const act = n => { if (off()) return; const a = acts; acts += n; reach(ACTS, a, acts, k => `acts ${page} ${k}`); };
+const act = n => { if (off() || shut()) return; const a = acts; acts += n; reach(ACTS, a, acts, k => `acts ${page} ${k}`); };
 document.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-helped]') || e.timeStamp - touched < 1500 && touched) return; touched = e.timeStamp; act(1); }, { passive: true });
 document.addEventListener('toggle', e => { if (e.target.open && e.target.matches?.('details')) act(2); }, true);
 addEventListener('atdao:spark', () => act(8));
