@@ -5,6 +5,8 @@
 export const ENOUGH = 30, DAYS = 28, SURE = 1.645, HARM = 2.326;      // answers and days before a word is said, about 95% sure to call it better, 99% to call off a harmful change early
 /* What no suggestion from here may touch. People decide these, in their own time. */
 export const NEVER = ['safety', 'price', 'privacy'];
+/* What someone may tap after "Not really". It points to the kind of idea to try first, once at least FEW people say the same. */
+export const MISSING = { lost: 'people couldn’t find what they came for', unclear: 'it wasn’t clear', much: 'it was too much', broken: 'something didn’t work' }, FEW = 5;
 const DAY = 864e5, plus = (day, n) => new Date(Date.parse(day) + n * DAY).toISOString().slice(0, 10), days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 const many = (n, one, more = one + 's') => `${n.toLocaleString('en-CA')} ${n === 1 ? one : more}`, percent = x => Math.round(x * 100) + '%';
 
@@ -18,7 +20,8 @@ export function places(rows, plan) {
 export function heard(rows, place, from, to) {
   const [site, page] = place.split(' '), sum = name => rows.reduce((s, r) => s + (r.what === name && r.day >= from && r.day < to ? +r.n || 0 : 0), 0), at = page ? ' ' + page : '';
   const yes = sum(`${site} helped${at} yes`), no = sum(`${site} helped${at} no`);
-  return { yes, no, answers: yes + no, asked: page ? sum(`${site} asked ${page}`) : null, finished: page ? null : sum(`${site} finished`) };
+  const missing = page ? Object.fromEntries(Object.keys(MISSING).map(k => [k, sum(`${site} missing ${page} ${k}`)])) : {}, most = Object.keys(missing).sort((a, b) => missing[b] - missing[a])[0];
+  return { missing, most: missing[most] >= FEW ? most : null, yes, no, answers: yes + no, asked: page ? sum(`${site} asked ${page}`) : null, finished: page ? null : sum(`${site} finished`) };
 }
 /* The range the true share of people helped probably lies in (Wilson). Few answers give a wide one. */
 export function range(yes, n, z = 1.96) {
@@ -61,16 +64,18 @@ export function learn(rows, plan, today) {
   const checks = plan.changes.map(c => check(rows, c, plan, today)), latest = place => plan.changes.filter(c => c.place === place).sort((a, b) => a.live < b.live ? 1 : -1)[0]?.id;
   const standing = c => latest(c.place) === c.id && !plan.changes.find(x => x.id === c.id).closed;            // once a change has been settled, or another has replaced it, it stops asking
   const back = checks.find(c => c.verdict === 'put it back' && standing(c)), trial = checks.find(c => c.verdict === 'wait' && standing(c));
-  const need = [...missed, ...mixed][0], idea = need && plan.ideas.find(i => i.place === need.id && !plan.changes.some(c => c.id === i.id) && allowed(i));
+  const need = [...missed, ...mixed][0], fits = need ? plan.ideas.filter(i => i.place === need.id && !plan.changes.some(c => c.id === i.id) && allowed(i)) : [], idea = need?.most ? fits.find(i => i.meets === need.most) : fits[0], most = need?.most ? ` Most often, ${MISSING[need.most]}.` : '';
   /* One step at a time, in this order: undo harm, let a trial finish, then meet the greatest need. */
   const next = back ? { do: 'put back', place: back.place, id: back.id, say: `Put back how it was before “${back.what}”. ${back.why}` }
     : trial ? { do: 'wait', place: trial.place, id: trial.id, say: `Change nothing else yet. “${trial.what}” is still being heard: ${trial.why}` }
-    : idea ? { do: 'try', place: need.id, id: idea.id, say: `Try this on ${need.name}: ${idea.what} It is for someone who thinks: “${idea.need}”` }
-    : need ? { do: 'think', place: need.id, say: `${need.name[0].toUpperCase() + need.name.slice(1)} needs a new idea. ${percent(share(need))} of ${many(need.answers, 'answer')} said it helped, and nothing on the list fits it.` }
+    : idea ? { do: 'try', place: need.id, id: idea.id, say: `Try this on ${need.name}: ${idea.what} It is for someone who thinks: “${idea.need}”${most}` }
+    : need ? { do: 'think', place: need.id, say: `${need.name[0].toUpperCase() + need.name.slice(1)} needs a new idea. ${percent(share(need))} of ${many(need.answers, 'answer')} said it helped, and nothing on the list fits it.${most}` }
     : { do: 'nothing', say: helped.length ? 'Leave everything as it is. Where enough people answered, it helped.' : 'Change nothing yet. There are too few answers to learn from.' };
+  /* The front door is the first step of a visit: who meets the puzzle, and who never gets past it. A lost message can't make it less than none. */
+  const way = how => rows.reduce((s, r) => s + (r.what === 'atdao door ' + how && r.day >= from && r.day < to ? +r.n || 0 : 0), 0), door = { met: way('met'), solved: way('solved'), skip: way('skip') }; door.left = Math.max(0, door.met - door.solved - door.skip);
   const answers = rest.reduce((s, p) => s + p.answers, 0), asked = rest.reduce((s, p) => s + (p.asked || 0), 0), yes = rest.reduce((s, p) => s + p.yes, 0), list = l => l.map(p => `${p.name} (${p.yes} of ${p.answers})`).join(', ');
   const say = [answers ? `${many(answers, 'person', 'people')} answered since ${from}, and ${yes} said it helped.` : `Nobody has answered since ${from}.`,
     helped.length && `It helped on ${list(helped)}.`, missed.length && `It did not help enough on ${list(missed)}.`, mixed.length && `It is split on ${list(mixed)}.`,
-    few.length && !helped.length && !missed.length && !mixed.length && `No place has the ${ENOUGH} answers it takes to tell help from luck.`, next.say].filter(Boolean).join(' ');
-  return { from, to: today, answers, yes, asked, helped, missed, mixed, few, checks, next, say };
+    few.length && !helped.length && !missed.length && !mixed.length && `No place has the ${ENOUGH} answers it takes to tell help from luck.`, door.met >= ENOUGH && `Of ${many(door.met, 'person', 'people')} who met the puzzle at the front door, ${door.solved} solved it, ${door.skip} walked past it and ${door.left} left.`, next.say].filter(Boolean).join(' ');
+  return { from, to: today, answers, yes, asked, helped, missed, mixed, few, door, checks, next, say };
 }

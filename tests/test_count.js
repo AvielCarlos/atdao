@@ -43,7 +43,8 @@ const all = [];
   const before = t.names().filter(n => n.startsWith('acts')).length;
   await t.p.click('[data-helped] button[value=no]'); await t.p.waitForTimeout(150);
   assert.strictEqual(t.names().filter(n => n === 'helped about no').length, 1); assert.strictEqual(t.names().filter(n => n.startsWith('acts')).length, before, 'answering is not engagement');
-  assert(/Thank you/.test(await t.p.textContent('[data-helped] [role=status]')) && !(await t.p.isVisible('[data-helped] button')));
+  assert.strictEqual(await t.p.locator('[data-helped] button').count(), 4, 'four things that may have been missing'); await t.p.click('[data-missing=unclear]'); await t.p.waitForTimeout(150);
+  assert.strictEqual(t.names().filter(n => n.startsWith('missing')).join(), 'missing about unclear'); assert(/Thank you/.test(await t.p.textContent('[data-helped] [role=status]')) && !(await t.p.isVisible('[data-helped] button')));
   await t.p.goto(base + '/contribute/'); assert.strictEqual(await shown(), false, 'asked once in a visit'); await t.use(20);
   await t.p.goto(base + '/links/'); assert.strictEqual(await shown(), false, 'the visit still remembers after counting on');
   await t.p.clock.setSystemTime(new Date('2027-01-05T14:00:00-08:00')); await t.p.goto(base + '/'); assert.strictEqual(await shown(), true, 'a new visit may be asked again');
@@ -54,10 +55,11 @@ const all = [];
   t = await open(); await t.p.goto(base + '/about/', { referer: 'https://www.google.com/search?q=secret' }); await t.p.waitForTimeout(100);
   assert(t.names().includes('from search') && !/secret|google/.test(JSON.stringify(t.sent)), 'only the kind of place'); t.sent.length = 0; await t.p.goto(base + '/links/', { referer: base + '/about/' }); await t.p.waitForTimeout(100); assert(!t.names().some(n => n.startsWith('from')), 'moving inside the site is not an arrival');
   // Behind the closed front door touches belong to the puzzle, not the page. A plain stand-in for the puzzle keeps this quick
-  t = await open(); await t.c.route(/door\.js/, r => r.fulfill({ contentType: 'text/javascript', body: 'document.querySelector("#door").append(document.createElement("canvas"))' })); await t.c.addInitScript(() => localStorage.removeItem('atdao.door')); await t.p.goto(base + '/'); await t.p.waitForSelector('#door', { state: 'attached' }); await t.use(20);
+  t = await open(); await t.c.route(/door\.js/, r => r.fulfill({ contentType: 'text/javascript', body: 'document.querySelector("#door").innerHTML = "<canvas></canvas><div class=d-words></div>"' })); await t.c.addInitScript(() => localStorage.removeItem('atdao.door')); await t.p.goto(base + '/'); await t.p.waitForSelector('#door', { state: 'attached' }); await t.use(20);
   await t.p.evaluate(() => document.querySelector('#door').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await t.p.waitForTimeout(100);
   assert(t.names().includes('time home 10') && !t.names().some(n => /^acts/.test(n)), 'behind the door: ' + t.names());
-  await t.p.evaluate(() => { document.querySelector('#door').remove(); document.documentElement.classList.remove('locked'); }); await new Promise(r => setTimeout(r, 1600)); await t.p.evaluate(() => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }); await t.p.waitForTimeout(100); assert(t.names().includes('acts home 1'), 'the page counts once the door is open: ' + t.names());
+  assert.strictEqual(t.names().filter(n => n === 'door met').length, 1, 'met once: ' + t.names());
+  await t.p.evaluate(() => { dispatchEvent(new CustomEvent('atdao:entered', { detail: { how: 'solved' } })); document.querySelector('#door').remove(); document.documentElement.classList.remove('locked'); }); await new Promise(r => setTimeout(r, 1600)); await t.p.evaluate(() => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }); await t.p.waitForTimeout(100); assert.strictEqual(t.names().filter(n => n === 'door solved').length, 1, 'solved: ' + t.names()); assert(t.names().includes('acts home 1'), 'the page counts once the door is open: ' + t.names());
   // A copy of a page at another address sends nothing
   fs.mkdirSync(path.join(R, 'copy')); fs.copyFileSync(path.join(R, 'about/index.html'), path.join(R, 'copy/index.html'));
   t = await open(); await t.p.goto(base + '/copy/'); await t.use(40); assert.strictEqual(t.sent.length, 0, 'a copy elsewhere: ' + JSON.stringify(t.sent)); assert.strictEqual(await shown(), false);
