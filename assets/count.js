@@ -38,6 +38,9 @@ if (host !== location.hostname) tell('from ' + (!host ? 'direct' : is('atdao\\.o
 
 /* Until the front door opens, its touches belong to the puzzle, not to the page behind it. */
 const shut = () => document.documentElement.classList.contains('locked');
+/* How many meet the puzzle, solve it or walk past it. */
+let met = false;
+addEventListener('atdao:entered', e => { const how = e.detail?.how; if (met && !off() && (how === 'solved' || how === 'skip')) tell('door ' + how); });
 
 const now = Date.now();
 let visit = null;
@@ -91,6 +94,7 @@ setInterval(() => {
   const t = Date.now(), dt = t - last; last = t;
   if (document.hidden || dt > 5000 || off()) return;
   if (t - active > 3e4 && ![...document.querySelectorAll('audio,video')].some(m => !m.paused && !m.muted)) return;
+  if (!met && shut() && document.querySelector('#door .d-words')) { met = true; tell('door met'); }
   const a = here; here += dt / 1000;
   if (here >= 3) { const d = Math.min(100, Math.ceil((scrollY + innerHeight + 2) / document.documentElement.scrollHeight * 100)); if (d > deep) { const was = deep; deep = d; reach(DEPTH, was, deep, k => `depth ${page} ${k}`); } }
   TIME.forEach(s => { if (a < s && here >= s) tell(`time ${page} ${s}`); });

@@ -71,9 +71,11 @@ export function learn(rows, plan, today) {
     : idea ? { do: 'try', place: need.id, id: idea.id, say: `Try this on ${need.name}: ${idea.what} It is for someone who thinks: “${idea.need}”${most}` }
     : need ? { do: 'think', place: need.id, say: `${need.name[0].toUpperCase() + need.name.slice(1)} needs a new idea. ${percent(share(need))} of ${many(need.answers, 'answer')} said it helped, and nothing on the list fits it.${most}` }
     : { do: 'nothing', say: helped.length ? 'Leave everything as it is. Where enough people answered, it helped.' : 'Change nothing yet. There are too few answers to learn from.' };
+  /* The front door is the first step of a visit: who meets the puzzle, and who never gets past it. A lost message can't make it less than none. */
+  const way = how => rows.reduce((s, r) => s + (r.what === 'atdao door ' + how && r.day >= from && r.day < to ? +r.n || 0 : 0), 0), door = { met: way('met'), solved: way('solved'), skip: way('skip') }; door.left = Math.max(0, door.met - door.solved - door.skip);
   const answers = rest.reduce((s, p) => s + p.answers, 0), asked = rest.reduce((s, p) => s + (p.asked || 0), 0), yes = rest.reduce((s, p) => s + p.yes, 0), list = l => l.map(p => `${p.name} (${p.yes} of ${p.answers})`).join(', ');
   const say = [answers ? `${many(answers, 'person', 'people')} answered since ${from}, and ${yes} said it helped.` : `Nobody has answered since ${from}.`,
     helped.length && `It helped on ${list(helped)}.`, missed.length && `It did not help enough on ${list(missed)}.`, mixed.length && `It is split on ${list(mixed)}.`,
-    few.length && !helped.length && !missed.length && !mixed.length && `No place has the ${ENOUGH} answers it takes to tell help from luck.`, next.say].filter(Boolean).join(' ');
-  return { from, to: today, answers, yes, asked, helped, missed, mixed, few, checks, next, say };
+    few.length && !helped.length && !missed.length && !mixed.length && `No place has the ${ENOUGH} answers it takes to tell help from luck.`, door.met >= ENOUGH && `Of ${many(door.met, 'person', 'people')} who met the puzzle at the front door, ${door.solved} solved it, ${door.skip} walked past it and ${door.left} left.`, next.say].filter(Boolean).join(' ');
+  return { from, to: today, answers, yes, asked, helped, missed, mixed, few, door, checks, next, say };
 }
