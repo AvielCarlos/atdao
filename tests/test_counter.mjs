@@ -8,8 +8,8 @@ const env = { CLOCK: () => clock, DB: { prepare: sql => ({ bind: (...a) => ({ as
 const call = async (body, { origin = 'https://atdao.org', method = 'POST', path = '/count' } = {}) => (await worker.fetch(new Request('https://c.test' + path, { method, headers: { Origin: origin, 'CF-Connecting-IP': '203.0.113.5', 'User-Agent': 'Someone' }, ...(method === 'POST' ? { body } : {}) }), env)).status;
 const rows = () => db.prepare('SELECT day, what, n FROM seen ORDER BY day, what').all().map(r => ({ ...r }));
 
-for (const t of ['atdao.org/', 'atdao.org/about/', 'atdao.org/top-websites/creative-works/', 'atdao time home 30', 'atdao session 1800', 'atdao nth 27', 'atdao depth top-websites 100', 'atdao acts home 30', 'atdao asked home', 'atdao helped home yes', 'atdao freedom home', 'atdao from search']) assert(known(t), t);
-for (const t of ['', 'atdao', 'atdao.org/a b/', 'atdao.org/About/', 'evil.org/', 'atdao time home 31', 'atdao nth 28', 'atdao helped home maybe', 'atdao from google.com', 'atdao time jo@example.com 30', 'atdao.org/\n', 'atdao asked ' + 'x'.repeat(200), "atdao.org/'; DROP TABLE seen;--/"]) assert(!known(t), JSON.stringify(t));
+for (const t of ['atdao.org/', 'atdao.org/about/', 'atdao.org/top-websites/creative-works/', 'atdao time home 30', 'atdao session 1800', 'atdao nth 27', 'atdao depth top-websites 100', 'atdao acts home 30', 'atdao asked home', 'atdao helped home yes', 'atdao missing home lost', 'atdao freedom home', 'atdao from search']) assert(known(t), t);
+for (const t of ['', 'atdao', 'atdao.org/a b/', 'atdao.org/About/', 'evil.org/', 'atdao time home 31', 'atdao nth 28', 'atdao helped home maybe', 'atdao missing home my name', 'atdao from google.com', 'atdao time jo@example.com 30', 'atdao.org/\n', 'atdao asked ' + 'x'.repeat(200), "atdao.org/'; DROP TABLE seen;--/"]) assert(!known(t), JSON.stringify(t));
 
 assert.equal(await call('atdao.org/'), 204); assert.equal(await call('atdao.org/'), 204); assert.equal(await call('atdao from ai'), 204);
 clock += 120000; assert.equal(await call('atdao.org/'), 204);

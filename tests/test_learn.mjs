@@ -16,6 +16,11 @@ r = learn(at('2027-03-10', 'vitality', 28, 2), plan(), T); assert.equal(r.helped
 r = learn([...at('2027-03-10', 'vitality', 15, 15), ...at('2027-03-10', 'atdao home', 5, 35)], plan({ ideas: [{ ...idea, id: 'v', place: 'vitality' }, idea] }), T); assert.equal(r.next.place, 'atdao home', 'the greatest need first, and only one'); assert.equal(r.mixed[0].id, 'vitality');
 r = learn(at('2027-01-10', 'vitality', 0, 90), plan(), T); assert.equal(r.answers, 0, 'older than 28 days');
 
+// What was missing chooses the idea, once enough people say the same.
+const why = (k, n) => ({ day: '2027-03-10', what: 'atdao missing home ' + k, n }), low = at('2027-03-10', 'atdao home', 5, 35), fix = { ...idea, id: 'f', meets: 'broken' };
+assert.equal(learn([...low, why('broken', 9), why('lost', 2)], plan({ ideas: [idea, fix] }), T).next.id, 'f'); assert.equal(learn([...low, why('broken', 2)], plan({ ideas: [idea, fix] }), T).next.id, 'i', 'two taps are not a reason');
+r = learn([...low, why('much', 9)], plan({ ideas: [idea, fix] }), T); assert.equal(r.next.do, 'think', 'an idea that misses the reason is not tried'); assert.match(r.next.say, /too much/);
+
 // What only people decide is never suggested, and neither is an idea nobody has checked.
 for (const t of NEVER) assert(!allowed({ ...idea, touches: ['words', t] }), t);
 for (const k of ['need', 'true', 'harmless', 'touches']) assert(!allowed({ ...idea, [k]: undefined }), k);

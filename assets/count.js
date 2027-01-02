@@ -69,11 +69,18 @@ if (ask && (visit ? !visit.h : first)) {
     if (visit) { visit.h = 1; put('visit', JSON.stringify(visit)); }
   }, { threshold: .5 });
   seen.observe(ask);
+  const said = ask.querySelector('[role=status]'), MISSING = { lost: 'I couldn’t find it', unclear: 'It wasn’t clear', much: 'It was too much', broken: 'Something didn’t work' };
   ask.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || ask.dataset.done) return;
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.missing) { if (!off()) tell(`missing ${page} ${b.dataset.missing}`); said.textContent = 'Thank you. That tells us what to make better.'; said.focus({ preventScroll: true }); ask.querySelector('.row').remove(); return; }
+    if (ask.dataset.done) return;
     ask.dataset.done = 1; if (!off()) tell(`helped ${page} ${b.value}`);
-    const said = ask.querySelector('[role=status]'); said.textContent = b.value === 'yes' ? 'Thank you. We will do more of what helped.' : 'Thank you for saying so. This is how we find what to make better.';
+    said.textContent = b.value === 'yes' ? 'Thank you. We will do more of what helped.' : 'Thank you for saying so. If you like, tap what was missing.';
     said.tabIndex = -1; said.focus({ preventScroll: true }); ask.querySelector('.row').remove();
+    if (b.value === 'no') {
+      const row = document.createElement('div'); row.className = 'row missing';
+      row.append(...Object.entries(MISSING).map(([k, t]) => { const o = document.createElement('button'); o.type = 'button'; o.className = 'btn'; o.dataset.missing = k; o.textContent = t; return o; })); said.after(row);
+    }
   });
 }
 
