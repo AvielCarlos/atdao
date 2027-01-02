@@ -11,6 +11,6 @@ jobs:
   organism:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: What it may do, how it learns, and that pages survive being moved and put back
         run: node tests/test_organism.mjs

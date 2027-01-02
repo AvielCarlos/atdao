@@ -18,7 +18,7 @@ jobs:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Vaccination, plant each kind of infection in a copy and see it caught
         run: python3 tests/test_immune.py
       - name: Look for anything foreign in this change
@@ -34,7 +34,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Look at the repository and at the pages as the world is served them
         id: look
         run: python3 scripts/immune.py --live --report /tmp/immune.md

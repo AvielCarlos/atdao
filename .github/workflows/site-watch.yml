@@ -17,7 +17,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 tests/test_watch.py
       - run: python3 scripts/watch_sites.py --dry-run
       - run: python3 scripts/check_live.py || echo "Differs, as it may in a pull request."
@@ -35,7 +35,7 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       DECISIONS: /tmp/decisions.md
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 scripts/watch_sites.py
       - name: Rebuild only when something changed, and check the result
         id: build
