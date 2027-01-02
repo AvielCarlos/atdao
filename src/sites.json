@@ -13,7 +13,7 @@
  ],
  "sites": {
   "find-great-service": {
-   "title": "FindGreatService.ca — AI Service Concierge Across Canada",
+   "title": "service.atdao.org — AI Service Concierge Across Canada",
    "description": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to checked providers.",
    "links_back": true,
    "about": "Search any local or commercial service across Canada. AI captures your brief via chat + short form and routes it to checked providers."
@@ -96,7 +96,9 @@
   },
   "find-great-leads": {
    "title": "Work · FindGreatLeads.ca — Priority Service Jobs",
-   "links_back": true
+   "links_back": true,
+   "moving": "https://serve.atdao.org/",
+   "odd_title": "serve.atdao.org — Priority Service Jobs"
   },
   "aventi": {
    "title": "AVENTI · Things to do in Victoria tonight",
@@ -169,7 +171,7 @@
    "about": "Songs that tell a story, about anything. Hear the first 52, from The Great Gatsby to A Christmas Carol, then ask for a movie, a moment in history or an idea."
   },
   "connectome": {
-   "fails": 7,
+   "fails": 8,
    "offline": true,
    "title": "Connectome · Aura",
    "description": "Connectome — begin your path with Aura and the IOO graph."
