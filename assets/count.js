@@ -15,7 +15,9 @@ if (choice && store) {
   choice.addEventListener('click', () => { const off = get('count') === 'off'; try { ['visit', 'days'].forEach(k => store.removeItem(k)); } catch {} put('count', off ? 'on' : 'off'); show(); });
 }
 const off = () => get('count') === 'off';
-const live = location.hostname === 'atdao.org' || self.COUNT_TEST;
+/* Only the page at its own address counts, so a copy shown somewhere else on the site, such as a preview, sends nothing. */
+let own = ''; try { own = new URL(document.querySelector('link[rel=canonical]').href).pathname; } catch {}
+const live = (location.hostname === 'atdao.org' || self.COUNT_TEST) && own === location.pathname;
 if (!live || off() || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || (navigator.webdriver && !self.COUNT_TEST)) return;
 
 /* Europe asks for permission before anything is kept in a browser, so there nothing is: each page is counted by itself. */
@@ -34,6 +36,12 @@ if (host !== location.hostname) tell('from ' + (!host ? 'direct' : is('atdao\\.o
   : is('chatgpt\\.com|openai\\.com|perplexity\\.ai|claude\\.ai|gemini\\.google\\.com|copilot\\.microsoft\\.com') ? 'ai' : is('google\\.[a-z.]+|bing\\.com|duckduckgo\\.com|yahoo\\.com|ecosia\\.org|search\\.brave\\.com') ? 'search'
   : is('facebook\\.com|instagram\\.com|t\\.co|x\\.com|reddit\\.com|linkedin\\.com|lnkd\\.in|youtube\\.com|tiktok\\.com|t\\.me|telegram\\.org|linktr\\.ee') ? 'social' : 'elsewhere'));
 
+/* Until the front door opens, its touches belong to the puzzle, not to the page behind it. */
+const shut = () => document.documentElement.classList.contains('locked');
+/* How many meet the puzzle, solve it or walk past it. */
+let met = false;
+addEventListener('atdao:entered', e => { const how = e.detail?.how; if (met && !off() && (how === 'solved' || how === 'skip')) tell('door ' + how); });
+
 const now = Date.now();
 let visit = null;
 if (keep) {
@@ -49,7 +57,7 @@ if (keep) {
 /* depth and acts. Acts weigh the same as in assets/grow.js: a touch 1, an opened answer 2, a found spark 8. */
 let deep = 0, acts = 0, touched = 0;
 const reach = (steps, was, is, say) => steps.forEach(n => { if (was < n && is >= n) tell(say(n)); });
-const act = n => { if (off()) return; const a = acts; acts += n; reach(ACTS, a, acts, k => `acts ${page} ${k}`); };
+const act = n => { if (off() || shut()) return; const a = acts; acts += n; reach(ACTS, a, acts, k => `acts ${page} ${k}`); };
 document.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-helped]') || e.timeStamp - touched < 1500 && touched) return; touched = e.timeStamp; act(1); }, { passive: true });
 document.addEventListener('toggle', e => { if (e.target.open && e.target.matches?.('details')) act(2); }, true);
 addEventListener('atdao:spark', () => act(8));
@@ -64,11 +72,18 @@ if (ask && (visit ? !visit.h : first)) {
     if (visit) { visit.h = 1; put('visit', JSON.stringify(visit)); }
   }, { threshold: .5 });
   seen.observe(ask);
+  const said = ask.querySelector('[role=status]'), MISSING = { lost: 'I couldn’t find it', unclear: 'It wasn’t clear', much: 'It was too much', broken: 'Something didn’t work' };
   ask.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || ask.dataset.done) return;
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.missing) { if (!off()) tell(`missing ${page} ${b.dataset.missing}`); said.textContent = 'Thank you. That tells us what to make better.'; said.focus({ preventScroll: true }); ask.querySelector('.row').remove(); return; }
+    if (ask.dataset.done) return;
     ask.dataset.done = 1; if (!off()) tell(`helped ${page} ${b.value}`);
-    const said = ask.querySelector('[role=status]'); said.textContent = b.value === 'yes' ? 'Thank you. We will do more of what helped.' : 'Thank you for saying so. This is how we find what to make better.';
+    said.textContent = b.value === 'yes' ? 'Thank you. We will do more of what helped.' : 'Thank you for saying so. If you like, tap what was missing.';
     said.tabIndex = -1; said.focus({ preventScroll: true }); ask.querySelector('.row').remove();
+    if (b.value === 'no') {
+      const row = document.createElement('div'); row.className = 'row missing';
+      row.append(...Object.entries(MISSING).map(([k, t]) => { const o = document.createElement('button'); o.type = 'button'; o.className = 'btn'; o.dataset.missing = k; o.textContent = t; return o; })); said.after(row);
+    }
   });
 }
 
@@ -79,6 +94,7 @@ setInterval(() => {
   const t = Date.now(), dt = t - last; last = t;
   if (document.hidden || dt > 5000 || off()) return;
   if (t - active > 3e4 && ![...document.querySelectorAll('audio,video')].some(m => !m.paused && !m.muted)) return;
+  if (!met && shut() && document.querySelector('#door .d-words')) { met = true; tell('door met'); }
   const a = here; here += dt / 1000;
   if (here >= 3) { const d = Math.min(100, Math.ceil((scrollY + innerHeight + 2) / document.documentElement.scrollHeight * 100)); if (d > deep) { const was = deep; deep = d; reach(DEPTH, was, deep, k => `depth ${page} ${k}`); } }
   TIME.forEach(s => { if (a < s && here >= s) tell(`time ${page} ${s}`); });

@@ -100,11 +100,12 @@ FAQ = {
  ("Are chakras scientifically proven?", "Chakras come from yoga and tantra, where they are a map for meditation. They are not organs that medicine can measure, and nothing on this page is medical advice."),
 ],
 "privacy": [
- ("Does atdao.org use cookies?", "No."),
+ ("Does atdao.org use cookies?", "No. If you find the songs hidden at our front door and press play, YouTube’s player may keep things in your browser, as it would on any site."),
  ("Can you tell who I am?", "No. We see totals, such as how many visits lasted a minute. We can’t see a list of people or follow one person around."),
  ("Is this true of the other projects too?", "This page is about atdao.org only. Each project has its own site and its own way of working."),
+ ("What happens if I call the number on this site?", "Synthesis, Avi’s synthetic intelligence, answers. It is not a person. The call is recorded and transcribed through the voice service ElevenLabs, and we keep both, with no set date yet for deleting them. If you would rather not be recorded, please write to us instead."),
 ] if COUNT else [
- ("Does atdao.org use cookies?", "No."),
+ ("Does atdao.org use cookies?", "No. If you find the songs hidden at our front door and press play, YouTube’s player may keep things in your browser, as it would on any site."),
  ("Does atdao.org count visits?", "No."),
 ],
 "links": [
@@ -168,6 +169,9 @@ def nav(depth, key):
 <nav class="links" aria-label="Main">{links}{tg}</nav>
 {EAR}<details class="menu"><summary>{glyph()}<span>Menu</span></summary><div class="sheet">{SEED}<button type="button" class="shut">{glyph()}<span>Close</span></button><nav class="levels" aria-label="The seven levels"><svg class="web" viewBox="-4 -4 8 8" aria-hidden="true">{ring(1)}{ring(2)}</svg>{levels}</nav><nav class="pages" aria-label="Pages">{pages}{tg}</nav></div></details></div></header>'''
 
+# the one public number. What it says about the call must stay true of the live phone line
+TEL, TEL_SHOWN = "+12368572526", "+1 236 857 2526"
+PHONE = f'<p class="phone"><a href="tel:{TEL}">Call {TEL_SHOWN}</a><span>Synthesis, Avi’s synthetic intelligence, not a person, answers and can take a message. Calls are recorded and transcribed. Calls only, no texts, and not for emergencies.</span></p>'
 def footer(depth):
     proj = "".join(f'<li><a href="{e(p["url"])}">{e(p["name"])}</a></li>' for p in P)
     return f'''<footer data-cam="rest"><div class="wrap"><div class="cols">
@@ -175,7 +179,7 @@ def footer(depth):
 <div><h3>Projects</h3><ul>{proj}</ul></div>
 <div><h3>Ascension</h3><ul><li><a href="{VITALITY}">Vitality</a></li><li><a href="{href(depth, "connectome/")}">About Connectome</a></li><li><a href="{href(depth, "contribute/")}">Contribute</a></li><li><a href="{href(depth, "about/")}">About and mission</a></li><li><a href="{href(depth, "links/")}">All links and music</a></li><li><a href="{href(depth, "chakras/")}">Chakra geometry in 3D</a></li><li><a href="{href(depth, "mandala/")}">Make a mandala</a></li><li><a href="{href(depth, "ideas/")}">Ideas we build on</a></li><li><a href="{href(depth, "top-websites/")}">Top websites by country</a></li></ul></div>
 <div><h3>Community</h3><ul><li><a href="{TELEGRAM}">Telegram community</a></li><li><a href="{CHANNEL}">Telegram announcements</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{LINKS["linktree"]}">Linktree</a></li></ul></div>
-</div><div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><a href="{href(depth, "privacy/")}">Privacy</a>{SOUND}<button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
+</div>{PHONE}<div class="fine"><span>© {date.today().year} Ascension Technologies Inc.</span><a href="{href(depth, "privacy/")}">Privacy</a>{SOUND}<button type="button" data-motion hidden>Pause motion</button></div></div></footer>'''
 
 HAND = [('Earth', 4), ('Water', 6), ('Fire', 10), ('Air', 12), ('Space', 16), ('Light', 2), ('Awareness', 20)]
 WISHES = ['May today be lighter than yesterday.', 'I saw something beautiful and thought of you.', 'Thank you. What you did mattered.', 'You don’t have to carry it alone.', 'I am proud of you.', 'Rest. The light will keep.', 'I’m sorry. I would like to begin again.', 'Go on. You are closer than you think.']
@@ -507,7 +511,7 @@ page("about", f'''<section class="sub hero" data-cam="6" data-side=".45"><div cl
 <div><h3>Privacy is sacred</h3><p>What you share about your life belongs to you.</p></div>
 <div><h3>People stay in charge</h3><p>Sensitive decisions need a person’s yes. <a href="https://stewardship.atdao.org/">The Stewardship</a> sets this out in full.</p></div></div></div></section>
 <section class="band" data-cam="all" data-side="0"><div class="wrap two pane"><div class="stack"><h2>The founder</h2></div><div class="stack"><p>Aviel Carlos Andromeda grew up in Victoria and built <a href="https://aventi.app/">Aventi</a> to make local events easier to find. The other projects grew from the same wish: less time looking at life through a screen, and more time in it. The philosophy they grew from has its own home at <a href="{VITALITY}">Vitality</a>.</p>
-<p>You can reach Aviel through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>.</p></div></div></section>
+<p>You can reach Aviel through the <a href="{TELEGRAM}">Telegram community</a> or <a href="https://aventi.app/contact">Aventi’s contact page</a>, or call <a href="tel:{TEL}" style="white-space:nowrap">{TEL_SHOWN}</a> and leave a message with Synthesis, Avi’s synthetic intelligence. Calls are recorded and transcribed.</p></div></div></section>
 <section class="band" data-cam="3" data-side="0"><div class="wrap two pane"><h2>Who we learn from</h2><div class="stack"><p>Two bodies of work shape how this site behaves. Daniel Schmachtenberger’s <a href="https://civilizationemerging.com/">Civilization Emerging</a> asks how a civilization can gain from strain instead of breaking. Forrest Landry’s <a href="https://civilizationemerging.com/an-immanent-metaphysics/">An Immanent Metaphysics</a> starts from the living meeting between things.</p>
 <p>Touch this page and you can feel both. <a href="{href(1, "ideas/")}">See how we use their ideas</a></p></div></div></section>
 <section class="band" data-cam="5" data-side="0"><div class="wrap two pane"><h2>Quick answers</h2><div>{faq_html("about")}</div></div></section>
@@ -564,12 +568,13 @@ page("mandala", f'''<section class="sub hero slim" data-cam="above" data-side="0
 # ---------- privacy ----------
 counted = f'''<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><div class="stack">
 <p>We want this site to be worth your time and worth coming back to, so we count a few things:</p>
-<ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li><li>how far down a page someone went, in quarters, and roughly how many times they touched or opened something</li><li>the answer to “Did this help you, or help you help someone?”, if you give one</li></ul>
-<p>We also count page views, whether a visit came from a search, an AI assistant, social media, one of our own sites or somewhere else, and whether it led on to one of the projects. We don’t record which address sent you or which link you chose.</p></div></div></section>
+<ul class="src"><li>how long a page is in active use, in rough steps such as 30 seconds or 2 minutes</li><li>how long a whole visit lasts, in the same rough steps</li><li>how many days a browser has come back in the last 28</li><li>how far down a page someone went, in quarters, and roughly how many times they touched or opened something</li><li>the answer to “Did this help you, or help you help someone?”, if you give one, and which of four things was missing, if you tap one</li></ul>
+<p>We also count page views, whether a visit came from a search, an AI assistant, social media, one of our own sites or somewhere else, whether it led on to one of the projects, and how many people meet the puzzle at our front door, solve it or walk past it. We don’t record which address sent you or which link you chose.</p></div></div></section>
 <section class="band" id="kept" data-cam="5" data-side="0"><div class="wrap pane"><h2>Where it is kept</h2><div class="grid">
 <div><h3>In your browser</h3><p>The days you visited in the last 28, the length of your current visit, and whether it has already shown you our one question. They stay on your device. We only receive “a third day” or “two minutes”, with nothing that says it was you.</p></div>
 <div><h3>In our own counter</h3><p>It keeps one number for each thing on each day, such as “12 people stayed 30 seconds on this page”. It stores no internet address, browser type, language or country. It runs on <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, which handles your internet address to deliver the message, as it would for any website.</p></div>
-<div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div></div></div></section>
+<div><h3>Nowhere else</h3><p>We don’t sell it, share it, use it for ads or join it to anything else about you.</p></div>
+<div><h3>If you play the songs</h3><p>Songs are hidden at our front door. They play from YouTube, and only if you press play. YouTube then sees your internet address and that you came from this site, under <a href="https://policies.google.com/privacy">Google’s privacy policy</a>. Until you press play, nothing goes there.</p></div></div></div></section>
 <section class="band" id="stop" data-cam="4" data-side="0"><div class="wrap two pane"><h2>How to stop it</h2><div class="stack"><p>Press the button, and this browser is no longer counted and what it kept is erased. If your browser sends a “do not track” or Global Privacy Control signal, we already don’t count you.</p>
 <p role="status"></p><button type="button" class="btn" data-count-choice hidden>Stop counting my visits</button>
 <p>If your device is set to a European time zone, our counting keeps nothing in your browser. It only counts what happens on each page by itself: time, how far down, touches and your answer.</p></div></div></section>''' if COUNT else '<section class="band" id="counted" data-cam="6" data-side="0"><div class="wrap two pane"><h2>What we count</h2><p>Nothing. This site does not count visits.</p></div></section>'

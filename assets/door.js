@@ -38,6 +38,65 @@ skip.addEventListener('click', () => { if (opening < 0) { opening = 0; how = 'sk
 function open() { if (opening >= 0) return; opening = 0; begin(); }
 function begin() { door.classList.add('opening'); if (calm.matches) { door.classList.add('gone'); return setTimeout(() => leave(how), 400); } say.done = true; volley = clock + .5; tick(); }
 
+/* ---------- sound: made here, no recordings. The hall starts silent, and its voice is hidden in the light behind the year ----------
+   Every burst is heard from where it opens: left or right as it stands on the screen, louder, lower and longer the larger it is, later and duller the farther it is. */
+function hall(ac) {
+  const out = ac.createGain(), fire = ac.createGain(), even = ac.createDynamicsCompressor(), room = ac.createConvolver(), wet = ac.createGain(), trim = ac.createGain(), rate = ac.sampleRate, fill = (s, f) => { const b = ac.createBuffer(1, s * rate | 0, rate), d = b.getChannelData(0); f(d); return b; };
+  const hiss = fill(2, d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
+  /* sparks going out: a few hundred tiny snaps, thick at first and then sparse */
+  const sparks = fill(2.6, d => { for (let n = 0; n < 420; n++) { const at = Math.random() ** 1.7 * d.length | 0, long = rate * (.001 + Math.random() * .004), g = (1 - at / d.length) * (.25 + .75 * Math.random() ** 3); for (let i = 0; i < long * 4 && at + i < d.length; i++) d[at + i] += (Math.random() * 2 - 1) * g * Math.exp(-i / long); } });
+  const echo = ac.createBuffer(2, rate * 2.2 | 0, rate); for (let c = 0; c < 2; c++) { const d = echo.getChannelData(c); let low = 0; for (let i = 0; i < d.length; i++) { low += .3 * (Math.random() * 2 - 1 - low); d[i] = low * (1 - i / d.length) ** 3.2; } }
+  room.buffer = echo; trim.gain.value = .64; wet.gain.value = .55; even.threshold.value = -16; even.ratio.value = 5; even.attack.value = .004; even.release.value = .28;
+  fire.connect(out); fire.connect(room).connect(wet).connect(out); out.connect(even).connect(trim).connect(ac.destination);
+  const side = (pan, t, to, long) => { const p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(); if (p.pan) { p.pan.setValueAtTime(pan, t); if (long) p.pan.linearRampToValueAtTime(to, t + long); } p.connect(fire); return p; };
+  const fade = (g, t, up, hold, long) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(hold, t + up); g.gain.exponentialRampToValueAtTime(.0001, t + up + long); };
+  const air = (buf, to, t, long, kind, from, end, loud, up = .003, speed = 1) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = speed; f.type = kind; f.Q.value = kind === 'bandpass' ? 1.4 : .5; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(end, t + up + long); fade(g, t, up, loud, long); s.connect(f).connect(g).connect(to); s.start(t, buf === hiss ? Math.random() * .5 : 0); s.stop(t + up + long + .05); return s; };
+  const tone = (kind, to, t, from, end, loud, long) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = kind; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(end, t + long * .45); fade(g, t, .005, loud, long); o.connect(g).connect(to); o.start(t); o.stop(t + long + .05); };
+  return { out, fire,
+    /* size .5 to .95, far from 1, pan from -1 to 1 */
+    lift(pan, size, far, t = ac.currentTime) { const v = size / (far * far), to = side(pan * .62, t, pan, .95); air(hiss, to, t, .5, 'bandpass', 700, 1500 + 700 * (1 - size), .24 * v, .44).onended = () => to.disconnect(); tone('sine', to, t, 120, 55, .16 * v, .16); },
+    burst(pan, size, far, t = ac.currentTime) { const v = size * 1.3 / (far * far), late = t + .01 + .13 * (far - 1), to = side(pan, t), long = .35 + 1.1 * size, low = 92 - 52 * size;
+      tone('sine', to, late, low * 3.1, low, .62 * v, long); tone('triangle', to, late, low * 7, low * 3, .34 * v, long * .5);      // the deep part, and one that small speakers can play
+      air(hiss, to, late, long * .8, 'lowpass', 5200 / (far * far), 360, 1.15 * v); air(hiss, to, late, .07, 'highpass', 1500, 2600, .60 * v / far, .001);
+      air(sparks, to, late + .32, 2.2, 'bandpass', 5600 / far, 3000 / far, 2.2 * v, .25, .8 + .5 * (1 - size) + Math.random() * .15).onended = () => to.disconnect(); },
+    bell() { const t = ac.currentTime + .01; [[523.25, .10], [784.9, .06], [1046.5, .04], [1569.8, .02]].forEach(([f, g], i) => tone('sine', fire, t + i * .07, f, f, g, 2.4)); } };
+}
+let voice = null, ac = null, sounding = false;
+const ear = el('button', 'd-ear'), heart = el('button', 'd-heart'); ear.type = heart.type = 'button'; ear.hidden = true; ear.setAttribute('aria-label', 'Turn sound off');
+ear.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg>';
+heart.setAttribute('aria-label', 'The light behind the year. Touch it to give this hall its sound'); heart.hidden = !(window.AudioContext || window.webkitAudioContext); pads.append(heart); door.append(ear);
+/* the first volleys speak up, then they settle under whatever else is going on */
+const level = (to, soon) => { const g = voice.out.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + soon); };
+function sound(on) {
+  if (finished || on === sounding) return; sounding = on; ear.hidden = false; ear.classList.toggle('mute', !on); ear.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); door.classList.toggle('heard', on);
+  if (!on) { stop(); offer(); if (ac) level(0, .12); setTimeout(() => { if (!sounding) ac?.suspend(); }, 200); return; }
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); voice = hall(ac); voice.out.gain.value = 0; } ac.resume().catch(() => {}); level(.9, .05); voice.bell(); offer(); setTimeout(() => { if (sounding && opening < 0) level(.55, 12); }, 9000);
+}
+heart.addEventListener('click', () => { const first = ear.hidden; if (!sounding) sound(true); else voice.bell(); if (first && opening < 0) { const was = riddle.textContent; say('You found its voice.'); setTimeout(() => { if (riddle.textContent === 'You found its voice.') say(was); }, 4200); } });
+ear.addEventListener('click', () => sound(!sounding));
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (sounding && !finished) ac.resume().catch(() => {}); });
+addEventListener('atdao:entered', () => { sounding = false; ac?.close().catch(() => {}); }, { once: true });
+/* ---------- songs: the most streamed of 2026, in YouTube's own player, which has to be seen to be heard. ----------
+   Nothing is asked of YouTube until someone who has found the voice presses the button. The list and its source are in src/door-songs.json. */
+const SONGS = 'xy3AcmW0lrQ nb8CnIo_-_A c8zq4kAn_O0 Ys7-6_t7OEQ om6HdemgTKQ q6Idg324yBg ko70cExuzZM v9T_MGfzq7I Kr4EQDVETuA NdYWuo9OFAw 3sur4BmjQt8 kPa7bsKwL-c 1qmrq6I_jHI u2ah9tWTkmk a4tdS3IB294 cswfR85D7jM rK5TyISxZ_M a1Femq4NPxs tD4HCZe-tew yebNIHKAC4A hLOheGDwD_0 Ahha3Cqe_fk iHsObIWkM-s GCdwKhTtNNw V9PVRfjEBTI m0NZ-aH0G1g OMOGaugKpzs lY5V4hSLWY8 zAfrPjTvSNs gGdGFtwCNBE oRdxUFDoQe0 mh4AQkw4Jjc e-fA-gBCkj0 mrV8kK5t0V8 XFkzRNyygfk B402rKl4bUg myDIeOjqQos otzXtiodkEE v1t4MTqdfyI 78wrful9cVU xnP7qKxwzjg nyuo9-OjNNg f1r0XZLNlGQ yKNxeF4KMsY l08Zw-RY__Q 34Na4j8AVgA aSugSGCC12I FVdjZYfDuLE uJ_1HMAGb4k'.split(' ');
+const songs = el('button', 'd-skip d-songs', 'Play the top songs of 2026'), from = el('p', 'd-from', 'They play from YouTube, which then sees your visit.'); songs.type = 'button'; songs.hidden = from.hidden = true; acts.prepend(songs); acts.after(from); let show = null;
+function play() {
+  if (show || !roomy()) return; const k = Math.random() * SONGS.length | 0, list = [...SONGS.slice(k), ...SONGS.slice(0, k)]; show = el('iframe', 'd-play'); show.title = 'The top songs of 2026, on YouTube'; show.allow = 'autoplay; encrypted-media; picture-in-picture'; show.referrerPolicy = 'strict-origin-when-cross-origin';
+  show.src = `https://www.youtube-nocookie.com/embed/${list[0]}?autoplay=1&playsinline=1&rel=0&playlist=${list.slice(1).join()}`; words.append(show); door.classList.add('playing'); offer(); voice.fire.gain.setTargetAtTime(.5, ac.currentTime, .6); show.focus({ preventScroll: true });
+}
+function stop() { if (!show) return; show.remove(); show = null; door.classList.remove('playing'); voice.fire.gain.setTargetAtTime(1, ac.currentTime, .6); }
+const roomy = () => ch - hy - .92 * u >= (cw / u > 10.5 ? 272 : 318), offer = () => { songs.hidden = from.hidden = !(sounding && !show && roomy()); songs.classList.toggle('on', !songs.hidden); place(); tick(); };
+songs.addEventListener('click', play); addEventListener('resize', () => { if (!ac || finished) return; size(); if (!roomy()) stop(); offer(); });
+/* called with each step of the picture's own clock, so a sound can only come from a burst that is being drawn */
+function ring(was) {
+  if (!sounding || ac.state !== 'running') return; const o = Math.max(0, opening), back = 9 - ease(clamp((o - 1.3) / 2.2, 0, 1)) * 5.6 + .9;
+  const heard = (x, y, s) => [clamp(x * 9.9 / back * u / (cw / 2) * 1.15, -.95, .95), s, Math.hypot(x, y - .92, back) / 9.9 * .95 / s];
+  const met = t => Math.floor((clock - t) / LOOP) > Math.floor((was - t) / LOOP);
+  SHOW.forEach(([t, x, y, s]) => { if (met(t - .95)) voice.lift(...heard(x, y, s)); if (met(t)) voice.burst(...heard(x, y, s)); });
+  if (volley > 0) LAST.forEach(([d, x, y, s]) => { if (was < volley + d && clock >= volley + d) voice.burst(...heard(x, y, s)); });
+  if (o > 2.9 && !ring.done) { ring.done = true; level(0, 1); stop(); }
+}
+
 /* ---------- light and glass ---------- */
 const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;precision highp int;\n' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
 const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
@@ -125,6 +184,8 @@ const DUST = 340, dust = buf([...Array(DUST)].flatMap((_, i) => [rnd(), rnd(), i
 /* ---------- the film's own time: three volleys in eight seconds, then again ---------- */
 /* the largest are drawn about three units across */
 const LOOP = 8.04, SHOW = [[2.05, .05, 3.3, .92], [2.15, -1.5, 2.72, .80], [2.15, 1.62, 2.72, .80], [1.95, -2.5, 1.95, .55], [4.02, -1.55, 2.78, .80], [4.02, 1.55, 2.78, .80], [3.95, -2.45, 1.95, .52], [4.55, -.42, 3.62, .78], [4.55, .42, 3.62, .78], [6.0, .05, 3.3, .90], [6.05, -1.45, 2.72, .78], [6.05, 1.5, 2.72, .78], [5.95, -2.5, 1.95, .55]];
+/* and the last volley, when the way opens */
+const LAST = [[0, 0, 3.3, 1], [.15, -1.5, 2.7, .9], [.15, 1.5, 2.7, .9], [.4, -2.6, 2, .7], [.4, 2.6, 2, .7]];
 let clock = calm.matches ? 7.15 : 6.9, volley = -99, last = 0, slow = 0, scale = Math.min(devicePixelRatio || 1, 1.75), W = 1, Hh = 1, cw = 1, ch = 1, u = 1, hy = 0, ms = null; const tex = [];
 
 /* ---------- fitting: the year as wide as the screen allows, crystals around it, words below ---------- */
@@ -136,15 +197,19 @@ function size() { cw = door.clientWidth; ch = door.clientHeight; if (!cw || !ch)
   const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); ms = { f: gl.createFramebuffer(), c: gl.createRenderbuffer() }; gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f); gl.bindRenderbuffer(gl.RENDERBUFFER, ms.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, W, Hh); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, ms.c);
   const mk = (w, h) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; }; const a = Math.max(8, W >> 2), b = Math.max(8, Hh >> 2); tex.push(mk(W, Hh), mk(a, b), mk(a, b)); } place(); return true; }
 let wordTop = 0;
-function place() { /* hy: the far horizon, in pixels from the top */ hy = ch * (ch < 480 ? .50 : cw / ch < .62 ? .43 : .45); const wide = cw / u > 10.5, foot = hy + .92 * u; words.classList.remove('tight'); words.style.width = ''; if (ch - foot - words.offsetHeight < 1.3 * u) { words.classList.add('tight'); words.style.width = (wide ? 6.3 : 3.72) * u + 'px'; } const top = foot + clamp(ch - foot - words.offsetHeight - 20, 8, 1.56 * u); door.style.setProperty('--u', u + 'px'); words.style.top = top + 'px'; wordTop = top;
+/* the player: never under 200 by 200, YouTube's own rule, and between the lower crystals, so nothing ever covers it */
+function fit(foot, wide) { const gap = Math.min(cw / 2, ...stones.filter(s => s.y < -.8).map(s => Math.abs(s.x) * u - s.px)) * 2 - 14, left = () => { show.style.height = '0'; return ch - foot - 14 - words.offsetHeight; };
+  if (left() < 200) words.classList.add('snug'); if (left() < 200 && wide) words.classList.add('d-row'); const tall = clamp(left() - .42 * u, 200, 320), w = clamp(tall * 16 / 9, 200, Math.max(200, gap)); show.style.width = w + 'px'; show.style.height = Math.max(200, Math.min(tall, w / 1.3)) + 'px'; }
+function place() { /* hy: the far horizon, in pixels from the top */ hy = ch * (ch < 480 ? .50 : cw / ch < .62 ? .43 : .45); const wide = cw / u > 10.5, foot = hy + .92 * u; words.classList.remove('tight'); words.style.width = ''; words.classList.remove('snug', 'd-row'); if (show || ch - foot - words.offsetHeight < 1.3 * u) { words.classList.add('tight'); words.style.width = (wide ? 6.3 : 3.72) * u + 'px'; } if (show) fit(foot, wide); const top = foot + clamp(ch - foot - words.offsetHeight - 20, 8, 1.56 * u); door.style.setProperty('--u', u + 'px'); words.style.top = top + 'px'; wordTop = top;
   const half = cw / 2 / u, base = (ch - hy) / u; stones.forEach((s, i) => { let [x, y, r] = wide ? WIDE[i] : SPOT[i]; r = Math.max(r, 25 / u); const roomy = half - r - .06; x = wide ? x : Math.sign(x) * (half < 3.1 ? Math.min(Math.abs(x), roomy) : mix(Math.abs(x), Math.min(Math.abs(x) * 1.9, roomy), clamp((half - 3.1) / 2.2, 0, 1))); if (!wide && y < 0 && half < 3.1) { /* leave the words alone on a narrow screen: keep between the year and the words, or beside them */ } s.x = x; s.y = y; s.r = r; s.base = Math.atan2(LIGHT[1] - .92 - y, LIGHT[0] - x); });
-  stones.forEach(s => { const px = Math.max(24, s.r * u * 1.02); s.b.style.width = s.b.style.height = px * 2 + 'px'; s.px = px; }); }
+  stones.forEach(s => { const px = Math.max(24, s.r * u * 1.02); s.b.style.width = s.b.style.height = px * 2 + 'px'; s.px = px; });
+  const hp = Math.max(26, .34 * u); heart.style.width = heart.style.height = hp * 2 + 'px'; heart.style.transform = `translate(${(cw / 2 + LIGHT[0] * u - hp).toFixed(1)}px,${(hy - (LIGHT[1] - .92) * u - hp).toFixed(1)}px)`; }
 
 /* ---------- one picture ---------- */
 const col = [1, .74, .36];
 function paint() {
   const o = opening < 0 ? 0 : opening, part = ease(clamp((o - 1.15) / 1.7, 0, 1)), push = ease(clamp((o - 1.3) / 2.2, 0, 1)), ez = 9 - push * 5.6, asp = [Hh / W, 1], F = [2 * u * 9 / cw, 2 * u * 9 / ch], off = [0, 1 - 2 * hy / ch], eye = [0, .92, ez], toNdc = (x, y) => [x * u * 2 / cw, off[1] + y * u * 2 / ch], t = clock % LOOP;
-  let boom = 0; const live = []; SHOW.forEach(([t0, x, y, s]) => { [0, LOOP].forEach(k => { const a = t - t0 + k; if (a > -1 && a < 3.2) live.push([a, x, y, s]); }); }); if (volley > 0) [[0, 0, 3.3, 1], [.15, -1.5, 2.7, .9], [.15, 1.5, 2.7, .9], [.4, -2.6, 2, .7], [.4, 2.6, 2, .7]].forEach(([d, x, y, s]) => { const a = clock - volley - d; if (a > 0 && a < 3) live.push([a, x, y, s]); }); live.forEach(([a]) => { if (a > 0) boom += Math.exp(-a * 1.6) * .35; }); boom = Math.min(boom, 1.2);
+  let boom = 0; const live = []; SHOW.forEach(([t0, x, y, s]) => { [0, LOOP].forEach(k => { const a = t - t0 + k; if (a > -1 && a < 3.2) live.push([a, x, y, s]); }); }); if (volley > 0) LAST.forEach(([d, x, y, s]) => { const a = clock - volley - d; if (a > 0 && a < 3) live.push([a, x, y, s]); }); live.forEach(([a]) => { if (a > 0) boom += Math.exp(-a * 1.6) * .35; }); boom = Math.min(boom, 1.2);
   gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f); gl.viewport(0, 0, W, Hh); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
   const use = P => { gl.useProgram(P.p); const q = P.u; if (q.f) gl.uniform2f(q.f, ...F); if (q.off) gl.uniform2f(q.off, ...off); if (q.asp) gl.uniform2f(q.asp, ...asp); if (q.eye) gl.uniform3f(q.eye, ...eye); if (q.time) gl.uniform1f(q.time, clock); if (q.L) gl.uniform2f(q.L, LIGHT[0], P === glass ? LIGHT[1] : LIGHT[1] - .92); if (q.boom) gl.uniform1f(q.boom, boom); if (q.eyez) gl.uniform1f(q.eyez, ez); return q; };
   let q = use(back); gl.uniform1f(q.px, 1 / (F[1] * Hh) * 2); gl.uniform1f(q.part, part * 1.6); gl.uniform2f(q.beam, Math.min(cw / 2 / u, 6.2) - .25, hy / u); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -170,13 +235,13 @@ function paint() {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh); q = use(last2); gl.uniform1f(q.white, ease(clamp((o - 2.1) / 1.3, 0, 1))); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[2].t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[0].t); gl.uniform1i(q.s, 0); gl.uniform1i(q.g, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 /* big soft crystals keep clear of the words */
-const wordsHit = (x, y, r) => { const px = cw / 2 + x * u, py = hy - y * u, b = Math.max(h.offsetWidth, riddle.offsetWidth) / 2 + 10; return py + r * u > wordTop && Math.abs(px - cw / 2) - r * u < b; };
-function step(dt) { clock += dt; stones.forEach(s => { const want = s.to ?? s.roll; if (s.late > 0) s.late -= dt; else s.roll += (want - s.roll) * (1 - Math.exp(-dt * 7)); const ok = !s.k && Math.abs(want - s.roll) < .12; s.lit += ((ok ? 1 : 0) - s.lit) * (1 - Math.exp(-dt * 4)); s.hot += (((s.over || s.focus) ? 1 : 0) - s.hot) * (1 - Math.exp(-dt * 9)); s.pulse *= Math.exp(-dt * 3); }); links.forEach(l => l.t += dt * 2.2); links = links.filter(l => l.t < 1); if (opening >= 0) { opening += dt; if (opening > 3.0) door.classList.add('gone'); if (opening > 4) return leave(how); } }
+const wordsHit = (x, y, r) => { const px = cw / 2 + x * u, py = hy - y * u, b = Math.max(h.offsetWidth, riddle.offsetWidth, show ? show.offsetWidth + 20 : 0) / 2 + 10; return py + r * u > wordTop && Math.abs(px - cw / 2) - r * u < b; };
+function step(dt) { clock += dt; ring(clock - dt); stones.forEach(s => { const want = s.to ?? s.roll; if (s.late > 0) s.late -= dt; else s.roll += (want - s.roll) * (1 - Math.exp(-dt * 7)); const ok = !s.k && Math.abs(want - s.roll) < .12; s.lit += ((ok ? 1 : 0) - s.lit) * (1 - Math.exp(-dt * 4)); s.hot += (((s.over || s.focus) ? 1 : 0) - s.hot) * (1 - Math.exp(-dt * 9)); s.pulse *= Math.exp(-dt * 3); }); links.forEach(l => l.t += dt * 2.2); links = links.filter(l => l.t < 1); if (opening >= 0) { opening += dt; if (opening > 3.0) door.classList.add('gone'); if (opening > 4) return leave(how); } }
 function frame(t) { raf = 0; if (finished) return; const gap = last ? t - last : 16; if (last && gap > 34 && gap < 400) { if (++slow > 30 && scale > .75) { scale = Math.max(.75, scale * .8); slow = 0; } } else slow = Math.max(0, slow - .5); last = t; if (!calm.matches) step(Math.min(.05, gap / 1000)); if (finished) return; if (size()) { paint(); door.classList.add('ready'); } if (!calm.matches) tick(); }
 function tick() { if (!raf && !finished) raf = requestAnimationFrame(frame); }
 addEventListener('resize', tick); document.addEventListener('visibilitychange', () => { last = 0; tick(); });
 addEventListener('keydown', e => { if (finished || opening >= 0) return; const n = +e.key; if (n >= 1 && n <= 6 && !e.metaKey && !e.ctrlKey && !e.altKey) { stones[n - 1].b.focus(); turn(n - 1); } const i = stones.findIndex(s => s.b === document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 5, ArrowUp: 5 }[e.key]; if (d && i >= 0) { e.preventDefault(); stones[(i + d) % 6].b.focus(); } });
 /* for checking by eye */
-door.look = { at: (t, o) => { cancelAnimationFrame(raf); raf = 1; clock = t; opening = o ?? opening; if (o > 0) { volley = t - o + .5; stones.forEach(s => { s.k = 0; s.roll = 0; s.lit = 1; }); } size(); paint(); }, stones, turn, hint: n => { while (said < n) HINTS[said++][1](); } };
+door.look = { at: (t, o) => { cancelAnimationFrame(raf); raf = 1; clock = t; opening = o ?? opening; if (o > 0) { volley = t - o + .5; stones.forEach(s => { s.k = 0; s.roll = 0; s.lit = 1; }); } size(); paint(); }, stones, turn, hall, hint: n => { while (said < n) HINTS[said++][1](); } };
 tick();
 })();

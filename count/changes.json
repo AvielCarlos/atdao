@@ -1,0 +1,18 @@
+{
+  "note": "The memory of learn.js. since: the first day that counts, because 2027-01-01 is mostly our own tests. places: who asks, beside atdao.org's own pages, which are found by themselves. ideas: what may be tried, each with the need it meets in the visitor's own words; true and harmless are set by whoever checked them, and touches names what it changes. changes: what went live, as {id, place, what, live}; add \"closed\": true once it has been settled. An idea that goes live keeps its id.",
+  "since": "2027-01-02",
+  "places": {
+    "links": { "name": "links.atdao.org" },
+    "stewardship": { "name": "The Stewardship" },
+    "vitality": { "name": "Vitality" },
+    "relics": { "name": "Ascension Relics" }
+  },
+  "ideas": [
+    { "id": "stewardship-one-setting", "place": "stewardship", "what": "Beside the weakest of the ten answers, show one thing to change in the settings.", "need": "Now I know my score, but what do I do?", "true": true, "harmless": true, "touches": ["words"] },
+    { "id": "vitality-same-need", "place": "vitality", "what": "On the next visit, offer the same need again first, remembered only in the browser.", "need": "That minute was good. Can I have it again?", "true": true, "harmless": true, "touches": ["function", "privacy"] },
+    { "id": "relics-new-each-day", "place": "relics", "what": "Open on a different relic each day.", "need": "I have already seen this one.", "true": true, "harmless": true, "touches": ["function"] },
+    { "id": "home-calmer-rest", "place": "atdao home", "what": "Let the figure rest longer on each project, so reading is calmer.", "need": "It moves on before I have finished reading.", "true": true, "harmless": true, "touches": ["motion"] },
+    { "id": "contribute-plain-title", "place": "atdao contribute", "what": "Title the page “How to Join a DAO and Help, With No Tokens to Buy”.", "need": "I want to help, and I don't know what contributing means.", "true": true, "harmless": true, "touches": ["words"] }
+  ],
+  "changes": []
+}

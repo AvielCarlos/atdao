@@ -127,7 +127,7 @@ footer .cols{grid-template-columns:1fr 1fr}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.btn:hover{transition:none;transform:none}}
 @media print{#field,.top,.rail{display:none}body{color:#000}}
 .join .wrap{position:relative}
-.join .helped{max-width:min(46rem,calc(100% - 40px));margin-top:clamp(56px,8vw,110px)}.helped h2{font-size:clamp(1.5rem,2.6vw,2rem)}.join .helped .note{margin-inline:auto}.join .helped::before{content:none}
+.join .helped{max-width:min(46rem,calc(100% - 40px));margin-top:clamp(56px,8vw,110px)}.helped h2{font-size:clamp(1.5rem,2.6vw,2rem)}.join .helped .note{margin-inline:auto}.join .helped::before{content:none}.helped .missing{display:grid;grid-template-columns:1fr 1fr;max-width:31rem;margin-top:20px}.join .helped .missing{margin-inline:auto}.helped .missing .btn{text-align:center;justify-content:center}@media(max-width:520px){.helped .missing .btn{padding-inline:12px}}
 .join .wrap::before{content:'';position:absolute;z-index:-1;inset:-90px 0;background:radial-gradient(closest-side,rgba(10,6,14,.9),rgba(10,6,14,.72) 55%,transparent)}
 .tight{padding-block:clamp(36px,6vw,80px)}
 .dir.flat{padding:0}.dir.flat a{grid-template-columns:12px minmax(0,1fr);gap:2px 16px;padding:13px 0}.dir.flat span{grid-column:2}
@@ -212,3 +212,4 @@ q{quotes:'“' '”'}
 /* when a mouse leaves the page, the page rests a little darker until it is back (the "away" part of assets/site.js) */
 body::after{content:'';position:fixed;inset:0;z-index:90;pointer-events:none;background:#06040a;opacity:0;transition:opacity .6s ease-out}body.away::after{opacity:.3;transition:opacity 1.2s ease-in-out}
 @media print,(prefers-contrast:more){body::after{content:none}}
+.phone{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 29px;margin:40px 0 0;color:var(--soft);font-size:.96rem;line-height:1.5}.phone a{display:inline-block;padding:10px 0;color:var(--ink);font-weight:600;white-space:nowrap;text-decoration:none}.phone a:hover{text-decoration:underline}.phone span{flex:1 1 30em;max-width:56em;text-wrap:pretty}.phone+.fine{margin-top:17px}

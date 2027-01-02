@@ -234,13 +234,16 @@ No. Traditions differ, and older texts and Tibetan Buddhist sources list other n
 Chakras come from yoga and tantra, where they are a map for meditation. They are not organs that medicine can measure, and nothing on this page is medical advice.
 
 ### Does atdao.org use cookies?
-No.
+No. If you find the songs hidden at our front door and press play, YouTube’s player may keep things in your browser, as it would on any site.
 
 ### Can you tell who I am?
 No. We see totals, such as how many visits lasted a minute. We can’t see a list of people or follow one person around.
 
 ### Is this true of the other projects too?
 This page is about atdao.org only. Each project has its own site and its own way of working.
+
+### What happens if I call the number on this site?
+Synthesis, Avi’s synthetic intelligence, answers. It is not a person. The call is recorded and transcribed through the voice service ElevenLabs, and we keep both, with no set date yet for deleting them. If you would rather not be recorded, please write to us instead.
 
 ### Who is Aviel Carlos?
 Aviel Carlos Andromeda is the founder of Ascension Technologies in Victoria, British Columbia. Aviel makes the projects on this page and releases music as Rapavi, Tasoavi and Musical Summaries.
